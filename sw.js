@@ -1,5 +1,5 @@
-const CACHE="hitsterbrainz-cd994d3aa2ac97d7";
-const ASSETS=["./assets/index-DGRCKuMj.css","./assets/index-DbQPZg7z.js","./favicon.svg","./icon192.png","./icon512.png","./index.html","./manifest.webmanifest"];
+const CACHE="hitsterbrainz-04e0fd0699252329";
+const ASSETS=["./assets/index-D3zOQhYz.js","./assets/index-DraBCkRK.css","./favicon.svg","./icon192.png","./icon512.png","./index.html","./manifest.webmanifest"];
 self.addEventListener('install',event=>event.waitUntil(caches.open(CACHE).then(cache=>cache.addAll(ASSETS)).then(()=>self.skipWaiting())));
 self.addEventListener('activate',event=>event.waitUntil(caches.keys().then(keys=>Promise.all(keys.filter(k=>k.startsWith('hitsterbrainz-')&&k!==CACHE).map(k=>caches.delete(k)))).then(()=>self.clients.claim())));
 self.addEventListener('fetch',event=>{
