@@ -21,6 +21,12 @@ Actualización: edita las fuentes y ejecuta `node scripts/build-legacy.mjs` para
 
 Mazo de acceso rápido, seleccionado por facilidad de reconocimiento: **259 canciones** (194 de Legacy y 65 adicionales). La selección se mantiene en `src/data/hits-selection.txt` y `src/data/hits-extra.tsv`; se regenera mediante `node scripts/build-hits.mjs`. Cada mazo mantiene su propio historial; una canción que pertenezca a ambos puede aparecer una vez en cada mazo. Hits también usa el modo DJ para las pistas sin enlace directo confirmado. Los años adicionales son referencias editoriales pendientes de contrastar individualmente.
 
+## Generación 1966
+
+Mazo diseñado para una persona nacida alrededor de 1966 y criada en España. Prioriza canciones de radio, pop español, canción melódica, rumba, disco y música internacional muy conocida aquí, especialmente los años setenta, ochenta y noventa; añade algunos clásicos anteriores y de principios de los 2000. Es una selección editorial propia, orientada a la familiaridad, no un ranking. Las fuentes de contexto incluyen [la colección histórica de LOS40](https://los40.com/los40/2006/10/09/actualidad/1160344800_286737.html), [los temas de los ochenta de LOS40 Classic](https://los40.com/los40/2022/01/14/los40classic/1642156912_166621.html), [la música de los 60 de RTVE](https://www.rtve.es/play/noticias/20190215/azucar-moreno-maria-parrado-del-rio-cantan-temas-mas-importantes-anos-60/1884964.shtml) y [el archivo español de Eurovisión](https://www.rtve.es/play/noticias/20200512/mejor-cancion-espana-historia-festival-eurovision/2013886.shtml). Los años son referencias editoriales, no verificados individualmente contra todas las ediciones.
+
+El mazo tiene historial independiente y mantiene el modo DJ para pistas sin enlace Qobuz directo confirmado. Se mantiene en `src/data/generacion-selection.txt` y `src/data/generacion-extra.tsv`; recompila su módulo con `node scripts/build-generacion.mjs`.
+
 ## Instalación como PWA
 
 En Android, abre la URL publicada en Chrome, abre el menú ⋮ y elige «Instalar aplicación» o «Añadir a pantalla de inicio». Si Chrome ofrece un botón de instalación, también puedes usarlo. El icono abre HitsterBrainz como aplicación independiente; no requiere Play Store ni APK. Los datos se guardan en localStorage de ese navegador. No se sincronizan entre dispositivos y se pierden al borrar los datos del sitio. El shell puede abrirse sin conexión tras la primera carga completa, pero reproducir en Qobuz requiere conexión y una cuenta válida.

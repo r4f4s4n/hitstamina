@@ -1,6 +1,8 @@
 import {legacyDeck} from './data/legacy.js';
-import {hitsDeck,hostTrack} from './data/hits.js';
-export {legacyDeck,hitsDeck,hostTrack};
+import {hitsDeck,hostTrack as baseHostTrack} from './data/hits.js';
+import {generacionDeck} from './data/generacion.js';
+export {legacyDeck,hitsDeck,generacionDeck};
+export const hostTrack=id=>baseHostTrack(id)||generacionDeck.tracks.find(t=>t.id===id);
 // The game is independent of every playback provider. Track URLs are opened only
 // after a user action; no media, account credentials or third-party APIs are used.
 export const STORAGE_KEY = 'hitsterfy.v2';
@@ -173,13 +175,13 @@ export function resetDeckHistory(state,deckId) {
   const {[deckId]:removed,...history}=state.history||{};
   return {...state,history,game:state.game?.deckId===deckId?null:state.game};
 }
-export const freshState = () => ({ version: 2, decks: [legacyDeck, hitsDeck, demoDeck], selectedId: hitsDeck.id, game: null, history:{} });
+export const freshState = () => ({ version: 2, decks: [legacyDeck, hitsDeck, generacionDeck, demoDeck], selectedId: hitsDeck.id, game: null, history:{} });
 export function readState(storage) {
   try {
     const raw = JSON.parse(storage.getItem(STORAGE_KEY));
     if (raw?.version !== 2 || !Array.isArray(raw.decks)) return freshState();
-    const decks = raw.decks.filter(d=>!['legacy','hits'].includes(d.id)).map(d => ({ id: clean(d.id), name: clean(d.name), tracks: d.tracks.map(t => normalizeTrack(t)) })).filter(d => d.id && d.name);
-    decks.unshift(legacyDeck,hitsDeck);
+    const decks = raw.decks.filter(d=>!['legacy','hits','generacion1966'].includes(d.id)).map(d => ({ id: clean(d.id), name: clean(d.name), tracks: d.tracks.map(t => normalizeTrack(t)) })).filter(d => d.id && d.name);
+    decks.unshift(legacyDeck,hitsDeck,generacionDeck);
     if (!decks.length) return freshState();
     const selectedId = decks.some(d => d.id === raw.selectedId) ? raw.selectedId : decks[0].id;
     const g = raw.game;
