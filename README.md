@@ -17,6 +17,14 @@ Las fuentes de selección incluyen las series públicas de MusicBrainz para [500
 
 Actualización: edita las fuentes y ejecuta `node scripts/build-legacy.mjs` para regenerar los datos de la app; el mazo se incorpora por defecto y el estado anterior del juego se conserva.
 
+## Hits
+
+Mazo de acceso rápido, seleccionado por facilidad de reconocimiento: **259 canciones** (194 de Legacy y 65 adicionales). La selección se mantiene en `src/data/hits-selection.txt` y `src/data/hits-extra.tsv`; se regenera mediante `node scripts/build-hits.mjs`. Cada mazo mantiene su propio historial; una canción que pertenezca a ambos puede aparecer una vez en cada mazo. Hits también usa el modo DJ para las pistas sin enlace directo confirmado. Los años adicionales son referencias editoriales pendientes de contrastar individualmente.
+
+## Instalación como PWA
+
+En Android, abre la URL publicada en Chrome, abre el menú ⋮ y elige «Instalar aplicación» o «Añadir a pantalla de inicio». Si Chrome ofrece un botón de instalación, también puedes usarlo. El icono abre HitsterBrainz como aplicación independiente; no requiere Play Store ni APK. Los datos se guardan en localStorage de ese navegador. No se sincronizan entre dispositivos y se pierden al borrar los datos del sitio. El shell puede abrirse sin conexión tras la primera carga completa, pero reproducir en Qobuz requiere conexión y una cuenta válida.
+
 ## Importar mazos
 
 El formato CSV es `title,artist,year,url` (también admite punto y coma, tabulador y valores entrecomillados). El año es opcional: si no se ha verificado se deja vacío y el juego indica que no se conoce. Enlaces válidos: enlaces de pista HTTPS `open.qobuz.com/track/...`, `play.qobuz.com/track/...` y enlaces del reproductor `play.qobuz.com/album/...?track=...`. Los enlaces de playlists completas todavía no se pueden importar automáticamente.
@@ -55,6 +63,8 @@ npm run preview
 Node.js 22+ (CI usa 24). React 19 + Vite, `qrcode` generado en el navegador; sin Supabase, Spotify, backend ni peticiones de audio. No almacenar claves en variables `VITE_*`.
 
 ## Despliegue
+
+GitHub Pages: compila con `npm run build` y publica `dist` desde la rama `gh-pages` (carpeta raíz y archivo `.nojekyll`); los paths son relativos y la PWA funciona bajo el subdirectorio del repositorio.
 
 Cloudflare Workers Static Assets: vincula GitHub y la rama `v2`, configura `npm run build` y `npx wrangler deploy` con el plan Free. El archivo `wrangler.jsonc` apunta al directorio `dist` y habilita el fallback de SPA. También se puede alojar el resultado de `npm run build` en cualquier alojamiento estático. No se ha configurado una cuenta de Cloudflare desde el repositorio.
 

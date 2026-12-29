@@ -8,7 +8,7 @@ test('Legacy catalogue has 378 unique songs and every decade from the 1920s to 2
  assert.equal(new Set(legacyDeck.tracks.map(t=>Math.floor(t.year/10))).size,11);
  assert.equal(legacyDeck.tracks.filter(t=>t.mbid).length,95);
  for(const t of legacyDeck.tracks){assert.ok(t.title&&t.artist);assert.equal(new URL(t.musicbrainzUrl).hostname,'musicbrainz.org');assert.equal(t.url,null);assert.match(t.id,/^legacy-[a-z0-9]+$/);}
- assert.equal(freshState().selectedId,'legacy');
+ assert.equal(freshState().selectedId,'hits');
  assert.equal(new Set(newGame(legacyDeck).order).size,378);
 });
 test('existing user mazos and demo game migrate without losing progress',()=>{

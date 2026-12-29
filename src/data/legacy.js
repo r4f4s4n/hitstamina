@@ -7,14 +7,15 @@ function opaqueKey(text) {
   return (hash>>>0).toString(36);
 }
 const referenceMap = new Map(references.map(x => [x.title+'\t'+x.artist,x.mbid]));
-export const legacyTracks=legacyRows.map(([year,title,artist])=>{
+export function catalogTrack([year,title,artist], prefix='legacy'){
   const mbid=referenceMap.get(title+'\t'+artist)||null;
   // Stable identifiers are independent of year, ordering and Qobuz availability.
   const key=opaqueKey(artist+'\t'+title);
   const search=new URL('https://musicbrainz.org/search');
   search.search=new URLSearchParams({query:title+' '+artist,type:'recording',method:'indexed'});
-  return {id:'legacy-'+key,title,artist,year:Number(year),album:'',mbid,
+  return {id:prefix+'-'+key,title,artist,year:Number(year),album:'',mbid,
     musicbrainzUrl:mbid?'https://musicbrainz.org/recording/'+mbid:search.href,
     url:null,yearStatus:'editorial'};
-});
+}
+export const legacyTracks=legacyRows.map(row=>catalogTrack(row));
 export const legacyDeck={id:'legacy',name:'HitsterBrainz Legacy',tracks:legacyTracks};

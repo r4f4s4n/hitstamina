@@ -1,8 +1,8 @@
 import { useEffect, useMemo, useRef, useState } from 'react';
 import QRCode from 'qrcode';
-import { readState, freshState, STORAGE_KEY, startGame, recordCurrentTrack, revealCurrentRound, finishCurrentRound, resetDeckHistory, deckProgress, usedTracks, normalizeTrack, importTracks, csvTemplate, legacyDeck } from './game.js';
+import { readState, freshState, STORAGE_KEY, startGame, recordCurrentTrack, revealCurrentRound, finishCurrentRound, resetDeckHistory, deckProgress, usedTracks, normalizeTrack, importTracks, csvTemplate, hostTrack } from './game.js';
 
-const isBuiltIn=id=>id==='demo'||id==='legacy';
+const isBuiltIn=id=>['demo','legacy','hits'].includes(id);
 const hostUrl=id=>{
   const u=new URL(window.location.href);
   u.search='';u.hash='';u.searchParams.set('host',id);return u.href;
@@ -77,12 +77,12 @@ function Library({ state, update, onBack, onStart }) {
     <button className="text-button" onClick={onBack}><Icon name="back"/> Volver a la partida</button>
     <div className="intro"><span className="eyebrow">BIBLIOTECA / 01</span><h1>Tus mazos<span className="accent">.</span></h1><p>Prepara una selección de canciones. Los títulos y años no aparecen durante la partida hasta que reveles la respuesta.</p></div>
     <div role="status" className={error?'alert error':message?'alert':''}>{error||message}</div>
-    <section className="panel"><h2>Seleccionar mazo</h2><div className="decks">{state.decks.map(d=><button key={d.id} type="button" className={`deck ${d.id===deck.id?'selected':''}`} onClick={()=>select(d.id)}><span><strong>{d.name}</strong><small>{deckProgress(state,d).remaining} de {d.tracks.length} pendientes {d.id==='demo'?'· solo demostración':d.id==='legacy'?'· modo DJ mientras se completan enlaces':''}</small></span><span className="radio-dot"/></button>)}</div>
+    <section className="panel"><h2>Seleccionar mazo</h2><div className="decks">{state.decks.map(d=><button key={d.id} type="button" className={`deck ${d.id===deck.id?'selected':''}`} onClick={()=>select(d.id)}><span><strong>{d.name}</strong><small>{deckProgress(state,d).remaining} de {d.tracks.length} pendientes {d.id==='demo'?'· solo demostración':['legacy','hits'].includes(d.id)?'· modo DJ mientras se completan enlaces':''}</small></span><span className="radio-dot"/></button>)}</div>
       <div className="row wrap"><button className="primary" disabled={!progress.remaining} onClick={()=>onStart(deck)}>Jugar este mazo <Icon name="next"/></button><button className="secondary" onClick={()=>setShowTracks(!showTracks)}>{showTracks?'Ocultar canciones':'Ver canciones'}</button>{!isBuiltIn(deck.id)&&<button className="text-button danger" onClick={deleteDeck}>Eliminar mazo</button>}</div>
       <div className="deck-history"><div><strong>{progress.remaining} pendientes</strong><small>{progress.used} de {progress.total} utilizadas</small></div><button className="secondary" disabled={!progress.used} onClick={resetUsed}>Reiniciar canciones reproducidas</button></div>
       {!progress.remaining&&<p className="hint">Has usado todas las canciones. Reinicia el historial de este mazo para volver a jugar.</p>}
       {showTracks&&<div className="track-list">{deck.tracks.map(t=><div className="track" key={t.id}><div><strong>{t.title}</strong><small>{t.artist} · {t.year||'Año sin verificar'} · {playedIds.has(t.id)?'Utilizada':'Pendiente'}</small></div><div className="row">{!isBuiltIn(deck.id)&&<><button className="small" onClick={()=>editTrack(t)}>Editar</button><button className="small danger" onClick={()=>deleteTrack(t.id)}>Quitar</button></>}<a className="small" href={t.url||t.musicbrainzUrl} target="_blank" rel="noopener noreferrer" aria-label={`Consultar ${t.title}`}><Icon name="arrow" size={17}/></a></div></div>)}</div>}
-      <button className="text-button" onClick={()=>downloadFile(`${deck.name.replace(/[^\p{L}\p{N}-]/gu,'-')}.json`,JSON.stringify({name:deck.name,tracks:deck.tracks},null,2))}>{deck.id==='legacy'?'Exportar catálogo Legacy (JSON)':'Exportar este mazo (JSON)'}</button>
+      <button className="text-button" onClick={()=>downloadFile(`${deck.name.replace(/[^\p{L}\p{N}-]/gu,'-')}.json`,JSON.stringify({name:deck.name,tracks:deck.tracks},null,2))}>{['legacy','hits'].includes(deck.id)?'Exportar catálogo (JSON)':'Exportar este mazo (JSON)'}</button>
     </section>
     <section className="panel"><span className="eyebrow">IMPORTAR</span><h2>Tus playlists, sin API</h2><p>Sube o pega un CSV o JSON con título, artista, año y enlaces de pista Qobuz. Acepta exportaciones de Soundiiz que incluyan URL o identificador de pista y plataforma Qobuz. El año puede estar vacío. También admite JSON de grabaciones de MusicBrainz con sus relaciones URL; solo se conservan las que tienen un enlace directo de streaming de Qobuz.</p>
       <label>Nombre del nuevo mazo<input value={name} onChange={e=>setName(e.target.value)} placeholder="Ej. Hits de los 90" maxLength={70}/></label>
@@ -103,6 +103,18 @@ function Game(){
   const [qr,setQr]=useState(false);
   const [status,setStatus]=useState('');
   const [storageError,setStorageError]=useState(false);
+  const [installPrompt,setInstallPrompt]=useState(null);
+  const [installed,setInstalled]=useState(()=>window.matchMedia('(display-mode: standalone)').matches);
+  useEffect(()=>{
+    function before(e){e.preventDefault();setInstallPrompt(e);}
+    function after(){setInstalled(true);setInstallPrompt(null);}
+    window.addEventListener('beforeinstallprompt',before);window.addEventListener('appinstalled',after);
+    return()=>{window.removeEventListener('beforeinstallprompt',before);window.removeEventListener('appinstalled',after);};
+  },[]);
+  async function installApp(){
+    if(!installPrompt)return;
+    try{await installPrompt.prompt();const choice=await installPrompt.userChoice;if(choice.outcome==='accepted')setInstalled(true);}finally{setInstallPrompt(null);}
+  }
   const game=state.game;const activeDeck=state.decks.find(d=>d.id===game?.deckId);const selected=state.decks.find(d=>d.id===state.selectedId)||state.decks[0];
   const track=activeDeck?.tracks.find(t=>t.id===game?.order[game.index]);
   const counts=useMemo(()=>({correct:game?.results.filter(r=>r.outcome==='correct').length||0,incorrect:game?.results.filter(r=>r.outcome==='incorrect').length||0,skipped:game?.results.filter(r=>r.outcome==='skipped').length||0}),[game]);
@@ -115,10 +127,10 @@ function Game(){
   async function share(){consume();try{if(navigator.share){await navigator.share({title:'HitsterBrainz · canción secreta',url:track.url||hostUrl(track.id)});setStatus('Enlace compartido.');}else await copy();}catch(e){if(e.name!=='AbortError')setStatus('No se pudo compartir. Puedes copiar el enlace.');}}
   const completed=game&&game.index>=game.order.length;
   return <div className="app">
-    <header className="topbar"><div className="top-inner"><button className="brand" onClick={()=>setView('game')} aria-label="HitsterBrainz inicio"><img src="/favicon.svg" alt=""/><span>hitsterbrainz<span className="brand-dot">.</span></span><sup>2.0</sup></button><button className="secondary nav-btn" onClick={()=>setView(view==='library'?'game':'library')}><Icon name="menu" size={18}/>{view==='library'?'Partida':'Mis mazos'}</button></div></header>
+    <header className="topbar"><div className="top-inner"><button className="brand" onClick={()=>setView('game')} aria-label="HitsterBrainz inicio"><img src={import.meta.env.BASE_URL+"favicon.svg"} alt=""/><span>hitsterbrainz<span className="brand-dot">.</span></span><sup>2.0.0</sup></button><button className="secondary nav-btn" onClick={()=>setView(view==='library'?'game':'library')}><Icon name="menu" size={18}/>{view==='library'?'Partida':'Mis mazos'}</button></div></header>
     {storageError&&<p className="storage-warning" role="alert">No se puede guardar en este navegador. Exporta tus mazos antes de cerrar.</p>}
     {view==='library'?<Library state={state} update={setState} onBack={()=>setView('game')} onStart={start}/>:<main className="shell game-shell">
-      {!game?<><div className="welcome"><span className="eyebrow"><span className="live-dot"/> QOBUZ · MODO DJ / ENLACE</span><h1>¿De qué año<br/>es esa <em>canción?</em></h1><p>Escucha la pista con Qobuz en el móvil del DJ. Adivina el título, el artista y el año. Revela la respuesta cuando estés listo.</p><div className="welcome-actions"><button className="primary large" onClick={()=>start(selected)} disabled={!deckProgress(state,selected).remaining}>Empezar partida <Icon name="next"/></button><button className="secondary large" onClick={()=>setView('library')}>Preparar mis mazos</button></div><p className="hint">Mazo seleccionado: <strong>{selected.name}</strong> · {deckProgress(state,selected).remaining} de {selected.tracks.length} pendientes</p>{!deckProgress(state,selected).remaining&&<p className="hint">Mazo agotado. Puedes reiniciar su historial en Mis mazos.</p>}</div><div className="info-band"><div><strong>01</strong><span>Abre o escanea el enlace.</span></div><div><strong>02</strong><span>Escucha en Qobuz y adivina.</span></div><div><strong>03</strong><span>Revela y suma puntos.</span></div></div></>:completed?<section className="panel complete"><span className="eyebrow">FIN DE PARTIDA</span><div className="big-score">{counts.correct}<span>/{game.order.length}</span></div><h1>¡Mazo completado!</h1><p>{counts.incorrect} falladas · {counts.skipped} saltadas · {game.order.length} rondas.</p><div className="row wrap centered"><button className="primary large" onClick={()=>setView('library')}>Revisar mazos e historial</button></div></section>:track?<>
+      {!game?<><div className="welcome"><span className="eyebrow"><span className="live-dot"/> QOBUZ · MODO DJ / ENLACE</span><h1>¿De qué año<br/>es esa <em>canción?</em></h1><p>Escucha la pista con Qobuz en el móvil del DJ. Adivina el título, el artista y el año. Revela la respuesta cuando estés listo.</p><div className="welcome-actions"><button className="primary large" onClick={()=>start(selected)} disabled={!deckProgress(state,selected).remaining}>Empezar partida <Icon name="next"/></button><button className="secondary large" onClick={()=>setView('library')}>Preparar mis mazos</button></div>{!installed&&installPrompt&&<button className="secondary large" onClick={installApp}>Instalar app</button>}<p className="hint">Mazo seleccionado: <strong>{selected.name}</strong> · {deckProgress(state,selected).remaining} de {selected.tracks.length} pendientes</p>{!deckProgress(state,selected).remaining&&<p className="hint">Mazo agotado. Puedes reiniciar su historial en Mis mazos.</p>}</div><div className="info-band"><div><strong>01</strong><span>Abre o escanea el enlace.</span></div><div><strong>02</strong><span>Escucha en Qobuz y adivina.</span></div><div><strong>03</strong><span>Revela y suma puntos.</span></div></div></>:completed?<section className="panel complete"><span className="eyebrow">FIN DE PARTIDA</span><div className="big-score">{counts.correct}<span>/{game.order.length}</span></div><h1>¡Mazo completado!</h1><p>{counts.incorrect} falladas · {counts.skipped} saltadas · {game.order.length} rondas.</p><div className="row wrap centered"><button className="primary large" onClick={()=>setView('library')}>Revisar mazos e historial</button></div></section>:track?<>
       <div className="round-meta"><div><span className="eyebrow">RONDA {String(game.index+1).padStart(2,'0')} / {String(game.order.length).padStart(2,'0')}</span><h2>{activeDeck.name}</h2></div><div className="score-pill"><span>ACIERTOS</span><strong>{counts.correct}</strong></div></div><div className="progress-track" role="progressbar" aria-label="Rondas completadas" aria-valuemin={0} aria-valuemax={game.order.length} aria-valuenow={game.index}><span style={{width:`${game.index/game.order.length*100}%`}}/></div>
       <section className={`round-card ${game.revealed?'revealed':''}`}>
         <div className="card-label"><span className="live-dot"/> {game.revealed?'RESPUESTA':'CANCIÓN SECRETA'}</div>
@@ -133,7 +145,7 @@ function Game(){
       <p className="subtle centered">Abrir, copiar, compartir, mostrar el QR, revelar o saltar consume la pista. No volverá a salir hasta reiniciar el historial de este mazo.</p>
     </>:<section className="panel"><p>No se pudo recuperar esta partida. Selecciona un mazo y empieza otra.</p><button className="primary" onClick={()=>setView('library')}>Mis mazos</button></section>}
     </main>}
-    <footer><span>HITSTERBRAINZ 2.0</span><span>Solo enlaces · Sin streaming dentro de la app · Metadatos y enlaces · Proyecto no afiliado a Qobuz</span></footer>
+    <footer><span>HITSTERBRAINZ 2.0.0</span><span>Solo enlaces · Sin streaming dentro de la app · Metadatos y enlaces · Proyecto no afiliado a Qobuz</span></footer>
   </div>;
 }
-export default function App(){const host=new URLSearchParams(window.location.search).get('host');return host?<Host track={legacyDeck.tracks.find(t=>t.id===host)}/>:<Game/>;}
+export default function App(){const host=new URLSearchParams(window.location.search).get('host');return host?<Host track={hostTrack(host)}/>:<Game/>;}
