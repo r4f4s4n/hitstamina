@@ -17,6 +17,23 @@ También se permite un JSON con `tracks` o una lista de objetos equivalentes. Ex
 
 Los años del CSV son los facilitados por el usuario o por la exportación (`releasedDate`), no años originales verificados automáticamente: revisa los remasters cuando sea importante. Puedes corregir los datos en **Mis mazos**. La aplicación no hace scraping del catálogo ni consulta APIs privadas.
 
+## Mazos públicos de MusicBrainz y ListenBrainz
+
+[MusicBrainz](https://musicbrainz.org/doc/About/Data_License) ofrece metadatos abiertos, no grabaciones. [ListenBrainz](https://listenbrainz.readthedocs.io/en/latest/users/api/playlist.html) además tiene listas públicas de grabaciones. El identificador de MusicBrainz **no** es el de Qobuz: solo aceptamos enlaces explícitos de streaming de pistas (no enlaces a álbumes, enlaces caducados ni IDs deducidos). La cobertura depende de las aportaciones de la comunidad; el resultado puede ser pequeño o incluso vacío. La primera fecha de publicación de la grabación, cuando está disponible, se usa como referencia de año, no como garantía de la fecha de la composición original.
+
+Puedes pegar en el importador un JSON obtenido de la API de MusicBrainz con grabaciones y las relaciones URL (`inc=artist-credits+url-rels`), o generar un mazo JSON con el script de mantenimiento, sin una clave de Qobuz:
+
+```sh
+# Lista pública de ListenBrainz: sustituye URL por el enlace a la lista
+node scripts/import-musicbrainz.mjs --playlist URL --out mi-mazo.json
+# Lista de MBIDs de grabación (texto, un ID o URL de MusicBrainz por línea)
+node scripts/import-musicbrainz.mjs --recordings grabaciones.txt --out mi-mazo.json
+# Búsqueda MusicBrainz de grabaciones; expresión Lucene y límite
+node scripts/import-musicbrainz.mjs --query 'artist:"ABBA"' --limit 50 --out abba.json
+```
+
+El script consulta únicamente las APIs públicas de metadatos, identificándose y espaciando las peticiones a MusicBrainz (más de un segundo entre ellas). El informe `*.report.json` lista los elementos omitidos. Importa el JSON de mazo resultante en **Mis mazos**; no importes el informe. No sobrescribe archivos ni omite silenciosamente errores HTTP. El juego sigue siendo estático: el script se ejecuta fuera del navegador al preparar mazos. No recupera audio ni llama a la API de Qobuz.
+
 ## Ejecutar y probar
 
 ```sh

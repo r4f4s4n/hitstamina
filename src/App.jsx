@@ -35,7 +35,7 @@ function Library({ state, update, onBack, onStart }) {
   const fileRef=useRef();
   const clearAlerts=()=>{setMessage('');setError('');};
   function select(id){clearAlerts();setEditing(null);setForm(emptyForm);setShowTracks(false);update(s=>({...s,selectedId:id}));}
-  function importPreview(raw=input){clearAlerts();try{setPreview(importTracks(raw));}catch(e){setPreview(null);setError(e.message);}}
+  function importPreview(raw=input){clearAlerts();try{setPreview(importTracks(raw));if(!name.trim()&&raw.trim().startsWith('{')){try{const data=JSON.parse(raw);if(typeof data.name==='string')setName(data.name.slice(0,70));}catch{}}}catch(e){setPreview(null);setError(e.message);}}
   function saveImported(){
     if (!preview) return;
     const newDeck={id:newId(),name:name.trim()||'Mi mazo Qobuz',tracks:preview.tracks};
@@ -62,7 +62,7 @@ function Library({ state, update, onBack, onStart }) {
       {showTracks&&<div className="track-list">{deck.tracks.map(t=><div className="track" key={t.id}><div><strong>{t.title}</strong><small>{t.artist} · {t.year||'Año sin verificar'}</small></div><div className="row">{deck.id!=='demo'&&<><button className="small" onClick={()=>editTrack(t)}>Editar</button><button className="small danger" onClick={()=>deleteTrack(t.id)}>Quitar</button></>}<a className="small" href={t.url} target="_blank" rel="noopener noreferrer" aria-label={`Abrir ${t.title} en Qobuz`}><Icon name="arrow" size={17}/></a></div></div>)}</div>}
       <button className="text-button" onClick={()=>downloadFile(`${deck.name.replace(/[^\p{L}\p{N}-]/gu,'-')}.json`,JSON.stringify({name:deck.name,tracks:deck.tracks},null,2))}>Exportar este mazo (JSON)</button>
     </section>
-    <section className="panel"><span className="eyebrow">IMPORTAR</span><h2>Tus playlists, sin API</h2><p>Sube o pega un CSV o JSON con título, artista, año y enlaces de pista Qobuz. Acepta exportaciones de Soundiiz que incluyan URL o identificador de pista y plataforma Qobuz. El año puede estar vacío.</p>
+    <section className="panel"><span className="eyebrow">IMPORTAR</span><h2>Tus playlists, sin API</h2><p>Sube o pega un CSV o JSON con título, artista, año y enlaces de pista Qobuz. Acepta exportaciones de Soundiiz que incluyan URL o identificador de pista y plataforma Qobuz. El año puede estar vacío. También admite JSON de grabaciones de MusicBrainz con sus relaciones URL; solo se conservan las que tienen un enlace directo de streaming de Qobuz.</p>
       <label>Nombre del nuevo mazo<input value={name} onChange={e=>setName(e.target.value)} placeholder="Ej. Hits de los 90" maxLength={70}/></label>
       <label>Lista de canciones<textarea value={input} onChange={e=>{setInput(e.target.value);setPreview(null);}} placeholder="title,artist,year,url" rows={5}/></label>
       <div className="row wrap"><input ref={fileRef} type="file" accept=".csv,.json,.txt,text/csv,application/json" onChange={loadFile} hidden/><button className="secondary" onClick={()=>fileRef.current.click()}>Elegir archivo</button><button className="primary" onClick={()=>importPreview()}>Validar lista</button><button className="text-button" onClick={()=>downloadFile('hitsterfy-plantilla.csv',csvTemplate,'text/csv;charset=utf-8')}>Plantilla CSV</button></div>

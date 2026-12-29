@@ -70,6 +70,18 @@ export function csvRows(source) {
   return data.map(r => Object.fromEntries(header.map((h,i) => [h, r[i] ?? ''])));
 }
 
+// Only explicit, active streaming relationships, never album URLs or inferred IDs.
+export function musicBrainzRecording(recording) {
+  if (!recording || !Array.isArray(recording['artist-credit'])) throw new Error('metadatos de MusicBrainz incompletos');
+  const artist = recording['artist-credit'].map(credit => (credit.name || credit.artist?.name || '') + (credit.joinphrase || '')).join('');
+  const links = (Array.isArray(recording.relations) ? recording.relations : [])
+    .filter(r => r.ended !== true && ['streaming page', 'free streaming'].includes(r.type))
+    .map(r => qobuzTrackLink(r.url?.resource))
+    .filter(Boolean);
+  if (!links.length) throw new Error('sin enlace de pista Qobuz asociado en MusicBrainz');
+  return normalizeTrack({title: recording.title, artist, year: recording['first-release-date'] || '', url: links[0].url});
+}
+
 export function importTracks(source) {
   const trimmed = clean(source).replace(/^\uFEFF/, '');
   if (!trimmed) throw new Error('Pega o selecciona un archivo con canciones.');
@@ -77,14 +89,14 @@ export function importTracks(source) {
   if (/^[\[{]/.test(trimmed)) {
     let data;
     try { data = JSON.parse(trimmed); } catch { throw new Error('JSON inválido.'); }
-    rows = Array.isArray(data) ? data : data.tracks;
+    rows = Array.isArray(data) ? data : data.tracks || data.recordings || (Array.isArray(data['artist-credit']) ? [data] : null);
     if (!Array.isArray(rows)) throw new Error('El JSON debe ser una lista de canciones o contener tracks.');
   } else rows = csvRows(trimmed);
   if (rows.length > 5000) throw new Error('El límite de importación es 5.000 canciones por mazo.');
   const tracks = [], errors = [], seenIds = new Set();
   for (const [i,row] of rows.entries()) {
     try {
-      const track = normalizeTrack(row);
+      const track = Array.isArray(row?.['artist-credit']) ? musicBrainzRecording(row) : normalizeTrack(row);
       if (seenIds.has(track.id)) throw new Error('pista duplicada');
       seenIds.add(track.id); tracks.push(track);
     } catch (error) { errors.push(`Canción ${i + 1}: ${error.message}`); }
