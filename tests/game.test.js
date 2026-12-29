@@ -1,6 +1,6 @@
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
-import { qobuzTrackLink, normalizeTrack, importTracks, newGame, revealRound, finishRound, demoDeck, readState, STORAGE_KEY, freshState } from '../src/game.js';
+import { qobuzTrackLink, normalizeTrack, importTracks, newGame, revealRound, finishRound, demoDeck, readState, STORAGE_KEY, freshState, startGame, revealCurrentRound, finishCurrentRound } from '../src/game.js';
 const a = {title:'Canción', artist:'Artista', year:1999, url:'https://open.qobuz.com/track/123'};
 test('validates and canonicalizes track-only URLs', () => {
   assert.deepEqual(qobuzTrackLink('https://open.qobuz.com/track/123?utm_source=x'), {id:'123',url:'https://open.qobuz.com/track/123'});
@@ -27,7 +27,7 @@ test('each song appears once even when skipped, and scoring requires reveal',()=
   assert.deepEqual(g.results.map(r=>r.id),ids); assert.equal(g.results.length,ids.length); assert.equal(finishRound(g,'skipped'),g);
 });
 test('game state restores after reload and corrupt storage falls back',()=>{
-  const state=freshState(); state.game=finishRound(revealRound(newGame(demoDeck,()=>0)),'correct');
+  const state=finishCurrentRound(revealCurrentRound(startGame(freshState(),demoDeck,()=>0)),'correct');
   const storage = {getItem:k=>k===STORAGE_KEY?JSON.stringify(state):null};
   assert.deepEqual(readState(storage),state);
   assert.deepEqual(readState({getItem:()=>'{invalid'}),freshState());

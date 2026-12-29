@@ -125,9 +125,10 @@ export function shuffle(items, random = Math.random) {
   return values;
 }
 
-export function newGame(deck, random = Math.random) {
-  const order = shuffle([...new Set(deck.tracks.map(t => t.id))], random);
-  if (!order.length) throw new Error('El mazo está vacío.');
+export function newGame(deck, random = Math.random, used = []) {
+  const consumed = new Set(used);
+  const order = shuffle([...new Set(deck.tracks.map(t => t.id))].filter(id => !consumed.has(id)), random);
+  if (!order.length) throw new Error('No quedan canciones pendientes en este mazo.');
   return { deckId: deck.id, order, index: 0, revealed: false, results: [] };
 }
 export function revealRound(game) {
@@ -139,7 +140,39 @@ export function finishRound(game, outcome) {
   if (outcome !== 'skipped' && !game.revealed) throw new Error('Primero revela la respuesta.');
   return { ...game, index: game.index + 1, revealed: false, results: [...game.results, { id: game.order[game.index], outcome }] };
 }
-export const freshState = () => ({ version: 2, decks: [legacyDeck, demoDeck], selectedId: legacyDeck.id, game: null });
+// History is per deck and survives game restarts. Playback is external, so the
+// round is consumed when its link/QR is accessed, revealed or deliberately skipped.
+export function usedTracks(state, deckId) {
+  const used=state.history?.[deckId];
+  return Array.isArray(used)?used:[];
+}
+export function deckProgress(state, deck) {
+  const played=new Set(usedTracks(state,deck.id));
+  const used=deck.tracks.filter(t=>played.has(t.id)).length;
+  return {used,remaining:deck.tracks.length-used,total:deck.tracks.length};
+}
+export function recordCurrentTrack(state) {
+  const game=state.game;
+  const id=game?.order[game.index];
+  if(!id)return state;
+  const old=usedTracks(state,game.deckId);
+  if(old.includes(id))return state;
+  return {...state,history:{...state.history,[game.deckId]:[...old,id]}};
+}
+export function startGame(state,deck,random=Math.random) {
+  return {...state,selectedId:deck.id,game:newGame(deck,random,usedTracks(state,deck.id))};
+}
+export function revealCurrentRound(state) {
+  return {...recordCurrentTrack(state),game:revealRound(state.game)};
+}
+export function finishCurrentRound(state,outcome) {
+  return {...recordCurrentTrack(state),game:finishRound(state.game,outcome)};
+}
+export function resetDeckHistory(state,deckId) {
+  const {[deckId]:removed,...history}=state.history||{};
+  return {...state,history,game:state.game?.deckId===deckId?null:state.game};
+}
+export const freshState = () => ({ version: 2, decks: [legacyDeck, demoDeck], selectedId: legacyDeck.id, game: null, history:{} });
 export function readState(storage) {
   try {
     const raw = JSON.parse(storage.getItem(STORAGE_KEY));
@@ -152,6 +185,18 @@ export function readState(storage) {
     const deck = decks.find(d => d.id === g?.deckId);
     const ids = new Set(deck?.tracks.map(t => t.id));
     const valid = !!deck && Array.isArray(g.order) && g.order.length > 0 && g.order.every(id => ids.has(id)) && new Set(g.order).size === g.order.length && Number.isInteger(g.index) && g.index >= 0 && g.index <= g.order.length && Array.isArray(g.results) && g.results.length === g.index && g.results.every((r,i) => r.id === g.order[i] && ['correct','incorrect','skipped'].includes(r.outcome));
-    return { version: 2, decks, selectedId, game: valid ? { ...g, revealed: !!g.revealed } : null };
+    const history=Object.fromEntries(decks.flatMap(d=>{
+      const stored=raw.history?.[d.id];
+      const available=new Set(d.tracks.map(t=>t.id));
+      const played=new Set(Array.isArray(stored)?stored.filter(id=>available.has(id)):[]);
+      // Migration from previous versions: only the last saved game's
+      // completed rounds and its revealed current round can be recovered.
+      if(g?.deckId===d.id && Array.isArray(g.results)){
+        for(const r of g.results)if(available.has(r?.id)&&['correct','incorrect','skipped'].includes(r.outcome))played.add(r.id);
+        if(valid&&g.revealed&&available.has(g.order[g.index]))played.add(g.order[g.index]);
+      }
+      return played.size?[[d.id,[...played]]]:[];
+    }));
+    return { version: 2, decks, selectedId, game: valid ? { ...g, revealed: !!g.revealed } : null, history };
   } catch { return freshState(); }
 }

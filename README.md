@@ -5,9 +5,9 @@ Juego de adivinanzas musicales para jugar en casa. HitsterBrainz no reproduce, d
 ## Uso
 
 1. Juega con **HitsterBrainz Legacy**, el mazo inicial, o crea un mazo en **Mis mazos** importando CSV/JSON. El mazo de prueba incluye cuatro enlaces directos de referencia.
-2. Inicia la partida. Se barajan todas las pistas sin repetir una durante la misma partida (incluidas las saltadas).
+2. Inicia la partida. Se barajan solo las pistas todavía no utilizadas, sin repetición entre partidas del mismo mazo.
 3. Pulsa **Abrir en Qobuz** si existe un enlace directo, o **Preparar en modo DJ** si todavía no está asociado. El QR de Legacy abre una pantalla privada para el DJ con el texto que puede copiar en el buscador de Qobuz; el juego no revela esa información al resto. Los enlaces pueden copiarse, compartirse o escanearse desde otro móvil. La aplicación oficial puede mostrar los metadatos: lo ideal es que maneje la reproducción una persona distinta de quien adivina.
-4. **Revelar** muestra título, artista y año disponible. Marca acertada o fallada y avanza. Saltar también consume la pista. La partida y los mazos se conservan en el almacenamiento local de ese navegador.
+4. **Revelar** muestra título, artista y año disponible. Marca acertada o fallada y avanza. Abrir, copiar, compartir, mostrar el QR, revelar o saltar consume la pista: como la reproducción es externa, HitsterBrainz no puede comprobar si se ha reproducido realmente. La partida, los mazos y el historial de cada mazo se guardan en el almacenamiento local del navegador. En Mis mazos, el contador muestra cuántas quedan y el botón Reiniciar canciones reproducidas borra únicamente el historial del mazo seleccionado (y cierra su partida actual, si existe). Si se han usado todas, es necesario reiniciarlo para volver a jugar. Al actualizar, solo se puede recuperar el progreso de la última partida guardada; las partidas antiguas no se almacenaban.
 
 ## HitsterBrainz Legacy
 
