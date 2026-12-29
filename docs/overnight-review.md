@@ -1,0 +1,13 @@
+# Revisión de fin de año: 30 diciembre 2026
+
+## 00:00 — interfaz de inicio y partida
+- Pantalla de entrada reorganizada: frase del juego, tarjeta del mazo activo con contador y progreso, acciones inequívocas y guía de tres pasos.
+- Estilo oscuro de alto contraste, azul/lima, tarjetas y tipografía mejor jerarquizadas; composición adaptable con controles más grandes y ronda móvil más compacta.
+- Conserva las reglas, el catálogo, el historial y la PWA. Estilos adaptativos en un módulo separado para facilitar evolución y revisión.
+
+## Pendientes para rondas posteriores
+- Copia de seguridad y restauración del estado local de manera segura, especialmente historial y mazos propios.
+- Separar componentes de App, unificar utilidades y asegurar la migración de estado, evitando pérdida de datos ante filas dañadas.
+- Mejorar accesibilidad de confirmaciones, navegación y anuncios de estado; simplificar y ordenar la biblioteca y su búsqueda.
+- Revisar flujo DJ y QR en móvil; las pistas sin enlace directo siguen usando búsqueda manual en Qobuz, a la espera de la API.
+- Revisar rendimiento/offline y actualizaciones de servicio; conservar una copia de la versión estable y no cambiar datos sin pruebas.
