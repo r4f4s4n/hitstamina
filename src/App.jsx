@@ -1,5 +1,6 @@
 import { useEffect, useMemo, useRef, useState } from 'react';
 import QRCode from 'qrcode';
+import BackupPanel from './components/BackupPanel.jsx';
 import { readState, freshState, STORAGE_KEY, startGame, recordCurrentTrack, revealCurrentRound, finishCurrentRound, resetDeckHistory, deckProgress, usedTracks, normalizeTrack, importTracks, csvTemplate, hostTrack } from './game.js';
 
 const isBuiltIn=id=>['demo','legacy','hits','generacion1966'].includes(id);
@@ -94,6 +95,7 @@ function Library({ state, update, onBack, onStart }) {
     <section className="panel" id="manual-form"><span className="eyebrow">AÑADIR A MANO</span><h2>{editing?'Editar canción':'Una canción, un enlace'}</h2><p>{isBuiltIn(deck.id)?'Crearemos un mazo personal.':`Mazo: ${deck.name}`}</p>
       <form onSubmit={saveManual}><div className="form-grid"><label>Título<input required value={form.title} onChange={e=>setForm({...form,title:e.target.value})}/></label><label>Artista<input required value={form.artist} onChange={e=>setForm({...form,artist:e.target.value})}/></label><label>Año original (opcional)<input inputMode="numeric" pattern="[0-9]{4}" maxLength={4} value={form.year} onChange={e=>setForm({...form,year:e.target.value})}/></label><label>Enlace a la canción<input type="url" required value={form.url} onChange={e=>setForm({...form,url:e.target.value})} placeholder="https://open.qobuz.com/track/…"/></label></div><div className="row wrap"><button className="primary" type="submit"><Icon name="plus"/> {editing?'Guardar edición':'Añadir canción'}</button>{editing&&<button className="secondary" type="button" onClick={()=>{setEditing(null);setForm(emptyForm);}}>Cancelar</button>}</div></form>
     </section>
+    <BackupPanel state={state} update={update}/>
   </main>;
 }
 

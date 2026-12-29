@@ -5,8 +5,12 @@
 - Estilo oscuro de alto contraste, azul/lima, tarjetas y tipografía mejor jerarquizadas; composición adaptable con controles más grandes y ronda móvil más compacta.
 - Conserva las reglas, el catálogo, el historial y la PWA. Estilos adaptativos en un módulo separado para facilitar evolución y revisión.
 
+## 00:30 — copia de seguridad local
+- Descarga y restauración en Mis mazos: formato JSON versionado que conserva mazos propios, historial y partida sin duplicar el catálogo oficial.
+- Valida el archivo y muestra resumen antes de sustituir explícitamente el estado. Un error de cuota o un archivo incompatible no modifican el estado guardado.
+- Filtra historial huérfano de canciones eliminadas y no almacena credenciales ni audio.
+
 ## Pendientes para rondas posteriores
-- Copia de seguridad y restauración del estado local de manera segura, especialmente historial y mazos propios.
 - Separar componentes de App, unificar utilidades y asegurar la migración de estado, evitando pérdida de datos ante filas dañadas.
 - Mejorar accesibilidad de confirmaciones, navegación y anuncios de estado; simplificar y ordenar la biblioteca y su búsqueda.
 - Revisar flujo DJ y QR en móvil; las pistas sin enlace directo siguen usando búsqueda manual en Qobuz, a la espera de la API.

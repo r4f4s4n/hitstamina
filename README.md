@@ -31,6 +31,10 @@ El mazo tiene historial independiente y mantiene el modo DJ para pistas sin enla
 
 En Android, abre la URL publicada en Chrome, abre el menú ⋮ y elige «Instalar aplicación» o «Añadir a pantalla de inicio». Si Chrome ofrece un botón de instalación, también puedes usarlo. El icono abre HitsterBrainz como aplicación independiente; no requiere Play Store ni APK. Los datos se guardan en localStorage de ese navegador. No se sincronizan entre dispositivos y se pierden al borrar los datos del sitio. El shell puede abrirse sin conexión tras la primera carga completa, pero reproducir en Qobuz requiere conexión y una cuenta válida.
 
+## Copias de seguridad locales
+
+En **Mis mazos → Copia de seguridad**, descarga un JSON versionado con tus mazos propios, historial de canciones utilizadas y partida guardada. No incluye credenciales, audio ni una copia de los catálogos oficiales; esos catálogos se cargan desde la versión instalada. Para recuperar tus datos, abre la app en el navegador de destino, importa el archivo (máximo 5 MB), revisa las cantidades y confirma la restauración. Se sustituye el estado local actual, por lo que conviene descargar antes una copia del dispositivo de destino. Un archivo inválido no modifica los datos existentes. El acceso a Qobuz y la reproducción siguen siendo externos.
+
 ## Importar mazos
 
 El formato CSV es `title,artist,year,url` (también admite punto y coma, tabulador y valores entrecomillados). El año es opcional: si no se ha verificado se deja vacío y el juego indica que no se conoce. Enlaces válidos: enlaces de pista HTTPS `open.qobuz.com/track/...`, `play.qobuz.com/track/...` y enlaces del reproductor `play.qobuz.com/album/...?track=...`. Los enlaces de playlists completas todavía no se pueden importar automáticamente.
