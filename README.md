@@ -1,13 +1,21 @@
-# Hitsterfy 2.0 — modo enlace Qobuz
+# HitsterBrainz 2.0 — modo enlace Qobuz
 
-Juego de adivinanzas musicales para jugar en casa. Hitsterfy no reproduce, descarga ni aloja música: abre la pista elegida en el reproductor oficial de Qobuz. Hace falta acceso de reproducción válido en Qobuz para escuchar canciones completas. No requiere cuenta propia en Hitsterfy ni credenciales de Qobuz.
+Juego de adivinanzas musicales para jugar en casa. HitsterBrainz no reproduce, descarga ni aloja música: abre la pista elegida en Qobuz si dispone de enlace directo; si no, permite que el DJ busque la canción en la aplicación oficial. Hace falta acceso de reproducción válido en Qobuz para escuchar canciones completas. No requiere cuenta propia en HitsterBrainz ni credenciales de Qobuz.
 
 ## Uso
 
-1. En **Mis mazos**, crea un mazo importando CSV/JSON o añadiendo canciones manualmente. El mazo de prueba incluye cuatro enlaces de referencia; sirve para comprobar el funcionamiento, no es una colección de grandes éxitos.
+1. Juega con **HitsterBrainz Legacy**, el mazo inicial, o crea un mazo en **Mis mazos** importando CSV/JSON. El mazo de prueba incluye cuatro enlaces directos de referencia.
 2. Inicia la partida. Se barajan todas las pistas sin repetir una durante la misma partida (incluidas las saltadas).
-3. Pulsa **Abrir en Qobuz**, copia el enlace, compártelo o escanea el código QR desde otro móvil. La aplicación oficial puede mostrar los metadatos: lo ideal es que maneje la reproducción una persona distinta de quien adivina.
+3. Pulsa **Abrir en Qobuz** si existe un enlace directo, o **Preparar en modo DJ** si todavía no está asociado. El QR de Legacy abre una pantalla privada para el DJ con el texto que puede copiar en el buscador de Qobuz; el juego no revela esa información al resto. Los enlaces pueden copiarse, compartirse o escanearse desde otro móvil. La aplicación oficial puede mostrar los metadatos: lo ideal es que maneje la reproducción una persona distinta de quien adivina.
 4. **Revelar** muestra título, artista y año disponible. Marca acertada o fallada y avanza. Saltar también consume la pista. La partida y los mazos se conservan en el almacenamiento local de ese navegador.
+
+## HitsterBrainz Legacy
+
+Selección editorial de **378 éxitos, 1924–2026**; rock, pop, disco, soul, hip hop, baile, música española y latinoamericana. Es una selección propia, no una copia del orden de una clasificación. La lista se mantiene en [legacy.tsv](src/data/legacy.tsv), con [95 identificadores de grabación MusicBrainz](src/data/legacy-mbids.json) asociados mediante enlaces de las series públicas consultadas. Las demás canciones contienen un enlace de búsqueda a MusicBrainz, no un MBID confirmado. Se ofrecen años editoriales de referencia (primera publicación conocida de la versión elegida, incluida la publicación en álbum anterior al sencillo); no se ha certificado individualmente cada año con la API. 
+
+Las fuentes de selección incluyen las series públicas de MusicBrainz para [500 Greatest Songs of All Time, 2021](https://musicbrainz.org/series/355b26c9-001e-4728-852e-82b4379adb82), [edición previa](https://musicbrainz.org/series/b3484a66-a4de-444d-93d3-c99a73656905), [Billboard década 2010](https://musicbrainz.org/series/b729432c-0b19-41b0-8198-6c2007d88924), [2024](https://musicbrainz.org/series/e9de3362-6f0b-4b5c-b339-7449a08fa10c), [2025](https://musicbrainz.org/series/cfaee72b-2d3e-40a3-a8fd-f4b5846b4be9) y [2026](https://musicbrainz.org/series/0b2630ba-50f3-4b3f-a4c2-e6c5e44d4228); se consultaron también páginas de ediciones de repertorio antiguo y español. La API devolvía HTTP 403 en el entorno de creación del catálogo. No hay links Qobuz de Legacy certificados todavía: se usa modo DJ para poder jugar sin inventar IDs de pistas, mientras se completa la correspondencia.
+
+Actualización: edita las fuentes y ejecuta `node scripts/build-legacy.mjs` para regenerar los datos de la app; el mazo se incorpora por defecto y el estado anterior del juego se conserva.
 
 ## Importar mazos
 

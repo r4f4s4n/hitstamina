@@ -1,3 +1,5 @@
+import {legacyDeck} from './data/legacy.js';
+export {legacyDeck};
 // The game is independent of every playback provider. Track URLs are opened only
 // after a user action; no media, account credentials or third-party APIs are used.
 export const STORAGE_KEY = 'hitsterfy.v2';
@@ -137,12 +139,13 @@ export function finishRound(game, outcome) {
   if (outcome !== 'skipped' && !game.revealed) throw new Error('Primero revela la respuesta.');
   return { ...game, index: game.index + 1, revealed: false, results: [...game.results, { id: game.order[game.index], outcome }] };
 }
-export const freshState = () => ({ version: 2, decks: [demoDeck], selectedId: demoDeck.id, game: null });
+export const freshState = () => ({ version: 2, decks: [legacyDeck, demoDeck], selectedId: legacyDeck.id, game: null });
 export function readState(storage) {
   try {
     const raw = JSON.parse(storage.getItem(STORAGE_KEY));
     if (raw?.version !== 2 || !Array.isArray(raw.decks)) return freshState();
-    const decks = raw.decks.map(d => ({ id: clean(d.id), name: clean(d.name), tracks: d.tracks.map(t => normalizeTrack(t)) })).filter(d => d.id && d.name);
+    const decks = raw.decks.filter(d=>d.id!=='legacy').map(d => ({ id: clean(d.id), name: clean(d.name), tracks: d.tracks.map(t => normalizeTrack(t)) })).filter(d => d.id && d.name);
+    decks.unshift(legacyDeck);
     if (!decks.length) return freshState();
     const selectedId = decks.some(d => d.id === raw.selectedId) ? raw.selectedId : decks[0].id;
     const g = raw.game;

@@ -4,7 +4,7 @@ import { pathToFileURL } from 'node:url';
 import { musicBrainzRecording, importTracks } from '../src/game.js';
 
 const UUID = /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i;
-const UA = 'Hitsterfy/2.0 ( https://github.com/r4f4s4n/hitsterfy )';
+const UA = 'HitsterBrainz/2.0 ( https://github.com/r4f4s4n/hitsterfy )';
 const pause = ms => new Promise(resolve => setTimeout(resolve, ms));
 export function recordingId(value) {
   if (typeof value !== 'string') return null;
