@@ -21,9 +21,17 @@ const contrast = (a, b) => (Math.max(luminance(a), luminance(b)) + .05) /
 
 test('every curated colour meets AA contrast on dark surfaces and as card backgrounds', () => {
   for (const c of PLAYER_COLORS) {
-    assert.ok(contrast(c.color, '#30291f') >= 4.5, c.id);
+    for (const surface of ['#202940', '#232c47', '#242d49', '#202a43', '#252d49', '#232943']) {
+      assert.ok(contrast(c.color, surface) >= 4.5, c.id + ' / ' + surface);
+    }
+    const blend = (a,b,factor) => '#' + a.match(/\w\w/g).map((v,i) =>
+      Math.round(parseInt(v,16)*factor + parseInt(b.match(/\w\w/g)[i],16)*(1-factor))
+        .toString(16).padStart(2,'0')).join('');
+    for (const ratio of [.08,.10]) {
+      assert.ok(contrast(c.color, blend(c.color, '#171e36', ratio)) >= 4.5, c.id);
+    }
     for (const swatch of [c.color, c.light, c.shade]) {
-      assert.ok(contrast(swatch, '#18120e') >= 4.5, c.id);
+      assert.ok(contrast(swatch, '#171c32') >= 4.5, c.id);
     }
     assert.equal(playerTheme(c.id)['--player-color'], c.color);
   }

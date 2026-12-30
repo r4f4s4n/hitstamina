@@ -1,23 +1,23 @@
-/* H!tstr identity: matte black, warm charcoal, and the gold of the wordmark.
+/* H!tstr identity: summer dusk, indigo, peach and sea-glass accents.
    The player colours and semantic error/success colours retain their meaning. */
 :root {
-  --bg: #080808;
-  --panel: #151513;
-  --line: #38342a;
-  --muted: #c4bfb4;
-  --accent: #ffda38;
-  --ink: #171103;
-  --blue: #ffe69a; /* Shared focus/link token from the original styles. */
-  --gold-light: #fff68a;
-  --gold: #ffc400;
-  --gold-dark: #f6a500;
-  --gold-gradient: linear-gradient(135deg, var(--gold-light) 0%, #ffe14e 40%, var(--gold) 78%, var(--gold-dark) 100%);
-  --surface-raised: #201e19;
-  --control-surface: #211f1a;
-  --control-border: #665c45;
-  --field-surface: #0e0e0d;
-  background: #080808;
-  color: #faf6ea;
+  --bg: #151a32;
+  --panel: #20263f;
+  --line: #414a67;
+  --muted: #c1c8da;
+  --accent: #ffad8c;
+  --ink: #191e35;
+  --blue: #90e4df; /* Shared focus/link token from the original styles. */
+  --festival-light: #ffd5b0;
+  --festival-coral: #ff977f;
+  --festival-dark: #f57978;
+  --festival-gradient: linear-gradient(135deg, var(--festival-light) 0%, #ffb592 40%, var(--festival-coral) 78%, var(--festival-dark) 100%);
+  --surface-raised: #2a3250;
+  --control-surface: #2c3554;
+  --control-border: #646f91;
+  --field-surface: #151b33;
+  background: #151a32;
+  color: #fff4e5;
 }
 .timeline-app {
   --player-0: #ffda38;
@@ -25,113 +25,113 @@
   --player-2: #ff9a94;
   --player-3: #d7aaff;
   --player-4: #72dfbd;
-  background: radial-gradient(ellipse at 82% 0%, #3b2b0d 0%, transparent 36%), var(--bg);
+  background: radial-gradient(ellipse at 82% 0%, #453756 0%, transparent 36%), var(--bg);
 }
-.timeline-app .topbar { background: #000; border-bottom-color: #3a3020; }
+.timeline-app .topbar { background: #171d37; border-bottom-color: #566080; }
 .timeline-app .brand { gap: 12px; }
 .timeline-app .brand .brand-wordmark { width: clamp(95px, 30vw, 147px); height: auto; display: block; }
-.timeline-app .brand sup { color: var(--accent); border: 1px solid #5b4922; background: #17130b; }
+.timeline-app .brand sup { color: var(--accent); border: 1px solid #856788; background: #252943; }
 .timeline-app .top-inner { min-height: 65px; padding-block: 10px; }
 .timeline-app .setup-hero h1 { line-height: 1.01; }
 .timeline-app .setup-hero h1 em { color: var(--accent); }
-.timeline-app .setup-hero .live-dot { background: var(--accent); box-shadow: 0 0 13px #ffc40066; }
+.timeline-app .setup-hero .live-dot { background: var(--accent); box-shadow: 0 0 13px #ff977f66; }
 .timeline-app .panel, .timeline-app .timeline-panel, .timeline-app .music-panel {
-  background: linear-gradient(145deg, #1d1b16, #141413 72%);
+  background: linear-gradient(145deg, #28314e, #232943 72%);
   border-color: var(--line);
   box-shadow: 0 12px 30px #0004;
 }
 .timeline-app .setup-deck {
-  background: linear-gradient(145deg, #312711 0%, #1a1814 68%);
-  border-color: #625020;
+  background: linear-gradient(145deg, #363553 0%, #232943 68%);
+  border-color: #796b95;
 }
 .timeline-app .setup-count strong { color: var(--accent); }
 .timeline-app .primary, .timeline-app .yt-open {
-  background: var(--gold-gradient);
+  background: var(--festival-gradient);
   color: var(--ink);
-  border: 1px solid #ffd95c;
+  border: 1px solid #ffbd9b;
   box-shadow: 0 5px 15px #0005;
 }
 .timeline-app .primary:hover:not(:disabled), .timeline-app .yt-open:hover {
-  background: linear-gradient(135deg, #fff8ac, #ffd950);
+  background: linear-gradient(135deg, #ffe1bb, #ffb098);
 }
 .timeline-app .secondary, .timeline-app .small {
-  color: #faf6ea;
+  color: #fff4e5;
   background: var(--control-surface);
   border-color: var(--control-border);
 }
 .timeline-app .secondary:hover:not(:disabled), .timeline-app .small:hover:not(:disabled) {
-  background: #38301f;
-  border-color: #a17b36;
+  background: #3d476a;
+  border-color: #9daac8;
 }
 .timeline-app .display-toggle[aria-pressed=true] {
   color: var(--accent);
-  background: #352b13;
+  background: #493852;
   border-color: var(--accent);
 }
 .timeline-app .danger { color: #ffb5ab; }
-.timeline-app .panel label, .timeline-app .panel .round-length label { color: #eee8d8; }
+.timeline-app .panel label, .timeline-app .panel .round-length label { color: #f5e8dc; }
 .timeline-app input:not([type=checkbox]), .timeline-app textarea, .timeline-app select {
-  color: #faf6ea;
+  color: #fff4e5;
   background: var(--field-surface);
   border-color: var(--control-border);
 }
-.timeline-app input::placeholder, .timeline-app textarea::placeholder { color: #aaa59b; }
-.timeline-app .radio-dot { border-color: #988866; }
-.timeline-app .deck { background: #1b1a17; color: #faf6ea; border-color: var(--control-border); }
-.timeline-app .deck.selected { background: #352b14; border-color: var(--accent); }
-.timeline-app .deck.selected .radio-dot { box-shadow: inset 0 0 0 4px #352b14; }
+.timeline-app input::placeholder, .timeline-app textarea::placeholder { color: #b3bcd2; }
+.timeline-app .radio-dot { border-color: #8391ae; }
+.timeline-app .deck { background: #252c45; color: #fff4e5; border-color: var(--control-border); }
+.timeline-app .deck.selected { background: #3d3759; border-color: var(--accent); }
+.timeline-app .deck.selected .radio-dot { box-shadow: inset 0 0 0 4px #3d3759; }
 .timeline-app .library-jumps a { background: var(--surface-raised); color: var(--blue); border-color: var(--control-border); }
-.timeline-app .library-jumps a:hover { background: #382d17; }
-.timeline-app .deck-mini-bar, .timeline-app .player-progress { background: #4a4232; }
-.timeline-app .deck-card-progress, .timeline-app .backup-summary dd { color: #faf6ea; }
+.timeline-app .library-jumps a:hover { background: #3e486c; }
+.timeline-app .deck-mini-bar, .timeline-app .player-progress { background: #465272; }
+.timeline-app .deck-card-progress, .timeline-app .backup-summary dd { color: #fff4e5; }
 .timeline-app .backup-summary div, .timeline-app .deck-name-form, .timeline-app .round-length {
   background: var(--field-surface);
   border-color: var(--line);
 }
 .timeline-app .catalog-empty { border-color: var(--control-border); }
-.timeline-app .track-badge { background: #2d2a23; color: #eee8d8; }
-.timeline-app .track-badge.track-used { background: #392e16; color: #ffe69a; }
-.timeline-app .turn-chip { background: #322711; border-color: #6b5426; }
-.timeline-app .player-strip, .timeline-app .timeline-scroll, .timeline-app .known-row { scrollbar-color: #76633b transparent; }
-.timeline-app .player-score { background: #1b1a17; border-color: var(--line); }
-.timeline-app .player-score.active { background: #29241a; border-color: var(--player-color); }
+.timeline-app .track-badge { background: #343c5a; color: #f5e8dc; }
+.timeline-app .track-badge.track-used { background: #244a55; color: #90e4df; }
+.timeline-app .turn-chip { background: #29314f; border-color: #697494; }
+.timeline-app .player-strip, .timeline-app .timeline-scroll, .timeline-app .known-row { scrollbar-color: #7889ae transparent; }
+.timeline-app .player-score { background: #252c45; border-color: var(--line); }
+.timeline-app .player-score.active { background: #303958; border-color: var(--player-color); }
 .timeline-app .mini-record {
-  background: repeating-radial-gradient(circle, #121211 0 3px, #514632 4px 5px, #171612 6px 9px);
-  border-color: #73613d;
+  background: repeating-radial-gradient(circle, #191e36 0 3px, #4b5574 4px 5px, #222a45 6px 9px);
+  border-color: #7f8fb2;
   box-shadow: 0 5px 18px #0005;
 }
 .timeline-app .slot-button, .timeline-app .chosen-slot {
-  background: #12110f;
+  background: #192037;
   color: var(--blue);
-  border-color: #9c8550;
+  border-color: #99aaca;
 }
 .timeline-app .slot-button:hover:not(:disabled), .timeline-app .chosen-slot {
-  background: #382c12;
+  background: #394263;
   color: var(--accent);
   border-color: var(--accent);
 }
-.timeline-app .gap-dot { background: #8d7442; }
+.timeline-app .gap-dot { background: #7995ae; }
 .timeline-app .time-card {
-  background: var(--gold-gradient);
-  color: #191203;
-  border: 1px solid #ffe280;
+  background: var(--festival-gradient);
+  color: #191e35;
+  border: 1px solid #ffcfaa;
   box-shadow: 0 4px 10px #0007;
 }
 .timeline-app .reveal-panel, .timeline-app .match-finished {
-  background: radial-gradient(ellipse at 50% 0%, #392c11, #191713 50%, #141413 85%);
-  border-color: #645028;
+  background: radial-gradient(ellipse at 50% 0%, #483b60, #2b3250 50%, #232943 85%);
+  border-color: #72658e;
 }
 .timeline-app .pwa-banner {
-  background: #2b2314;
-  color: #fff4d8;
-  border-color: #745a30;
+  background: #303957;
+  color: #fff4e5;
+  border-color: #7787a7;
 }
-.timeline-app .pwa-banner span { color: #e8d8b8; }
+.timeline-app .pwa-banner span { color: #d3d9ec; }
 .timeline-app .alert { color: #c6f4a8; background: #233525; border-color: #537d54; }
 .timeline-app .alert.error { color: #ffb5ab; background: #392720; border-color: #805044; }
-.timeline-app .confirm-dialog { background: #201b12; border-color: #887047; color: #faf6ea; }
-.timeline-app .confirm-dialog::backdrop { background: #000c; }
-.timeline-app footer { color: #bfb9ab; border-color: var(--line); }
+.timeline-app .confirm-dialog { background: #252d49; border-color: #7d8bad; color: #fff4e5; }
+.timeline-app .confirm-dialog::backdrop { background: #0c1125d9; }
+.timeline-app footer { color: #b8c5db; border-color: var(--line); }
 .timeline-app footer span:first-child { color: var(--accent); }
 @media (max-width: 420px) {
   .timeline-app .brand { gap: 6px; }
@@ -139,7 +139,7 @@
 }
 
 /* Each participant owns a palette colour; only the turn and their cards
-   change colour, while H!tstr's playback and navigation stay golden. */
+   change colour, while H!tstr's playback and navigation retain the festival palette. */
 .timeline-app .player-setup-list { gap: 10px; max-height: 610px; padding: 2px; }
 .timeline-app .player-setup {
   grid-template-columns: minmax(0, 1fr) minmax(0, .85fr);
@@ -147,7 +147,7 @@
   border-left: 3px solid var(--player-color);
   border-radius: 12px;
   padding: 10px;
-  background: #100f0d;
+  background: #171e36;
   gap: 7px 10px;
 }
 .timeline-app .player-setup label { min-width: 0; }
@@ -163,7 +163,7 @@
 }
 .timeline-app .color-picker summary {
   gap: 8px;
-  color: #faf6ea;
+  color: #fff4e5;
   font-size: 14px;
 }
 .timeline-app .color-picker summary::before { content: none; }
@@ -179,7 +179,7 @@
   height: 24px;
   border-radius: 50%;
   border: 1px solid var(--player-light);
-  color: #15110d;
+  color: #171c32;
   background: var(--player-color);
   font-weight: 900;
 }
@@ -193,10 +193,10 @@
   grid-column: auto;
   justify-self: stretch;
   margin: 0;
-  background: #1b1915;
-  border: 1px solid #554b37;
+  background: #29314e;
+  border: 1px solid #566483;
   border-radius: 9px;
-  color: #faf6ea;
+  color: #fff4e5;
   min-height: 65px;
   padding: 5px 3px;
   font: inherit;
@@ -210,41 +210,41 @@
 .timeline-app .color-option[aria-pressed=true] {
   border-color: var(--player-color);
   color: var(--player-color);
-  background: #2a251d;
+  background: #202940;
 }
 .timeline-app .color-option:hover:not(:disabled) { border-color: var(--player-color); }
 .timeline-app .color-option:disabled { opacity: .38; }
 .timeline-app .match-heading h1, .timeline-app .match-heading h1 .accent,
 .timeline-app .turn-chip strong { color: var(--player-color); }
 .timeline-app .turn-chip {
-  background: color-mix(in srgb, var(--player-color) 12%, #151411);
-  border-color: color-mix(in srgb, var(--player-color) 52%, #25211a);
+  background: color-mix(in srgb, var(--player-color) 10%, #171e36);
+  border-color: color-mix(in srgb, var(--player-color) 52%, #303a58);
 }
 .timeline-app .player-score.active {
-  background: color-mix(in srgb, var(--player-color) 9%, #1b1a17);
+  background: color-mix(in srgb, var(--player-color) 9%, #252c45);
 }
 .timeline-app .timeline-panel {
-  background: linear-gradient(145deg, color-mix(in srgb, var(--player-color) 10%, #181715), #141413 72%);
-  border-color: color-mix(in srgb, var(--player-color) 54%, #30291f);
+  background: linear-gradient(145deg, color-mix(in srgb, var(--player-color) 10%, #252c46), #232943 72%);
+  border-color: color-mix(in srgb, var(--player-color) 54%, #3f4968);
 }
 .timeline-app .timeline-panel .timeline-title h2 { color: var(--player-color); }
 .timeline-app .time-card {
   background: linear-gradient(135deg, var(--player-light), var(--player-color) 56%, var(--player-shade));
   border-color: var(--player-light);
-  color: #18120e;
+  color: #171c32;
 }
 .timeline-app .timeline-panel .slot-button, .timeline-app .chosen-slot {
   color: var(--player-color);
-  border-color: color-mix(in srgb, var(--player-color) 74%, #332d25);
+  border-color: color-mix(in srgb, var(--player-color) 74%, #3e4868);
 }
 .timeline-app .timeline-panel .slot-button:hover:not(:disabled), .timeline-app .chosen-slot {
   color: var(--player-light);
   border-color: var(--player-color);
-  background: color-mix(in srgb, var(--player-color) 15%, #151411);
+  background: color-mix(in srgb, var(--player-color) 15%, #192039);
 }
 .timeline-app .gap-dot { background: var(--player-color); }
 .timeline-app .challenge-marker, .timeline-app .other-timelines summary { color: var(--player-color); }
-.timeline-app .other-timelines details { border-color: color-mix(in srgb, var(--player-color) 46%, #30291f); }
+.timeline-app .other-timelines details { border-color: color-mix(in srgb, var(--player-color) 46%, #3f4968); }
 .timeline-app .match-finished h1 { color: var(--player-color); }
 .timeline-app .reading-mode .color-picker summary { font-size: 16px; }
 .timeline-app .reading-mode .color-picker summary small { font-size: 13px; }
@@ -266,10 +266,10 @@
 .timeline-app .knowledge fieldset { min-width: 0; }
 .timeline-app .challenge-form label, .timeline-app .buy-option { min-width: 0; max-width: 100%; }
 
-/* The opening round uses the team's own accent, not the general gold. */
+/* The opening round uses the team's own accent, not the general festival accent. */
 .timeline-app .warmup-intro {
-  border-color: color-mix(in srgb, var(--player-color) 45%, #30291f);
-  background: color-mix(in srgb, var(--player-color) 8%, #181715);
+  border-color: color-mix(in srgb, var(--player-color) 45%, #3f4968);
+  background: color-mix(in srgb, var(--player-color) 8%, #171e36);
 }
 .timeline-app .warmup-intro h2, .timeline-app .warmup-answer .eyebrow,
 .timeline-app .warmup-answer .answer-year { color: var(--player-color); }
@@ -368,10 +368,10 @@
 
 .timeline-app .game-dialog {
   width: min(calc(100% - 24px), 480px); max-height: calc(100dvh - 24px);
-  padding: 14px; overflow: auto; background: #201b12; color: #faf6ea;
-  border: 1px solid #887047; border-radius: 18px; box-shadow: 0 20px 70px #000b;
+  padding: 14px; overflow: auto; background: #252d49; color: #fff4e5;
+  border: 1px solid #7d8bad; border-radius: 18px; box-shadow: 0 20px 70px #000b;
 }
-.timeline-app .game-dialog::backdrop { background: #000c; }
+.timeline-app .game-dialog::backdrop { background: #0c1125d9; }
 .timeline-app .game-dialog-heading { display: flex; justify-content: space-between; gap: 8px; align-items: center; margin-bottom: 10px; }
 .timeline-app .game-dialog-heading h2 { font-size: 19px; line-height: 1.2; }
 .timeline-app .game-dialog .dialog-close { min-width: 44px; min-height: 44px; padding: 4px; font-size: 24px; }
@@ -515,7 +515,7 @@
 .timeline-app .wizard-heading .eyebrow { overflow-wrap: anywhere; max-width: 100%; }
 .timeline-app .wizard-scroll {
   min-height: 0; flex: 1 1 auto; overflow: auto; overscroll-behavior: contain;
-  scrollbar-color: #76633b transparent; padding: 3px;
+  scrollbar-color: #7889ae transparent; padding: 3px;
   display: flex; flex-direction: column; gap: 9px;
 }
 .timeline-app .wizard-deck {
@@ -528,12 +528,12 @@
 .timeline-app .wizard-deck .deck-description { font-size: 13px; }
 .timeline-app .deck-disc {
   display: grid; place-items: center; flex: 0 0 auto; border-radius: 50%; width: clamp(40px,14vw,76px); aspect-ratio: 1;
-  background: repeating-radial-gradient(circle,#111 0 3px,#3c3526 4px 5px,#141311 6px 9px);
-  border: 1px solid #73613d; box-shadow: 0 7px 15px #0007;
+  background: repeating-radial-gradient(circle,#1a2039 0 3px,#455274 4px 5px,#202743 6px 9px);
+  border: 1px solid #7f8fb2; box-shadow: 0 7px 15px #0007;
 }
-.timeline-app .deck-disc i { width: 31%; aspect-ratio: 1; border-radius: 50%; background: var(--gold-gradient); border: 1px solid #f9d56d; }
+.timeline-app .deck-disc i { width: 31%; aspect-ratio: 1; border-radius: 50%; background: var(--festival-gradient); border: 1px solid #ffc5ad; }
 .timeline-app .disc-hits i { background: linear-gradient(135deg,#ff9779,#ee6262); border-color: #ffa58c; }
-.timeline-app .disc-generacion1966 i { background: linear-gradient(135deg,#f4cba3,#b98550); border-color: #f4cba3; }
+.timeline-app .disc-generacion1966 i { background: linear-gradient(135deg,#a4ebe1,#40bcb3); border-color: #a4ebe1; }
 .timeline-app .wizard-deck .radio-dot { flex: 0 0 18px; }
 .timeline-app .wizard-deck .deck-mini-bar { display: block; height: 4px; border-radius: 4px; margin-top: 7px; overflow: hidden; }
 .timeline-app .wizard-deck .deck-mini-bar i { display: block; background: var(--accent); height: 100%; }
@@ -547,16 +547,16 @@
 .timeline-app .team-roster-heading .text-button { color: var(--accent); padding: 4px 8px; font-size: 13px; min-height: 36px; }
 .timeline-app .team-roster { gap: 8px; }
 .timeline-app .team-tile {
-  background: linear-gradient(140deg,color-mix(in srgb,var(--player-color) 8%,#181715),#141413);
-  border: 1px solid color-mix(in srgb,var(--player-color) 52%,#30291f);
+  background: linear-gradient(140deg,color-mix(in srgb,var(--player-color) 8%,#171e36),#232943);
+  border: 1px solid color-mix(in srgb,var(--player-color) 52%,#3f4968);
   border-radius: 14px; display: flex; align-items: center; gap: 4px; flex: 1 0 auto; min-height: 64px; max-height: 122px;
 }
 .timeline-app .team-edit {
   flex: 1; min-width: 0; min-height: 62px; align-self: stretch; padding: 9px 10px;
-  border: none; background: transparent; color: #faf6ea; display: flex; gap: 10px; align-items: center; text-align: left;
+  border: none; background: transparent; color: #fff4e5; display: flex; gap: 10px; align-items: center; text-align: left;
 }
 .timeline-app .team-tile-number {
-  background: var(--player-color); color: #171103; border-radius: 50%; flex: 0 0 30px; width: 30px; height: 30px;
+  background: var(--player-color); color: #191e35; border-radius: 50%; flex: 0 0 30px; width: 30px; height: 30px;
   display: grid; place-items: center; font-weight: 900;
 }
 .timeline-app .team-tile-copy { flex: 1; min-width: 0; }
@@ -572,13 +572,13 @@
 .timeline-app .wizard-config .goal-label { display: grid; grid-template-columns: 1fr 1fr; align-items: center; gap: 9px; margin: 0 0 5px; }
 .timeline-app .wizard-config .goal-label select { min-width: 0; font-size: 14px; }
 .timeline-app .wizard-config .check-label { font-size: 13px; margin: 3px 0; min-height: 29px; }
-.timeline-app .rules-content { font-size: 14px; line-height: 1.5; color: #ece5d7; }
+.timeline-app .rules-content { font-size: 14px; line-height: 1.5; color: #efe9e6; }
 .timeline-app .rules-content section { border-top: 1px solid var(--line); padding-top: 12px; margin-top: 14px; }
 .timeline-app .rules-content h3 { margin: 0 0 7px; color: var(--accent); font-size: 16px; }
 .timeline-app .rules-content ul { padding-left: 20px; margin: 0; }
 .timeline-app .rules-content li { margin: 5px 0; }
 .timeline-app .rules-content dl { margin: 0; }
-.timeline-app .rules-content dt { font-weight: 800; margin: 8px 0 2px; color: #fff6db; }
+.timeline-app .rules-content dt { font-weight: 800; margin: 8px 0 2px; color: #fff4e5; }
 .timeline-app .rules-content dd { margin: 0; }
 .timeline-app.in-wizard .timeline-library { flex: 1 1 0; min-height: 0; overflow: auto; overscroll-behavior: contain; padding-bottom: 20px; }
 .timeline-app.in-wizard .install-pwa { position: static; width: min(calc(100% - 24px),610px); margin: 0 auto 8px; }
@@ -611,7 +611,7 @@
 
 /* The deck builder has a provider-neutral prompt and a file-first review. */
 .timeline-app .deck-create-flow { display: grid; gap: 12px; }
-.timeline-app .deck-create-flow > section { border: 1px solid var(--line); background: #161512; padding: 12px; border-radius: 12px; }
+.timeline-app .deck-create-flow > section { border: 1px solid var(--line); background: #202843; padding: 12px; border-radius: 12px; }
 .timeline-app .deck-create-flow p { font-size: 13px; line-height: 1.45; color: var(--muted); margin: 4px 0 8px; }
 .timeline-app .deck-create-flow p.status:empty { display: none; }
 .timeline-app .deck-create-flow p.status { color: var(--accent); margin: 4px 0; }
@@ -623,7 +623,7 @@
 .timeline-app .deck-create-flow textarea { font-family: ui-monospace,monospace; font-size: 12px; line-height: 1.4; resize: vertical; }
 .timeline-app .deck-create-flow summary { font-size: 13px; }
 .timeline-app .deck-create-flow .import-stat-grid { display: grid; grid-template-columns: repeat(3,minmax(0,1fr)); gap: 5px; margin: 10px 0; }
-.timeline-app .import-stat-grid div { background: #242015; border: 1px solid #665c45; border-radius: 10px; padding: 8px 4px; display: grid; text-align: center; gap: 4px; }
+.timeline-app .import-stat-grid div { background: #29314e; border: 1px solid #646f91; border-radius: 10px; padding: 8px 4px; display: grid; text-align: center; gap: 4px; }
 .timeline-app .import-stat-grid strong { font-size: 22px; color: var(--accent); line-height: 1; }
 .timeline-app .import-stat-grid small { font-size: 11px; }
 
@@ -656,11 +656,11 @@
 }
 .timeline-app.in-game .opening-card-label { letter-spacing: 1.4px; font-size: 11px; }
 .timeline-app.in-game .opening-card-question {
-  border-radius: 50%; border: 2px solid #19150f; color: #19150f;
+  border-radius: 50%; border: 2px solid #171c32; color: #171c32;
   display: grid; place-items: center; width: 40px; height: 40px; font-size: 30px;
 }
 .timeline-app.in-game .opening-card-title {
-  color: #18120e; margin: 0; font-size: 15px; line-height: 1.18; letter-spacing: 0; overflow-wrap: anywhere;
+  color: #171c32; margin: 0; font-size: 15px; line-height: 1.18; letter-spacing: 0; overflow-wrap: anywhere;
 }
 .timeline-app.in-game .opening-caption { text-align: center; color: var(--muted); font-size: 12px; line-height: 1.3; }
 .timeline-app.in-game .opening-caption strong { color: var(--player-color); display: block; font-size: 14px; margin-bottom: 3px; }
