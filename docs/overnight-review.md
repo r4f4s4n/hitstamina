@@ -40,8 +40,13 @@
 - Navegación con teclado: salto al contenido, foco en pantalla/ronda/respuesta y edición de canción; las respuestas tienen descripción de artista y año.
 - Controles, anclas y foco visible mejorados sin interrumpir formularios ni acciones de la ronda.
 
+## 04:00 — actualización y funcionamiento offline
+- Service worker con cache de versión completa por ruta de instalación. Navegación y QR DJ consistentes sin conexión; los enlaces externos siguen requiriendo internet.
+- Las nuevas versiones esperan hasta cerrar las ventanas anteriores o que el usuario pulse Actualizar app. El cambio no interrumpe una partida automáticamente.
+- Banner de desconexión y actualización, con aviso de terminar las ediciones. Se conserva la última caché anterior para pestañas abiertas.
+
 ## Pendientes para rondas posteriores
 - Revisar tamaño y sincronización de persistencia; separar formularios si aporta claridad.
 - Mejorar accesibilidad de confirmaciones y tamaño de lectura; revisar organización de formularios de biblioteca.
 - Las pistas sin enlace directo siguen usando búsqueda manual en Qobuz, a la espera de la API.
-- Revisar rendimiento/offline y actualizaciones de servicio; conservar una copia de la versión estable y no cambiar datos sin pruebas.
+- Revisar rendimiento y persistencia; conservar una copia de la versión estable y no cambiar datos sin pruebas.

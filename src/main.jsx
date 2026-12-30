@@ -4,8 +4,7 @@ import App from './App.jsx';
 import './index.css';
 createRoot(document.getElementById('root')).render(<React.StrictMode><App /></React.StrictMode>);
 
-if(import.meta.env.PROD && 'serviceWorker' in navigator){
-  window.addEventListener('load',()=>navigator.serviceWorker.register(new URL('sw.js',window.location.href)).catch(()=>{}));
-}
+import {registerServiceWorker} from './pwa.js';
+registerServiceWorker();
 
 import './layout.css';

@@ -15,6 +15,7 @@ import Library from './Library.jsx';
 import Welcome from './Welcome.jsx';
 import CompletedGame from './CompletedGame.jsx';
 import RoundCard from './RoundCard.jsx';
+import PwaStatus from './PwaStatus.jsx';
 
 export default function GameScreen() {
   const [state, setState] = useState(() => {
@@ -157,6 +158,7 @@ export default function GameScreen() {
           </button>
         </div>
       </header>
+      <PwaStatus/>
       {storageError && (
         <p className="storage-warning" role="alert">
           No se puede guardar en este navegador. Exporta tus mazos antes de cerrar.
