@@ -5,13 +5,14 @@ import { downloadFile } from '../browser.js';
 import { exportV3 } from '../v3state.js';
 import DisplayToggle from './DisplayToggle.jsx';
 import PwaStatus from './PwaStatus.jsx';
-import TimelineSetup from './TimelineSetup.jsx';
+import TimelineSetup, { initialTeamDraft } from './TimelineSetup.jsx';
 import TimelineGame from './TimelineGame.jsx';
 import TimelineLibrary from './TimelineLibrary.jsx';
 
 export default function TimelineApp({ largeText, onToggleText }) {
   const { state, update, storageError, conflict, syncRevision, reloadLatest } = useV3State();
   const [view, setView] = useState(() => (state.match ? 'game' : 'setup'));
+  const [draft, setDraft] = useState(initialTeamDraft);
   const [install, setInstall] = useState(null);
   const [libraryBack, setLibraryBack] = useState('setup');
   useEffect(() => {
@@ -54,7 +55,10 @@ export default function TimelineApp({ largeText, onToggleText }) {
       )
     )
       return;
-    if (update((s) => startMatch(s, deck, config))) setView('game');
+    if (update((s) => startMatch(s, deck, config))) {
+      setDraft(initialTeamDraft());
+      setView('game');
+    }
   }
   return (
     <div className={'app timeline-app' + (largeText ? ' reading-mode' : '')}>
@@ -129,7 +133,8 @@ export default function TimelineApp({ largeText, onToggleText }) {
       ) : (
         <TimelineSetup
           state={state}
-          update={update}
+          draft={draft}
+          setDraft={setDraft}
           onStart={start}
           onLibrary={openLibrary}
           blocked={conflict}

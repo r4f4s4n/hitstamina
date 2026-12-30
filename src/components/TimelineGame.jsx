@@ -17,6 +17,7 @@ import {
 } from '../timeline.js';
 import { playbackLink } from '../youtube.js';
 import { playerTheme } from '../playerColors.js';
+import { teamLabel } from '../teamNames.js';
 import QRCode from 'qrcode';
 import ConfirmDialog from './ConfirmDialog.jsx';
 
@@ -40,7 +41,7 @@ function Timeline({ deck, player, match, onPlace, blocked }) {
   const cards = player.cards;
   const placing = match.phase === 'place';
   return (
-    <div className="timeline-scroll" aria-label={`Línea temporal de ${player.name}`}>
+    <div className="timeline-scroll" aria-label={`Línea temporal de ${teamLabel(player.name)}`}>
       <div className="timeline-row">
         {Array.from({ length: cards.length + 1 }, (_, i) => (
           <div className="timeline-segment" key={i}>
@@ -68,7 +69,7 @@ function Timeline({ deck, player, match, onPlace, blocked }) {
                   .filter((c) => c.slot === i)
                   .map((c) => (
                     <small className="challenge-marker" key={c.playerId} style={playerTheme(match.players.find((p) => p.id === c.playerId)?.color)}>
-                      {match.players.find((p) => p.id === c.playerId)?.name}
+                      {teamLabel(match.players.find((p) => p.id === c.playerId)?.name)}
                     </small>
                   ))}
             </div>
@@ -189,7 +190,7 @@ function PlayerStrip({ match, deck }) {
           style={playerTheme(p.color, i)}
         >
           <span className="player-name">
-            {p.name}
+            {teamLabel(p.name)}
             {match.turn === i && match.phase !== 'finished' && <small> · turno</small>}
           </span>
           <strong>
@@ -200,7 +201,7 @@ function PlayerStrip({ match, deck }) {
           <div
             className="player-progress"
             role="progressbar"
-            aria-label={`Cartas de ${p.name}`}
+            aria-label={`Cartas de ${teamLabel(p.name)}`}
             aria-valuemin={0}
             aria-valuemax={match.goal}
             aria-valuenow={p.cards.length}
@@ -220,7 +221,7 @@ function OtherTimelines({ match, deck }) {
         .map((p) => (
           <details key={p.id} style={playerTheme(p.color, match.players.indexOf(p))}>
             <summary>
-              {p.name} · {p.cards.length} cartas
+              {teamLabel(p.name)} · {p.cards.length} cartas
             </summary>
             <div className="known-row">
               {p.cards.map((id) => (
@@ -250,14 +251,14 @@ function ChallengePanel({ match, deck, update, blocked }) {
     <section className="panel challenge-panel">
       <h2>¿Alguien desafía?</h2>
       <p>
-        Un rival puede gastar una ficha y proponer otro hueco. Los desafíos se resuelven cuando se
+        Otro equipo puede gastar una ficha y proponer otro hueco. Los desafíos se resuelven cuando se
         revela la carta.
       </p>
       {match.challenges.length > 0 && (
         <ul className="challenge-list">
           {match.challenges.map((c) => (
             <li key={c.playerId}>
-              {match.players.find((p) => p.id === c.playerId).name}:{' '}
+              {teamLabel(match.players.find((p) => p.id === c.playerId).name)}:{' '}
               {gapLabel(deck, activePlayer(match).cards, c.slot)}
             </li>
           ))}
@@ -266,11 +267,11 @@ function ChallengePanel({ match, deck, update, blocked }) {
       {!!rivals.length && !!slots.length ? (
         <div className="challenge-form">
           <label>
-            Jugador
+            Equipo
             <select value={player?.id || ''} onChange={(e) => setWho(e.target.value)}>
               {rivals.map((p) => (
                 <option key={p.id} value={p.id}>
-                  {p.name} ({p.tokens} fichas)
+                  {teamLabel(p.name)} ({p.tokens} fichas)
                 </option>
               ))}
             </select>
@@ -325,7 +326,7 @@ function Knowledge({ match, track, update, blocked }) {
           {people.map((p) => (
             <fieldset key={p.id}>
               <legend>
-                {p.name} · {MODES[p.mode]}
+                {teamLabel(p.name)} · {MODES[p.mode]}
               </legend>
               <label className="check-label">
                 <input
@@ -375,11 +376,11 @@ function BuyCard({ match, update, blocked }) {
     <details className="buy-option">
       <summary>Canjear 3 fichas por una carta</summary>
       <label>
-        Jugador
+        Equipo
         <select value={p.id} onChange={(e) => setWho(e.target.value)}>
           {eligible.map((x) => (
             <option key={x.id} value={x.id}>
-              {x.name} ({x.tokens} fichas)
+              {teamLabel(x.name)} ({x.tokens} fichas)
             </option>
           ))}
         </select>
@@ -388,7 +389,7 @@ function BuyCard({ match, update, blocked }) {
         className="secondary"
         disabled={blocked}
         onClick={() => {
-          if (window.confirm(`¿Canjear 3 fichas de ${p.name} por una carta?`))
+          if (window.confirm(`¿Canjear 3 fichas de ${teamLabel(p.name)} por una carta?`))
             update((s) => buyCard(s, p.id));
         }}
       >
@@ -417,7 +418,7 @@ export default function TimelineGame({ state, update, blocked, onLibrary, onSetu
           <span className="eyebrow">FIN DE PARTIDA</span>
           <h1 id="screen-heading" tabIndex={-1}>
             {winner
-              ? `¡${winner.name} gana!`
+              ? `¡${teamLabel(winner.name)} gana!`
               : m.reason === 'tokens'
                 ? 'Os habéis quedado sin fichas'
                 : m.reason === 'exhausted'
@@ -448,7 +449,7 @@ export default function TimelineGame({ state, update, blocked, onLibrary, onSetu
             {deck.name} · TURNO {m.round}
           </span>
           <h1 id={m.phase === 'reveal' ? undefined : 'screen-heading'} tabIndex={-1}>
-            {player.name}
+            {teamLabel(player.name)}
             <span className="accent">.</span>
           </h1>
           <p>
@@ -559,7 +560,7 @@ export default function TimelineGame({ state, update, blocked, onLibrary, onSetu
           <span className="eyebrow">RESULTADO</span>
           <h2>
             {m.result.wonBy
-              ? `¡Carta para ${m.players.find((p) => p.id === m.result.wonBy).name}!`
+              ? `¡Carta para ${teamLabel(m.players.find((p) => p.id === m.result.wonBy).name)}!`
               : 'Carta descartada'}
           </h2>
           <strong>

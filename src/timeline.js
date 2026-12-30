@@ -1,6 +1,7 @@
 import { shuffle } from './game.js';
 import { playbackLink } from './youtube.js';
 import { assignPlayerColors } from './playerColors.js';
+import { resolveTeamNames } from './teamNames.js';
 
 export const MODES = { original: 'Original', pro: 'Pro', expert: 'Experto', coop: 'Cooperativo' };
 export const playable = (track) => Number.isInteger(track.year) && track.year >= 1000;
@@ -33,9 +34,9 @@ const tokensFor = (mode, enabled) =>
   mode === 'coop' ? 5 : mode === 'expert' ? 3 : mode === 'pro' ? 5 : enabled ? 2 : 0;
 export function startMatch(state, deck, config, random = Math.random) {
   const coop = config.coop === true;
-  const input = coop ? [{ name: 'Equipo', mode: 'coop', color: config.coopColor }] : config.players;
+  const input = coop ? [{ name: config.coopName, mode: 'coop', color: config.coopColor }] : config.players;
   if (!Array.isArray(input) || input.length < (coop ? 1 : 2) || input.length > 10)
-    throw Error('Elige entre 2 y 10 jugadores o equipos.');
+    throw Error('Elige entre 2 y 10 equipos.');
   const goal = Number(config.goal || 10);
   if (!Number.isInteger(goal) || goal < 3 || goal > 15) throw Error('Objetivo no válido.');
   const ids = shuffle(
@@ -46,6 +47,7 @@ export function startMatch(state, deck, config, random = Math.random) {
   );
   if (ids.length < input.length + goal - 1)
     throw Error('No quedan suficientes canciones con año para iniciar esta partida.');
+  const names = resolveTeamNames(input.map((p) => p.name), random);
   const players = assignPlayerColors(input).map((p, i) => {
     const mode = coop
       ? 'coop'
@@ -54,10 +56,7 @@ export function startMatch(state, deck, config, random = Math.random) {
         : 'original';
     return {
       id: 'p' + i,
-      name:
-        String(p.name || 'Jugador ' + (i + 1))
-          .trim()
-          .slice(0, 40) || 'Jugador ' + (i + 1),
+      name: names[i],
       mode,
       color: p.color,
       tokens: tokensFor(mode, config.tokens !== false),

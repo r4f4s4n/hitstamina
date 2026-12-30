@@ -2,6 +2,54 @@ import { useRef, useState } from 'react';
 import { pending, MODES } from '../timeline.js';
 import { playbackLink } from '../youtube.js';
 import { PLAYER_COLORS, playerColor, playerTheme, assignPlayerColors } from '../playerColors.js';
+import { TEAM_NAMES, randomTeamName, teamNameKey, teamLabel } from '../teamNames.js';
+
+function TeamNamePicker({ name, onChange, unavailable = [], index = 0 }) {
+  const reserved = new Set(unavailable.map(teamNameKey));
+  return (
+    <div className="team-name-picker">
+      <strong className="team-setup-title">{teamLabel(name)}</strong>
+      <label>
+        Nombre
+        <input
+          aria-label={`Nombre del equipo ${index + 1}`}
+          maxLength={40}
+          placeholder="Nombre personalizado"
+          value={name}
+          onChange={(e) => onChange(e.target.value)}
+        />
+      </label>
+      <select
+        aria-label={`Elegir nombre del equipo ${index + 1} de la lista`}
+        value=""
+        onChange={(e) => { if (e.target.value) onChange(e.target.value); }}
+      >
+        <option value="" disabled>Elegir otro nombre de la lista</option>
+        {TEAM_NAMES.map((option) => (
+          <option key={option} value={option} disabled={reserved.has(teamNameKey(option)) || teamNameKey(name) === teamNameKey(option)}>
+            {option}
+          </option>
+        ))}
+      </select>
+    </div>
+  );
+}
+
+export function initialTeamDraft() {
+  const first = randomTeamName();
+  return {
+    coop: false,
+    players: assignPlayerColors([
+      { name: first, mode: 'original' },
+      { name: randomTeamName([first]), mode: 'original' },
+    ]),
+    coopName: randomTeamName(),
+    coopColor: 'gold',
+    tokens: true,
+    goal: '10',
+    directOnly: true,
+  };
+}
 
 function ColorPicker({ value, onChange, unavailable = [], label }) {
   const ref = useRef(null);
@@ -41,17 +89,17 @@ function ColorPicker({ value, onChange, unavailable = [], label }) {
   );
 }
 
-export default function TimelineSetup({ state, update, onStart, onLibrary, blocked }) {
-  const [coop, setCoop] = useState(false);
-  const [players, setPlayers] = useState(() => assignPlayerColors([
-    { name: 'Jugador 1', mode: 'original' },
-    { name: 'Jugador 2', mode: 'original' },
-  ]));
-  const [coopColor, setCoopColor] = useState('gold');
-  const [tokens, setTokens] = useState(true),
-    [goal, setGoal] = useState('10'),
-    [directOnly, setDirectOnly] = useState(true),
-    [error, setError] = useState('');
+export default function TimelineSetup({ state, onStart, onLibrary, blocked, draft, setDraft }) {
+  const { coop, players, coopName, coopColor, tokens, goal, directOnly } = draft;
+  const [error, setError] = useState('');
+  function change(patch) {
+    setError('');
+    setDraft((d) => ({ ...d, ...patch }));
+  }
+  function setPlayers(fn) {
+    setError('');
+    setDraft((d) => ({ ...d, players: fn(d.players) }));
+  }
   const deck = state.decks.find((d) => d.id === state.selectedId) || state.decks[0];
   const pool = pending(state, deck),
     direct = pool.filter((t) => playbackLink(t).direct).length;
@@ -63,7 +111,7 @@ export default function TimelineSetup({ state, update, onStart, onLibrary, block
   function start() {
     try {
       setError('');
-      onStart(deck, { coop, coopColor, players, tokens, goal, directOnly });
+      onStart(deck, { coop, coopName, coopColor, players, tokens, goal, directOnly });
     } catch (e) {
       setError(e.message);
     }
@@ -98,7 +146,7 @@ export default function TimelineSetup({ state, update, onStart, onLibrary, block
             <input
               type="checkbox"
               checked={directOnly}
-              onChange={(e) => setDirectOnly(e.target.checked)}
+              onChange={(e) => change({ directOnly: e.target.checked })}
             />{' '}
             Solo canciones con enlace directo ({direct})
           </label>
@@ -113,14 +161,14 @@ export default function TimelineSetup({ state, update, onStart, onLibrary, block
             <button
               className={coop ? 'secondary' : 'primary'}
               aria-pressed={!coop}
-              onClick={() => setCoop(false)}
+              onClick={() => change({ coop: false })}
             >
               Competitivo
             </button>
             <button
               className={coop ? 'primary' : 'secondary'}
               aria-pressed={coop}
-              onClick={() => setCoop(true)}
+              onClick={() => change({ coop: true })}
             >
               Cooperativo
             </button>
@@ -128,22 +176,23 @@ export default function TimelineSetup({ state, update, onStart, onLibrary, block
           {coop ? (
             <>
               <p>Un solo equipo. Tenéis 5 fichas; cada error cuesta una ficha.</p>
-              <ColorPicker value={coopColor} onChange={setCoopColor} label="Color del equipo" />
+              <div className="player-setup" style={playerTheme(coopColor)}>
+                <TeamNamePicker name={coopName} onChange={(name) => change({ coopName: name })} />
+                <ColorPicker value={coopColor} onChange={(color) => change({ coopColor: color })} label="Color del equipo" />
+              </div>
             </>
           ) : (
             <>
-              <p>Escoged el nombre, color y nivel de cada jugador o equipo.</p>
+              <p>Escoged el nombre, color y nivel de cada equipo.</p>
               <div className="player-setup-list">
                 {players.map((p, i) => (
                   <div className="player-setup" key={i} style={playerTheme(p.color)}>
-                    <label>
-                      Jugador/equipo {i + 1}
-                      <input
-                        maxLength={40}
-                        value={p.name}
-                        onChange={(e) => player(i, { name: e.target.value })}
-                      />
-                    </label>
+                    <TeamNamePicker
+                      name={p.name}
+                      index={i}
+                      onChange={(name) => player(i, { name })}
+                      unavailable={players.filter((_, j) => i !== j).map((x) => x.name)}
+                    />
                     <label>
                       Nivel
                       <select value={p.mode} onChange={(e) => player(i, { mode: e.target.value })}>
@@ -158,13 +207,13 @@ export default function TimelineSetup({ state, update, onStart, onLibrary, block
                       value={p.color}
                       onChange={(color) => player(i, { color })}
                       unavailable={players.filter((_, j) => i !== j).map((x) => x.color)}
-                      label={`Color de jugador/equipo ${i + 1}`}
+                      label={`Color del equipo ${i + 1}`}
                     />
                     {players.length > 2 && (
                       <button
                         className="secondary small"
                         onClick={() => setPlayers((a) => a.filter((_, j) => j !== i))}
-                        aria-label={`Quitar jugador ${i + 1}`}
+                        aria-label={`Quitar equipo ${i + 1}`}
                       >
                         Quitar
                       </button>
@@ -176,16 +225,16 @@ export default function TimelineSetup({ state, update, onStart, onLibrary, block
                 className="text-button"
                 disabled={players.length >= 10}
                 onClick={() =>
-                  setPlayers((a) => assignPlayerColors([...a, { name: 'Jugador ' + (a.length + 1), mode: 'original' }]))
+                  setPlayers((a) => assignPlayerColors([...a, { name: randomTeamName(a.map((p) => p.name)), mode: 'original' }]))
                 }
               >
-                + Añadir jugador/equipo
+                + Añadir equipo
               </button>
               <label className="check-label">
                 <input
                   type="checkbox"
                   checked={tokens}
-                  onChange={(e) => setTokens(e.target.checked)}
+                  onChange={(e) => change({ tokens: e.target.checked })}
                 />{' '}
                 Fichas y desafíos en Original
               </label>
@@ -193,7 +242,7 @@ export default function TimelineSetup({ state, update, onStart, onLibrary, block
           )}
           <label>
             Cartas para ganar
-            <select value={goal} onChange={(e) => setGoal(e.target.value)}>
+            <select value={goal} onChange={(e) => change({ goal: e.target.value })}>
               <option value="5">5 (rápida)</option>
               <option value="10">10 (original)</option>
               <option value="15">15 (larga)</option>
@@ -228,7 +277,7 @@ export default function TimelineSetup({ state, update, onStart, onLibrary, block
           <div>
             <b>03</b>
             <strong>Revela</strong>
-            <p>La app comprueba la posición. La primera persona en completar la línea gana.</p>
+            <p>La app comprueba la posición. El primer equipo en completar la línea gana.</p>
           </div>
         </div>
         <details>

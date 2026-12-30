@@ -254,3 +254,14 @@
   .timeline-app .player-setup { padding: 8px; }
   .timeline-app .color-picker summary small { font-size: 10px; }
 }
+
+/* Names are editable independently of the team's colour and difficulty. */
+.timeline-app .team-name-picker { grid-column: 1/-1; min-width: 0; display: grid; gap: 5px; }
+.timeline-app .team-setup-title { color: var(--player-color); font-size: 15px; overflow-wrap: anywhere; }
+.timeline-app .team-name-picker label { margin: 0; min-width: 0; }
+.timeline-app .team-name-picker input, .timeline-app .team-name-picker select { min-width: 0; width: 100%; }
+.timeline-app .player-setup > label { grid-column: 1/-1; }
+.timeline-app .match-finished h1, .timeline-app .match-result h2,
+.timeline-app .knowledge legend, .timeline-app .other-timelines summary { overflow-wrap: anywhere; }
+.timeline-app .knowledge fieldset { min-width: 0; }
+.timeline-app .challenge-form label, .timeline-app .buy-option { min-width: 0; max-width: 100%; }

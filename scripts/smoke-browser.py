@@ -31,6 +31,30 @@ def run_game(context,url,tracks,axe_path=None,qr_path=None):
         issues=page.evaluate("""async()=>{const r=await axe.run({runOnly:{type:'tag',values:['wcag2a','wcag2aa','wcag21a','wcag21aa','best-practice']}});return r.violations.map(v=>({id:v.id,nodes:v.nodes.map(n=>n.target)}))}""")
         assert not issues,issues
     check_layout(page);axe()
+    entries=page.locator('.team-name-picker input')
+    initial=entries.evaluate_all('(els)=>els.map(e=>e.value)')
+    assert len(initial)==2 and len(set(initial))==2 and all(initial)
+    for _ in range(3):page.get_by_role('button',name='Añadir equipo').click()
+    expanded=entries.evaluate_all('(els)=>els.map(e=>e.value)')
+    assert len(expanded)==5 and len(set(expanded))==5 and expanded[:2]==initial
+    for i in [5,4,3]:page.get_by_role('button',name=f'Quitar equipo {i}').click()
+    choices=page.get_by_label('Elegir nombre del equipo 1 de la lista')
+    assert choices.locator('option').count()==42
+    expect(choices.locator('option').filter(has_text=initial[1])).to_be_disabled()
+    long_name='King Gizzard & The Quiz Wizard'
+    entries.nth(1).fill('Equipo Los Mejores')
+    # If the first draw already chose this option, keep the same name.
+    if entries.nth(0).input_value()!=long_name:choices.select_option(long_name)
+    expect(page.locator('.team-setup-title').nth(0)).to_have_text('Equipo '+long_name)
+    expect(page.locator('.team-setup-title').nth(1)).to_have_text('Equipo Los Mejores')
+    entries.nth(1).fill(long_name)
+    page.get_by_role('button',name='Empezar partida').click()
+    expect(page.get_by_role('alert')).to_have_text('Cada equipo debe tener un nombre distinto.')
+    entries.nth(1).fill('Equipo Los Mejores')
+    page.get_by_role('button',name='Cambiar mazo').click()
+    page.get_by_role('button',name='Juego',exact=True).click()
+    assert entries.evaluate_all('(els)=>els.map(e=>e.value)')==[long_name,'Equipo Los Mejores']
+    check_layout(page);axe()
     page.locator('.player-setup').nth(0).locator('summary').click()
     expect(page.get_by_role('button',name='Azul cielo',exact=True)).to_be_disabled()
     check_layout(page);axe()
@@ -43,6 +67,9 @@ def run_game(context,url,tracks,axe_path=None,qr_path=None):
     first=saved(page);m=first['match'];deck=tracks[m['deckId']]
     assert len(first['history'][m['deckId']])==2
     assert [p['color'] for p in m['players']]==['violet','mint']
+    assert [p['name'] for p in m['players']]==[long_name,'Los Mejores']
+    expect(page.locator('.match-heading h1')).to_have_text('Equipo '+m['players'][m['turn']]['name']+'.')
+    expect(page.locator('.player-name').nth(0)).to_contain_text('Equipo '+long_name)
     def check_turn_color(match):
         rgb={'violet':'rgb(215, 170, 255)','mint':'rgb(114, 223, 189)','coral':'rgb(255, 154, 148)'}[match['players'][match['turn']]['color']]
         for selector in ('.match-heading h1','.timeline-panel .timeline-title h2','.timeline-panel .slot-button'):
@@ -122,7 +149,9 @@ def run_game(context,url,tracks,axe_path=None,qr_path=None):
     modal.get_by_role('button',name='Finalizar partida').click()
     expect(page.get_by_role('heading',name='Partida finalizada')).to_be_visible()
     page.get_by_role('button',name='Nueva partida').click()
+    assert entries.count()==2 and len(set(entries.evaluate_all('(els)=>els.map(e=>e.value)')))==2
     page.get_by_role('button',name='Cooperativo').click()
+    page.get_by_label('Nombre del equipo 1',exact=True).fill('Camela Sound System')
     page.locator('.color-picker summary').click()
     page.get_by_role('button',name='Coral',exact=True).click()
     page.get_by_label('Cartas para ganar').select_option('5')
@@ -130,6 +159,9 @@ def run_game(context,url,tracks,axe_path=None,qr_path=None):
     page.get_by_role('button',name='Empezar partida').click()
     new=saved(page)['match']
     assert new['coop'] and len(new['players'])==1 and new['players'][0]['tokens']==5
+    assert new['players'][0]['name']=='Camela Sound System'
+    expect(page.locator('.match-heading h1')).to_have_text('Equipo Camela Sound System.')
+    check_layout(page);axe()
     assert {new['current'],*new['pile'],*new['players'][0]['cards']}.isdisjoint(consumed)
     assert not errors,errors
     page.close()
