@@ -22,7 +22,25 @@ def check_turn_layout(page):
       sections:[...document.querySelectorAll('.timeline-shell > *')].filter(e=>e.getBoundingClientRect().height>0).map(e=>[e.className,Math.round(e.getBoundingClientRect().height)])
     })""")
     assert info['height']<=info['viewport']+1,info
-    assert page.get_by_role('button',name='Opciones',exact=True).bounding_box()['y']+44<=info['viewport']+1,info
+    viewport=page.evaluate("Math.min(innerHeight,visualViewport?.height||innerHeight)")
+    assert page.evaluate("document.querySelector('.timeline-shell').scrollHeight <= document.querySelector('.timeline-shell').clientHeight+1"),info
+    # A fixed-height shell alone is not proof: every on-screen action must
+    # actually fit in the visual viewport, with no clipping at the bottom.
+    controls=page.locator('.timeline-shell :is(.game-toolbar,.warmup-controls,.warmup-actions,.round-actions,.music-controls) :is(button,a)')
+    for el in controls.all():
+        if not el.is_visible(): continue
+        r=el.bounding_box()
+        assert r and r['y']>=-1 and r['y']+r['height']<=viewport+1,(info,el.inner_text(),r)
+    for el in page.locator('.timeline-shell > .timeline-panel').all():
+        if not el.is_visible():continue
+        r=el.bounding_box()
+        assert r['y']+r['height']<=viewport+1,(info,r)
+        assert el.evaluate('(e)=>e.scrollHeight<=e.clientHeight+1'),info
+        for card in el.locator('.time-card').all():
+            if card.is_visible():
+                cr=card.bounding_box()
+                assert cr['y']>=r['y']-1 and cr['y']+cr['height']<=r['y']+r['height']+1,(info,cr)
+                assert card.locator('strong').first.evaluate("(e)=>getComputedStyle(e).textAlign")=='center'
 
 def run_game(context,url,tracks,axe_path=None,qr_path=None):
     page=context.new_page()
@@ -340,6 +358,52 @@ def run_game(context,url,tracks,axe_path=None,qr_path=None):
     assert not errors,errors
     page.close()
 
+def run_mobile_fit(context,url):
+    page=context.new_page()
+    context.route("https://**/*",lambda route: route.abort())
+    page.goto(url)
+    page.locator('.wizard-decks .deck').filter(has_text='Legacy').click()
+    page.get_by_role('button',name='Configurar equipos').click()
+    for i,name,color in [(0,'Las Nancys Rubias','Fucsia'),(1,'Cuatro Estacionados','Naranja')]:
+        page.locator('.team-edit').nth(i).click()
+        d=page.get_by_role('dialog',name='Editar equipo')
+        d.get_by_label(f'Nombre del equipo {i+1}',exact=True).fill(name)
+        d.locator('summary').click()
+        d.get_by_role('button',name=color,exact=True).click()
+        d.get_by_role('button',name='Listo').click()
+    page.get_by_role('button',name='Empezar partida').click()
+    page.get_by_role('button',name='Revelar carta 0').click()
+    page.get_by_role('button',name='No, solo la carta').click()
+    expect(page.locator('.match-heading h1')).to_have_text('Equipo Cuatro Estacionados.')
+    def variants():
+        old=saved(page)['match']
+        for w,h in [(412,846),(412,760),(393,740),(360,640),(320,640)]:
+            page.set_viewport_size({'width':w,'height':h})
+            page.wait_for_function("Math.abs(document.querySelector('.in-game').getBoundingClientRect().height-Math.min(innerHeight,visualViewport.height))<=1")
+            check_turn_layout(page)
+            assert saved(page)['match']==old
+        page.set_viewport_size({'width':412,'height':846})
+        page.wait_for_function("Math.abs(document.querySelector('.in-game').getBoundingClientRect().height-Math.min(innerHeight,visualViewport.height))<=1")
+        # Android can enlarge text independently of CSS viewport dimensions.
+        page.evaluate("document.documentElement.style.webkitTextSizeAdjust='120%'")
+        check_turn_layout(page)
+        page.evaluate("document.documentElement.style.webkitTextSizeAdjust=''")
+        assert saved(page)['match']==old
+    variants()
+    page.get_by_role('button',name='Revelar carta 0').click()
+    variants()
+    page.get_by_role('button',name='No, solo la carta').click()
+    variants()
+    page.locator('.slot-button').first.click()
+    variants()
+    page.get_by_role('button',name='Revelar carta',exact=True).click()
+    variants()
+    page.get_by_role('button',name='Comprobar colocación').click()
+    variants()
+    page.get_by_role('button',name='Siguiente turno').click()
+    variants()
+    page.close()
+
 def main():
     parser=argparse.ArgumentParser(description=__doc__)
     parser.add_argument('--browser-executable')
@@ -364,5 +428,11 @@ def main():
                         run_game(context,url,tracks,args.axe_path,args.qr_path)
                         print(f'{width}×{height}: PASS — QR, línea temporal, fichas, turnos, historial, copia y offline')
                     finally:browser.close()
+                browser=pw.chromium.launch(headless=True,executable_path=args.browser_executable,args=args.browser_arg)
+                try:
+                    context=browser.new_context(viewport={'width':412,'height':846},is_mobile=True,has_touch=True,device_scale_factor=2.25)
+                    run_mobile_fit(context,url)
+                    print('Android portrait: PASS — 5 viewport sizes, exact reported names, font scaling and all turn phases')
+                finally:browser.close()
         finally:server.shutdown();server.server_close()
 if __name__=='__main__':main()

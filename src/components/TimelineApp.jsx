@@ -17,6 +17,28 @@ export default function TimelineApp() {
   const [install, setInstall] = useState(null);
   const [libraryBack, setLibraryBack] = useState('decks');
   const rulesDialog = useRef(null);
+  const appRef = useRef(null);
+  useEffect(() => {
+    // Android installed PWAs can report a smaller visual viewport than the
+    // layout viewport while system bars or browser chrome are changing.
+    const viewport = window.visualViewport;
+    function fitVisibleHeight() {
+      const height = viewport && Math.abs(viewport.scale - 1) < 0.01
+        ? Math.min(window.innerHeight, viewport.height)
+        : window.innerHeight;
+      if (height > 0) appRef.current?.style.setProperty('--game-viewport-height', Math.floor(height) + 'px');
+    }
+    fitVisibleHeight();
+    window.addEventListener('resize', fitVisibleHeight);
+    window.addEventListener('pageshow', fitVisibleHeight);
+    viewport?.addEventListener('resize', fitVisibleHeight);
+    return () => {
+      window.removeEventListener('resize', fitVisibleHeight);
+      window.removeEventListener('pageshow', fitVisibleHeight);
+      viewport?.removeEventListener('resize', fitVisibleHeight);
+    };
+  }, []);
+
   useEffect(() => {
     const before = (e) => {
       e.preventDefault();
@@ -63,7 +85,7 @@ export default function TimelineApp() {
     }
   }
   return (
-    <div className={'app timeline-app' + (view === 'game' && state.match ? ' in-game' : ' in-wizard')}>
+    <div ref={appRef} className={'app timeline-app' + (view === 'game' && state.match ? ' in-game' : ' in-wizard')}>
       <a className="skip-link" href="#main-content">
         Saltar al contenido
       </a>

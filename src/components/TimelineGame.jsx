@@ -519,7 +519,7 @@ export default function TimelineGame({ state, update, blocked, onLibrary, onSetu
   const last = useRef('');
   useEffect(() => {
     const key = m.phase + ':' + m.round + ':' + m.turn + ':' + activeSongId(m);
-    if (last.current && last.current !== key) document.getElementById('screen-heading')?.focus();
+    if (last.current && last.current !== key) document.getElementById('screen-heading')?.focus({ preventScroll: true });
     last.current = key;
   }, [m.phase, m.round, m.turn, m.current, activeSongId(m)]);
   const finishControl = (
