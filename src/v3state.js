@@ -8,6 +8,7 @@ import {
 } from './game.js';
 import { youtubeTrackUrl } from './youtube.js';
 import { playable } from './timeline.js';
+import { assignPlayerColors } from './playerColors.js';
 import { parseBackup as parseV2Backup } from './backup.js';
 import { youtubeLinks } from './data/youtube-links.js';
 
@@ -309,7 +310,7 @@ function recoverMatch(m, decks, history) {
   if (['reveal', 'result'].includes(m.phase) || m.result?.trackId === m.current)
     used.add(m.current);
   history[d.id] = [...used];
-  return m;
+  return { ...m, players: assignPlayerColors(m.players) };
 }
 export function normalizeV3(raw) {
   if (!record(raw) || raw.version !== 3) return freshV3();

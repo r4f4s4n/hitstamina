@@ -288,3 +288,44 @@ test('MusicBrainz JSON import recognises credits, original year and explicit str
   assert.equal(r.tracks[0].year, 1984);
   assert.equal(r.tracks[0].youtubeUrl, 'https://music.youtube.com/watch?v=abcdefghijk');
 });
+
+test('player palette assigns unique colours, preserving all valid explicit choices', () => {
+  const s = fixture({ ...config, players: [
+    { name: 'Rafa', mode: 'original', color: 'violet' },
+    { name: 'Raquel', mode: 'original', color: 'copper' },
+  ] });
+  assert.deepEqual(s.match.players.map((p) => p.color), ['violet', 'copper']);
+  const result = nextTurn(resolveCard(revealCard(lockSlot(s, 1)), {}));
+  assert.deepEqual(result.match.players.map((p) => p.color), ['violet', 'copper']);
+  assert.deepEqual(importV3(exportV3(result)), result);
+});
+
+test('older saved matches receive colours without losing cards, scores or history', () => {
+  let s = fixture();
+  s = nextTurn(resolveCard(revealCard(lockSlot(s, 1)), { p0: { identity: true } }));
+  const old = JSON.parse(JSON.stringify(snapshot(s)));
+  for (const p of old.match.players) delete p.color;
+  const restored = normalizeV3(old);
+  assert.deepEqual(restored, s);
+  const oldBackup = JSON.stringify({ format: 'hitsterbrainz-backup', version: 2, state: old });
+  assert.deepEqual(importV3(oldBackup), s);
+});
+
+test('invalid and duplicate colour data is repaired without dropping a match', () => {
+  const s = fixture();
+  const raw = JSON.parse(JSON.stringify(snapshot(s)));
+  raw.match.players[0].color = 'invalid; color: red';
+  raw.match.players[1].color = 'gold';
+  const restored = normalizeV3(raw);
+  assert.deepEqual(restored.match.players.map((p) => p.color), ['sky', 'gold']);
+  assert.deepEqual(restored.history, s.history);
+  raw.match.players[0].color = 'gold';
+  const deduplicated = normalizeV3(raw);
+  assert.deepEqual(deduplicated.match.players.map((p) => p.color), ['gold', 'sky']);
+});
+
+test('cooperative colour survives recovery and backup', () => {
+  const s = fixture({ coop: true, goal: 5, coopColor: 'mint' });
+  assert.equal(s.match.players[0].color, 'mint');
+  assert.deepEqual(importV3(exportV3(s)), s);
+});

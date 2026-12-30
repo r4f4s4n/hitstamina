@@ -1,13 +1,53 @@
-import { useState } from 'react';
+import { useRef, useState } from 'react';
 import { pending, MODES } from '../timeline.js';
 import { playbackLink } from '../youtube.js';
+import { PLAYER_COLORS, playerColor, playerTheme, assignPlayerColors } from '../playerColors.js';
+
+function ColorPicker({ value, onChange, unavailable = [], label }) {
+  const ref = useRef(null);
+  const selected = playerColor(value);
+  return (
+    <details ref={ref} className="color-picker" style={playerTheme(value)}>
+      <summary>
+        <span className="color-sample" aria-hidden="true" />
+        <span>{selected.label}</span>
+        <small>Cambiar color</small>
+        <span className="color-context">{label}</span>
+        <span className="color-caret" aria-hidden="true">⌄</span>
+      </summary>
+      <div className="color-grid" role="group" aria-label={label}>
+        {PLAYER_COLORS.map((c) => (
+          <button
+            key={c.id}
+            type="button"
+            className="color-option"
+            style={playerTheme(c.id)}
+            aria-pressed={value === c.id}
+            disabled={unavailable.includes(c.id)}
+            onClick={() => {
+              onChange(c.id);
+              if (ref.current) {
+                ref.current.open = false;
+                ref.current.querySelector('summary')?.focus();
+              }
+            }}
+          >
+            <span className="color-sample" aria-hidden="true">{value === c.id ? '✓' : ''}</span>
+            <span>{c.label}</span>
+          </button>
+        ))}
+      </div>
+    </details>
+  );
+}
 
 export default function TimelineSetup({ state, update, onStart, onLibrary, blocked }) {
   const [coop, setCoop] = useState(false);
-  const [players, setPlayers] = useState([
+  const [players, setPlayers] = useState(() => assignPlayerColors([
     { name: 'Jugador 1', mode: 'original' },
     { name: 'Jugador 2', mode: 'original' },
-  ]);
+  ]));
+  const [coopColor, setCoopColor] = useState('gold');
   const [tokens, setTokens] = useState(true),
     [goal, setGoal] = useState('10'),
     [directOnly, setDirectOnly] = useState(true),
@@ -23,7 +63,7 @@ export default function TimelineSetup({ state, update, onStart, onLibrary, block
   function start() {
     try {
       setError('');
-      onStart(deck, { coop, players, tokens, goal, directOnly });
+      onStart(deck, { coop, coopColor, players, tokens, goal, directOnly });
     } catch (e) {
       setError(e.message);
     }
@@ -86,13 +126,16 @@ export default function TimelineSetup({ state, update, onStart, onLibrary, block
             </button>
           </div>
           {coop ? (
-            <p>Un solo equipo. Tenéis 5 fichas; cada error cuesta una ficha.</p>
+            <>
+              <p>Un solo equipo. Tenéis 5 fichas; cada error cuesta una ficha.</p>
+              <ColorPicker value={coopColor} onChange={setCoopColor} label="Color del equipo" />
+            </>
           ) : (
             <>
-              <p>Escoged nombres y nivel. Se puede combinar el nivel de cada jugador.</p>
+              <p>Escoged el nombre, color y nivel de cada jugador o equipo.</p>
               <div className="player-setup-list">
                 {players.map((p, i) => (
-                  <div className="player-setup" key={i}>
+                  <div className="player-setup" key={i} style={playerTheme(p.color)}>
                     <label>
                       Jugador/equipo {i + 1}
                       <input
@@ -111,6 +154,12 @@ export default function TimelineSetup({ state, update, onStart, onLibrary, block
                         ))}
                       </select>
                     </label>
+                    <ColorPicker
+                      value={p.color}
+                      onChange={(color) => player(i, { color })}
+                      unavailable={players.filter((_, j) => i !== j).map((x) => x.color)}
+                      label={`Color de jugador/equipo ${i + 1}`}
+                    />
                     {players.length > 2 && (
                       <button
                         className="secondary small"
@@ -127,7 +176,7 @@ export default function TimelineSetup({ state, update, onStart, onLibrary, block
                 className="text-button"
                 disabled={players.length >= 10}
                 onClick={() =>
-                  setPlayers((a) => [...a, { name: 'Jugador ' + (a.length + 1), mode: 'original' }])
+                  setPlayers((a) => assignPlayerColors([...a, { name: 'Jugador ' + (a.length + 1), mode: 'original' }]))
                 }
               >
                 + Añadir jugador/equipo

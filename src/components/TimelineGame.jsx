@@ -16,6 +16,7 @@ import {
   MODES,
 } from '../timeline.js';
 import { playbackLink } from '../youtube.js';
+import { playerTheme } from '../playerColors.js';
 import QRCode from 'qrcode';
 import ConfirmDialog from './ConfirmDialog.jsx';
 
@@ -66,7 +67,7 @@ function Timeline({ deck, player, match, onPlace, blocked }) {
                 match.challenges
                   .filter((c) => c.slot === i)
                   .map((c) => (
-                    <small className="challenge-marker" key={c.playerId}>
+                    <small className="challenge-marker" key={c.playerId} style={playerTheme(match.players.find((p) => p.id === c.playerId)?.color)}>
                       {match.players.find((p) => p.id === c.playerId)?.name}
                     </small>
                   ))}
@@ -185,7 +186,7 @@ function PlayerStrip({ match, deck }) {
         <div
           key={p.id}
           className={'player-score ' + (match.turn === i ? 'active' : '')}
-          style={{ '--player-color': `var(--player-${i % 5})` }}
+          style={playerTheme(p.color, i)}
         >
           <span className="player-name">
             {p.name}
@@ -217,7 +218,7 @@ function OtherTimelines({ match, deck }) {
       {match.players
         .filter((p) => p.id !== activePlayer(match).id)
         .map((p) => (
-          <details key={p.id}>
+          <details key={p.id} style={playerTheme(p.color, match.players.indexOf(p))}>
             <summary>
               {p.name} · {p.cards.length} cartas
             </summary>
@@ -411,7 +412,7 @@ export default function TimelineGame({ state, update, blocked, onLibrary, onSetu
   if (m.phase === 'finished') {
     const winner = m.players.find((p) => p.id === m.winner);
     return (
-      <main className="shell timeline-shell" id="main-content" tabIndex={-1}>
+      <main className="shell timeline-shell" id="main-content" tabIndex={-1} style={playerTheme(winner?.color || player.color, m.turn)}>
         <section className="panel match-finished">
           <span className="eyebrow">FIN DE PARTIDA</span>
           <h1 id="screen-heading" tabIndex={-1}>
@@ -440,7 +441,7 @@ export default function TimelineGame({ state, update, blocked, onLibrary, onSetu
     );
   }
   return (
-    <main className="shell timeline-shell" id="main-content" tabIndex={-1}>
+    <main className="shell timeline-shell" id="main-content" tabIndex={-1} style={playerTheme(player.color, m.turn)}>
       <div className="match-heading">
         <div>
           <span className="eyebrow">

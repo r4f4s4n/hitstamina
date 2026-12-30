@@ -31,10 +31,25 @@ def run_game(context,url,tracks,axe_path=None,qr_path=None):
         issues=page.evaluate("""async()=>{const r=await axe.run({runOnly:{type:'tag',values:['wcag2a','wcag2aa','wcag21a','wcag21aa','best-practice']}});return r.violations.map(v=>({id:v.id,nodes:v.nodes.map(n=>n.target)}))}""")
         assert not issues,issues
     check_layout(page);axe()
+    page.locator('.player-setup').nth(0).locator('summary').click()
+    expect(page.get_by_role('button',name='Azul cielo',exact=True)).to_be_disabled()
+    check_layout(page);axe()
+    page.get_by_role('button',name='Violeta',exact=True).click()
+    page.locator('.player-setup').nth(1).locator('summary').click()
+    expect(page.get_by_role('button',name='Violeta',exact=True)).to_be_disabled()
+    page.get_by_role('button',name='Menta',exact=True).click()
     page.get_by_label('Cartas para ganar').select_option('5')
     page.get_by_role('button',name='Empezar partida').click()
     first=saved(page);m=first['match'];deck=tracks[m['deckId']]
     assert len(first['history'][m['deckId']])==2
+    assert [p['color'] for p in m['players']]==['violet','mint']
+    def check_turn_color(match):
+        rgb={'violet':'rgb(215, 170, 255)','mint':'rgb(114, 223, 189)','coral':'rgb(255, 154, 148)'}[match['players'][match['turn']]['color']]
+        for selector in ('.match-heading h1','.timeline-panel .timeline-title h2','.timeline-panel .slot-button'):
+            if page.locator(selector).count():
+                assert page.locator(selector).first.evaluate('(el)=>getComputedStyle(el).color')==rgb,selector
+        assert rgb in page.locator('.timeline-panel .time-card').first.evaluate('(el)=>getComputedStyle(el).backgroundImage')
+    check_turn_color(m)
     expect(page.get_by_role('link',name='Abrir canción',exact=True)).to_have_attribute('href',deck[m['current']]['youtubeUrl'])
     page.get_by_role('button',name='Código QR').click()
     qr=page.get_by_alt_text('Código QR de YouTube Music')
@@ -63,6 +78,7 @@ def run_game(context,url,tracks,axe_path=None,qr_path=None):
     page.get_by_role('button',name='Siguiente turno').click()
     next_state=saved(page);assert next_state['match']['turn']==(m['turn']+1)%2
     assert next_state['match']['current']!=m['current']
+    check_turn_color(next_state['match']);axe()
     # Cross-tab, no stale write. The browser reloads its persisted state.
     stale=context.new_page();stale.goto(url)
     page.get_by_role('button',name='Código QR').click()
@@ -79,6 +95,7 @@ def run_game(context,url,tracks,axe_path=None,qr_path=None):
         page.reload()
         expect(page.get_by_text('Sin conexión',exact=True)).to_be_visible()
         assert saved(page)['match']['current']==next_state['match']['current']
+        check_turn_color(saved(page)['match'])
     finally:context.set_offline(False)
     # Backup restore and old history protection.
     page.get_by_role('button',name='Mis mazos').click()
@@ -106,6 +123,8 @@ def run_game(context,url,tracks,axe_path=None,qr_path=None):
     expect(page.get_by_role('heading',name='Partida finalizada')).to_be_visible()
     page.get_by_role('button',name='Nueva partida').click()
     page.get_by_role('button',name='Cooperativo').click()
+    page.locator('.color-picker summary').click()
+    page.get_by_role('button',name='Coral',exact=True).click()
     page.get_by_label('Cartas para ganar').select_option('5')
     consumed=set(saved(page)['history']['hits'])
     page.get_by_role('button',name='Empezar partida').click()
