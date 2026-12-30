@@ -1,4 +1,5 @@
-import { freshState, isBuiltInDeck, normalizeTrack, normalizeSavedState, STORAGE_KEY } from './game.js';
+import { freshState, isBuiltInDeck, normalizeTrack, normalizeSavedState } from './game.js';
+import {persistentSnapshot,saveState} from './storage.js';
 
 export const BACKUP_FORMAT = 'hitsterbrainz-backup';
 export const BACKUP_VERSION = 1;
@@ -7,20 +8,11 @@ const hasOwn = (object, key) => Object.prototype.hasOwnProperty.call(object, key
 const isObject = value => Boolean(value) && typeof value === 'object' && !Array.isArray(value);
 const validString = (value, limit=250) => typeof value === 'string' && value.trim() !== '' && value.length <= limit;
 
-function currentHistory(state){
-  return Object.fromEntries(state.decks.flatMap(deck=>{
-    const ids=new Set(deck.tracks.map(t=>t.id));
-    const list=state.history?.[deck.id];
-    const valid=Array.isArray(list)?[...new Set(list.filter(id=>ids.has(id)))]:[];
-    return valid.length?[[deck.id,valid]]:[];
-  }));
-}
-
 export function backupSummary(state) {
   return {
     customDecks: state.decks.filter(d=>!isBuiltInDeck(d.id)).length,
     customTracks: state.decks.filter(d=>!isBuiltInDeck(d.id)).reduce((count,d)=>count+d.tracks.length,0),
-    usedTracks: Object.values(currentHistory(state)).reduce((count,list)=>count+list.length,0),
+    usedTracks: Object.values(persistentSnapshot(state).history).reduce((count,list)=>count+list.length,0),
     activeGame: Boolean(state.game && state.game.index < state.game.order.length),
     rounds: state.game?.results.length ?? 0
   };
@@ -33,13 +25,7 @@ export function exportBackup(state, date = new Date()) {
     format: BACKUP_FORMAT,
     version: BACKUP_VERSION,
     exportedAt: date.toISOString(),
-    state: {
-      version: 2,
-      decks: state.decks.filter(deck=>!isBuiltInDeck(deck.id)),
-      selectedId: state.selectedId,
-      history: currentHistory(state),
-      game: state.game ?? null
-    }
+    state: persistentSnapshot(state,{includeDemo:false})
   }, null, 2);
 }
 
@@ -89,6 +75,6 @@ export function parseBackup(text) {
 export function restoreBackup(storage, backupState) {
   // Quota/permission errors leave the existing record intact. Only when
   // storage succeeds does the caller replace the visible in-memory state.
-  storage.setItem(STORAGE_KEY,JSON.stringify(backupState));
+  saveState(storage,backupState);
   return backupState;
 }

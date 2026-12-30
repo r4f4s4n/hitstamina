@@ -45,8 +45,13 @@
 - Las nuevas versiones esperan hasta cerrar las ventanas anteriores o que el usuario pulse Actualizar app. El cambio no interrumpe una partida automáticamente.
 - Banner de desconexión y actualización, con aviso de terminar las ediciones. Se conserva la última caché anterior para pestañas abiertas.
 
+## 04:30 — persistencia compacta y guardado inmediato
+- El almacenamiento conserva el estado cambiante, no las tres grandes listas oficiales. Los catálogos se reconstruyen desde la versión instalada. Una partida de prueba con un mazo propio pasa de 257.181 a 1.219 bytes.
+- El historial y la ronda se guardan de forma síncrona antes de abrir enlaces o aplicaciones externas; la interfaz no depende de un efecto posterior de React.
+- Copias de seguridad y almacenamiento comparten la misma normalización; errores de cuota no impiden exportar los datos en memoria.
+
 ## Pendientes para rondas posteriores
-- Revisar tamaño y sincronización de persistencia; separar formularios si aporta claridad.
+- Revisar sincronización entre pestañas; separar formularios si aporta claridad.
 - Mejorar accesibilidad de confirmaciones y tamaño de lectura; revisar organización de formularios de biblioteca.
 - Las pistas sin enlace directo siguen usando búsqueda manual en Qobuz, a la espera de la API.
 - Revisar rendimiento y persistencia; conservar una copia de la versión estable y no cambiar datos sin pruebas.

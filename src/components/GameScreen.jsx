@@ -1,8 +1,5 @@
 import { useEffect, useMemo, useRef, useState } from 'react';
 import {
-  readState,
-  freshState,
-  STORAGE_KEY,
   startGame,
   recordCurrentTrack,
   revealCurrentRound,
@@ -10,6 +7,7 @@ import {
   deckProgress,
 } from '../game.js';
 import { buildHostUrl } from '../browser.js';
+import {usePersistentGameState} from '../usePersistentGameState.js';
 import Icon from './Icon.jsx';
 import Library from './Library.jsx';
 import Welcome from './Welcome.jsx';
@@ -18,18 +16,11 @@ import RoundCard from './RoundCard.jsx';
 import PwaStatus from './PwaStatus.jsx';
 
 export default function GameScreen() {
-  const [state, setState] = useState(() => {
-    try {
-      return readState(window.localStorage);
-    } catch {
-      return freshState();
-    }
-  });
+  const {state,update:setState,storageError}=usePersistentGameState();
   const [view, setView] = useState('game');
   const [roundLength, setRoundLength] = useState(() =>
     [10, 20, 50].includes(state.game?.order.length) ? String(state.game.order.length) : 'all',
   );
-  const [storageError, setStorageError] = useState(false);
   const [installPrompt, setInstallPrompt] = useState(null);
   const [installed, setInstalled] = useState(
     () => window.matchMedia('(display-mode: standalone)').matches,
@@ -73,14 +64,6 @@ export default function GameScreen() {
     }),
     [game],
   );
-  useEffect(() => {
-    try {
-      localStorage.setItem(STORAGE_KEY, JSON.stringify(state));
-      setStorageError(false);
-    } catch {
-      setStorageError(true);
-    }
-  }, [state]);
   function start(deck) {
     if (!deckProgress(state, deck).remaining) {
       setView('library');
@@ -161,7 +144,7 @@ export default function GameScreen() {
       <PwaStatus/>
       {storageError && (
         <p className="storage-warning" role="alert">
-          No se puede guardar en este navegador. Exporta tus mazos antes de cerrar.
+          No se puede guardar en este navegador. Descarga una copia de seguridad antes de cerrar.
         </p>
       )}
       {view === 'library' ? (

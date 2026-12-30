@@ -1,6 +1,6 @@
 import {test} from 'node:test';
 import assert from 'node:assert/strict';
-import {freshState,startGame,finishCurrentRound,recordCurrentTrack,STORAGE_KEY,hitsDeck,normalizeTrack} from '../src/game.js';
+import {freshState,startGame,finishCurrentRound,recordCurrentTrack,readState,STORAGE_KEY,hitsDeck,normalizeTrack} from '../src/game.js';
 import {exportBackup,parseBackup,restoreBackup,backupSummary} from '../src/backup.js';
 
 const own={id:'deck-test',name:'Mi mazo',tracks:[normalizeTrack({title:'T1',artist:'A1',year:1990,url:'https://open.qobuz.com/track/1'}),normalizeTrack({title:'T2',artist:'A2',url:'https://open.qobuz.com/track/2'})]};
@@ -51,7 +51,7 @@ test('restore only writes on deliberate action, and a quota failure cannot mutat
  const storage={setItem(key,value){assert.equal(key,STORAGE_KEY);saved=value;}};
  assert.equal(saved,'old');
  assert.equal(restoreBackup(storage,parsed.state),parsed.state);
- assert.deepEqual(JSON.parse(saved),current);
+ assert.deepEqual(readState({getItem:()=>saved}),current);
  const before=saved;
  assert.throws(()=>restoreBackup({setItem(){throw Error('quota');}},parsed.state),/quota/);
  assert.equal(saved,before);
