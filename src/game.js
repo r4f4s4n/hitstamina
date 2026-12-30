@@ -172,6 +172,15 @@ export function revealCurrentRound(state) {
 export function finishCurrentRound(state,outcome) {
   return {...recordCurrentTrack(state),game:finishRound(state.game,outcome)};
 }
+// Finishing early keeps only scored/skipped rounds in the summary. A song
+// already accessed remains in history, but unplayed future songs are not used.
+export function endGame(state) {
+  const game=state.game;
+  if(!game || game.index>=game.order.length) return state;
+  const kept=game.revealed?recordCurrentTrack(state):state;
+  if(!game.index) return {...kept,game:null};
+  return {...kept,game:{...game,order:game.order.slice(0,game.index),revealed:false}};
+}
 export function resetDeckHistory(state,deckId) {
   const {[deckId]:removed,...history}=state.history||{};
   return {...state,history,game:state.game?.deckId===deckId?null:state.game};

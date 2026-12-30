@@ -21,7 +21,7 @@ export default function CompletedGame({
         <span>/{game.order.length}</span>
       </div>
       <h1 id="screen-heading" tabIndex={-1}>
-        {remaining ? '¡Partida completada!' : '¡Mazo completado!'}
+        {remaining ? '¡Partida finalizada!' : '¡Mazo completado!'}
       </h1>
       <p>
         {counts.incorrect} falladas · {counts.skipped} saltadas · {game.order.length} rondas.

@@ -4,6 +4,8 @@ import {
   recordCurrentTrack,
   revealCurrentRound,
   finishCurrentRound,
+  endGame,
+  usedTracks,
   deckProgress,
 } from '../game.js';
 import { buildHostUrl } from '../browser.js';
@@ -218,6 +220,8 @@ export default function GameScreen({ largeText, onToggleText }) {
               onConsume={consume}
               onReveal={() => setState(revealCurrentRound)}
               onEnd={end}
+              currentUsed={usedTracks(state, game.deckId).includes(track.id)}
+              onFinish={() => setState(endGame)}
             />
           ) : (
             <section className="panel">

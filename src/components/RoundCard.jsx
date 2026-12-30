@@ -1,4 +1,5 @@
-import { useState } from 'react';
+import { useRef, useState } from 'react';
+import ConfirmDialog from './ConfirmDialog.jsx';
 import Icon from './Icon.jsx';
 import QR from './QR.jsx';
 
@@ -12,11 +13,14 @@ export default function RoundCard({
   onConsume,
   onReveal,
   onEnd,
+  currentUsed,
+  onFinish,
 }) {
   // The parent keys this component by round. QR and async copy/share status
   // therefore cannot carry over to a different song when a round advances.
   const [qr, setQr] = useState(false);
   const [status, setStatus] = useState('');
+  const finishDialog = useRef(null);
   function onToggleQR() {
     if (!qr && !onConsume()) return;
     setQr(!qr);
@@ -175,6 +179,37 @@ export default function RoundCard({
           </button>
         </div>
       )}
+      <div className="finish-action">
+        <button
+          type="button"
+          className="text-button"
+          disabled={blocked}
+          onClick={() => finishDialog.current?.showModal()}
+        >
+          Finalizar partida
+        </button>
+      </div>
+      <ConfirmDialog
+        dialogRef={finishDialog}
+        title="¿Dar por terminada la partida?"
+        confirmLabel="Finalizar partida"
+        onConfirm={onFinish}
+        cancelLabel="Seguir jugando"
+      >
+        <p>
+          {game.index
+            ? `Verás el resultado de ${game.index} ${game.index === 1 ? 'ronda terminada' : 'rondas terminadas'}. Las canciones que no has utilizado seguirán disponibles.`
+            : 'Volverás al inicio. Aún no has terminado ninguna ronda.'}
+        </p>
+        {currentUsed || game.revealed ? (
+          <p>
+            La canción actual ya está utilizada y no volverá a salir, aunque no contará en la
+            puntuación.
+          </p>
+        ) : (
+          <p>La canción actual seguirá disponible porque todavía no la has utilizado.</p>
+        )}
+      </ConfirmDialog>
       <p className="hint centered round-help">
         El DJ debe controlar el reproductor sin enseñar el título a los jugadores.
       </p>

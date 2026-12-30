@@ -482,3 +482,15 @@ footer span:first-child { color: #d1d9e8; }
 .deck-name-form .alert { margin-top: 12px; margin-bottom: 0; }
 
 #manual-form .alert { margin-top: 15px; margin-bottom: 0; }
+
+/* Quiet secondary action, distinct from scoring and reveal. */
+.finish-action { margin-top: 6px; display:flex; justify-content:center; }
+.finish-action button { color:var(--blue); text-decoration:underline; text-underline-offset:3px; }
+.confirm-dialog { width:min(calc(100% - 32px),440px); max-height:calc(100% - 32px); padding:22px; background:#1b2332; color:#f5f2e9; border:1px solid #536078; border-radius:20px; box-shadow:0 20px 70px #000b; }
+.confirm-dialog::backdrop { background:#080d17c9; }
+.confirm-dialog h2 { font-size:23px; line-height:1.2; margin-bottom:13px; }
+.confirm-copy p { margin:0 0 10px; color:var(--muted); line-height:1.55; font-size:15px; }
+.confirm-actions { margin-top:20px; display:flex; flex-wrap:wrap; gap:9px; }
+.confirm-actions button { flex:1 1 155px; min-height:48px; }
+.reading-mode .confirm-dialog h2 { font-size:26px; }
+.reading-mode .confirm-copy p { font-size:18px; }

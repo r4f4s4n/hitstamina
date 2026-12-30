@@ -71,7 +71,12 @@
 - Validación y mutaciones de pistas en módulo de mazos; mensajes junto al formulario, álbum conservado y cierre de ediciones obsoletas al restaurar una copia.
 - Cuatro pruebas nuevas y revisión en 320, 390 y 1280 px de cambios, cancelación, restauración, historial y accesibilidad.
 
+## 07:00 — finalizar la partida cuando quieras
+- Acción secundaria para cerrar una sesión sin tener que saltar todas las canciones pendientes. Se resume solo lo jugado, las pistas usadas pero aún sin puntuar mantienen su historial y las no utilizadas siguen disponibles.
+- Confirmación visual con diálogo nativo, foco inicial en Seguir jugando, Escape y restauración del foco; compatible con modo de texto grande.
+- Tres pruebas de reglas, persistencia y copia; pruebas de navegador en tres tamaños para cierre anticipado, cancelación, QR, puntuación, recarga y ausencia de repeticiones.
+
 ## Pendientes para rondas posteriores
-- Mejorar accesibilidad de confirmaciones; separar formulario manual si aporta claridad.
+- Revisar confirmaciones restantes y documentar cómo reproducir las pruebas de regresión.
 - Las pistas sin enlace directo siguen usando búsqueda manual en Qobuz, a la espera de la API.
 - Revisar rendimiento y persistencia; conservar una copia de la versión estable y no cambiar datos sin pruebas.
