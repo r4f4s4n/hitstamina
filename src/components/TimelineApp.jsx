@@ -9,6 +9,7 @@ import TimelineGame from './TimelineGame.jsx';
 import TimelineHome from './TimelineHome.jsx';
 import RulesDialog from './RulesDialog.jsx';
 import TimelineLibrary from './TimelineLibrary.jsx';
+import { visibleFestivalStage } from '../festival.js';
 
 export default function TimelineApp() {
   const { state, update, storageError, conflict, syncRevision, reloadLatest } = useV3State();
@@ -84,8 +85,10 @@ export default function TimelineApp() {
       setView('game');
     }
   }
+  const selected = state.decks.find((d) => d.id === state.selectedId) || state.decks[0];
+  const stage = visibleFestivalStage(view, selected?.id, state.match?.deckId);
   return (
-    <div ref={appRef} className={'app timeline-app' + (view === 'game' && state.match ? ' in-game' : ' in-wizard')}>
+    <div data-stage={stage} ref={appRef} className={'app timeline-app' + (view === 'game' && state.match ? ' in-game' : ' in-wizard')}>
       <a className="skip-link" href="#main-content">
         Saltar al contenido
       </a>

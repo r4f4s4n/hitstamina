@@ -13,3 +13,5 @@ import './timeline.css';
 import './theme.css';
 
 import './festival.css';
+
+import './stages.css';

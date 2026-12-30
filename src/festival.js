@@ -12,3 +12,20 @@ export function festivalEra(year) {
   if (year < 2020) return 'indie';
   return 'future';
 }
+
+
+// Only catalogue identity determines the stage. An imported deck always
+// receives the guest-stage theme, regardless of its name or song contents.
+export function festivalStage(deckId) {
+  switch (deckId) {
+    case 'legacy': return 'legacy';
+    case 'hits': return 'hits';
+    case 'generacion1966': return 'generation';
+    default: return 'custom';
+  }
+}
+
+export function visibleFestivalStage(view, selectedId, matchDeckId) {
+  if (view === 'decks' || (view === 'game' && !matchDeckId)) return 'festival';
+  return festivalStage(view === 'game' ? matchDeckId : selectedId);
+}

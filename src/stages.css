@@ -1,0 +1,255 @@
+/* One festival, several stages. Each visual signature is inherited by the
+   deck's setup, game and library; the team hues still own the scoreboard,
+   turn title, timeline and song-card faces. No secret song data is used. */
+.timeline-app {
+  --stage-a: #ffad8c;
+  --stage-b: #90e4df;
+  --stage-c: #b4a8f3;
+  --stage-button: linear-gradient(118deg,#ffd3aa,#ffad8c 50%,#ff938a);
+  --stage-stripe: linear-gradient(90deg,#ff918c 0 27%,#ffc587 27% 49%,#90e4df 49% 76%,#b4a8f3 76%);
+  --stage-ink: #191e35;
+  --stage-panel: #232943;
+  --stage-surface: #303b5c;
+  --stage-field: #151b33;
+  --stage-border: #7382a8;
+  --stage-top: #19213c;
+  --stage-glow: #493a61;
+  --stage-glow-secondary: #24465b;
+  --stage-print: repeating-linear-gradient(138deg,transparent 0 17px,#8be3db08 17px 19px,transparent 19px 36px);
+}
+
+/* Legacy: the main stage, a collage of eras and the full festival palette. */
+.timeline-app[data-stage="legacy"],
+.timeline-app [data-deck-stage="legacy"] {
+  --stage-a: #a4eadb;
+  --stage-b: #ffd1a5;
+  --stage-c: #ffa4a0;
+  --stage-button: linear-gradient(108deg,#b6f1d9 0%,#a4eadb 62%,#83d8d0 100%);
+  --stage-stripe: linear-gradient(90deg,#a4eadb 0 19%,#ffd1a5 19% 39%,#ffa4a0 39% 57%,#b9aef7 57% 77%,#80cee8 77%);
+  --stage-panel: #202c41;
+  --stage-surface: #2b3c53;
+  --stage-field: #16283a;
+  --stage-border: #7099a9;
+  --stage-top: #172a3d;
+  --stage-glow: #264657;
+  --stage-glow-secondary: #433d61;
+  --stage-print: repeating-radial-gradient(circle at 90% 4%,transparent 0 17px,#a4eadb13 18px 20px,transparent 21px 32px);
+}
+/* Hits: pop spectacle, punchy magenta and lavender, angular lights. */
+.timeline-app[data-stage="hits"],
+.timeline-app [data-deck-stage="hits"] {
+  --stage-a: #ffaae1;
+  --stage-b: #bcb5ff;
+  --stage-c: #91e5ff;
+  --stage-button: linear-gradient(120deg,#ffb5e3,#ff9ad8 62%,#c9b3ff);
+  --stage-stripe: linear-gradient(90deg,#ff8ecf 0 36%,#bcb5ff 36% 72%,#91e5ff 72%);
+  --stage-panel: #2b2649;
+  --stage-surface: #40355f;
+  --stage-field: #201b36;
+  --stage-border: #9380bc;
+  --stage-top: #241e40;
+  --stage-glow: #4a2d59;
+  --stage-glow-secondary: #25365d;
+  --stage-print: repeating-linear-gradient(122deg,transparent 0 20px,#ffaae112 21px 24px,transparent 25px 45px);
+}
+/* Generación 66: sunset screenprint, warm clay and paper, analogue rings. */
+.timeline-app[data-stage="generation"],
+.timeline-app [data-deck-stage="generation"] {
+  --stage-a: #ffd0a1;
+  --stage-b: #ef9c89;
+  --stage-c: #a8d8ca;
+  --stage-button: linear-gradient(110deg,#ffdfb4,#ffc69b 64%,#f2ad91);
+  --stage-stripe: linear-gradient(90deg,#f1a08b 0 34%,#ffd0a1 34% 64%,#a8d8ca 64%);
+  --stage-panel: #332b39;
+  --stage-surface: #403849;
+  --stage-field: #231e31;
+  --stage-border: #a58c98;
+  --stage-top: #302333;
+  --stage-glow: #553941;
+  --stage-glow-secondary: #294345;
+  --stage-print: repeating-linear-gradient(0deg,transparent 0 13px,#ffd0a114 13px 15px,transparent 15px 20px,#ef9c8914 20px 24px,transparent 24px 37px);
+}
+.timeline-app[data-stage="custom"],
+.timeline-app [data-deck-stage="custom"] {
+  --stage-a: #c9bcff;
+  --stage-b: #a7dfef;
+  --stage-c: #ffc9a9;
+  --stage-button: linear-gradient(112deg,#d9ceff,#beb1fa 70%,#a7cfe9);
+  --stage-stripe: linear-gradient(90deg,#c9bcff 0 45%,#a7dfef 45% 77%,#ffc9a9 77%);
+  --stage-panel: #292b46;
+  --stage-surface: #393b60;
+  --stage-field: #1c2039;
+  --stage-border: #8b8fb8;
+  --stage-top: #252741;
+  --stage-glow: #423b62;
+  --stage-glow-secondary: #29465b;
+  --stage-print: repeating-linear-gradient(45deg,transparent 0 10px,#c9bcff12 10px 12px,transparent 12px 20px);
+}
+
+/* Shared layout, different atmosphere. Limit bright textures to margins
+   and corners; they never sit behind small labels. */
+.timeline-app:not([data-stage="festival"]) {
+  --accent: var(--stage-a);
+  --blue: var(--stage-c);
+  --control-surface: var(--stage-surface);
+  --control-border: var(--stage-border);
+  --field-surface: var(--stage-field);
+  --line: color-mix(in srgb,var(--stage-border) 52%,#20263d);
+  --festival-gradient: var(--stage-button);
+  background:
+    var(--stage-print) top right / min(52vw,420px) 180px no-repeat,
+    radial-gradient(ellipse at 91% -10%,var(--stage-glow),transparent 40%),
+    radial-gradient(ellipse at 0% 95%,var(--stage-glow-secondary),transparent 50%),
+    #171a32;
+}
+.timeline-app:not([data-stage="festival"]) .topbar {
+  background: var(--stage-top);
+  border-bottom-color: var(--stage-border);
+}
+.timeline-app .topbar::after { background: var(--stage-stripe); }
+.timeline-app:not([data-stage="festival"]) :is(.primary,.yt-open) {
+  background: var(--stage-button);
+  color: var(--stage-ink);
+  border-color: color-mix(in srgb,var(--stage-a) 70%,#fff5ed);
+}
+.timeline-app:not([data-stage="festival"]) :is(.primary,.yt-open):hover:not(:disabled) {
+  background: linear-gradient(115deg,#fff1dc,var(--stage-a));
+}
+.timeline-app:not([data-stage="festival"]) :is(.secondary,.small):hover:not(:disabled) {
+  background: color-mix(in srgb,var(--stage-surface) 85%,var(--stage-a));
+  border-color: var(--stage-a);
+}
+.timeline-app:not([data-stage="festival"]) a:focus-visible,
+.timeline-app:not([data-stage="festival"]) button:focus-visible { outline-color: var(--stage-c); }
+.timeline-app:not([data-stage="festival"]) :is(.music-panel,.panel,.reveal-panel,.match-finished,.game-dialog,.confirm-dialog) {
+  background: linear-gradient(140deg,var(--stage-panel),#20243c 78%);
+  border-color: var(--line);
+}
+.timeline-app:not([data-stage="festival"]) .mini-record {
+  background: var(--stage-print),var(--stage-field);
+  border-color: var(--stage-border);
+}
+.timeline-app[data-stage="legacy"] .mini-record { border-radius: 50%; }
+.timeline-app[data-stage="hits"] .mini-record { border-radius: 3px; }
+.timeline-app[data-stage="generation"] .mini-record { border-radius: 50%; box-shadow: inset 0 0 0 3px #ffd0a124; }
+.timeline-app:not([data-stage="festival"]) .game-dialog :is(.deck-create-flow > section,.import-stat-grid div) {
+  background: var(--stage-field);
+}
+.timeline-app:not([data-stage="festival"]) .timeline-panel {
+  background:
+    var(--stage-print) top right / min(45%,155px) 85px no-repeat,
+    linear-gradient(145deg,color-mix(in srgb,var(--player-color) 8%,#171e36),#202a43 72%);
+}
+.timeline-app[data-stage="legacy"] .timeline-shell .timeline-panel { border-radius: 14px; }
+.timeline-app[data-stage="hits"] .timeline-shell :is(.music-panel,.timeline-panel) { border-radius: 7px; }
+.timeline-app[data-stage="generation"] .timeline-shell :is(.music-panel,.timeline-panel) { border-radius: 18px; }
+.timeline-app:not([data-stage="festival"]) .pwa-banner {
+  background: var(--stage-panel);
+  border-color: var(--stage-border);
+}
+/* Era prints on revealed cards remain unchanged. The stage affects only
+   the ticket's outer silhouette and neutral perforation treatment. */
+.timeline-app[data-stage="hits"] .timeline-shell .time-card { border-radius: 3px; }
+.timeline-app[data-stage="generation"] .timeline-shell .time-card { border-radius: 13px; }
+.timeline-app[data-stage="generation"] .song-card > strong::after { border-top-style: dotted; }
+.timeline-app[data-stage="hits"] .song-card > strong::after { border-top-style: solid; }
+.timeline-app[data-stage="hits"] .slot-button { border-radius: 4px; }
+.timeline-app[data-stage="generation"] .slot-button { border-radius: 13px; }
+
+/* Home and catalogue: actual individual festival posters. They are a
+   compact decorative part of the existing button, not extra content. */
+.timeline-app :is(.wizard-deck,.stage-library-deck)[data-deck-stage] {
+  --poster-accent: var(--stage-a);
+  position: relative;
+  background:
+    var(--stage-print) top right / min(42%,140px) 94px no-repeat,
+    linear-gradient(110deg,var(--stage-panel),#202840 85%);
+  color: #fff4e5; border-color: var(--stage-border);
+  border-left: 4px solid var(--stage-a);
+}
+.timeline-app :is(.wizard-deck,.stage-library-deck)[data-deck-stage].selected {
+  background:
+    var(--stage-print) top right / min(42%,140px) 94px no-repeat,
+    linear-gradient(110deg,color-mix(in srgb,var(--stage-a) 13%,var(--stage-panel)),#202840 85%);
+  border-color: var(--stage-a);
+}
+.timeline-app :is(.wizard-deck,.stage-library-deck)[data-deck-stage] .radio-dot {
+  flex: 0 0 18px; border-color: var(--stage-border);
+}
+.timeline-app :is(.wizard-deck,.stage-library-deck)[data-deck-stage].selected .radio-dot {
+  border-color: var(--stage-a); background: var(--stage-a);
+  box-shadow: inset 0 0 0 4px var(--stage-panel);
+}
+.timeline-app .deck-poster {
+  border-color: var(--stage-a);
+  background: var(--stage-a);
+  box-shadow: 3px 4px 0 #11182a;
+  isolation: isolate;
+}
+.timeline-app .deck-poster b {
+  position: relative;
+  font-size: clamp(20px,5.1vw,30px);
+  align-self: end; justify-self: start;
+  background: #fff4e5;
+  color: #1d273e;
+  padding: 2px 6px 3px 3px; border-radius: 0 4px 0 0;
+  letter-spacing: -.08em;
+}
+.timeline-app .deck-poster i { opacity: 1; z-index: -1; }
+.timeline-app .poster-legacy i {
+  background:
+    radial-gradient(circle at 83% 18%,#ffe8bc 0 19%,transparent 20%),
+    conic-gradient(from 25deg at 49% 42%,#9ee3d5 0 80deg,#f4a8a3 80deg 151deg,#b6adf0 151deg 215deg,#ffcf9f 215deg 300deg,#8ecde5 300deg);
+}
+.timeline-app .poster-legacy i::after {
+  content: ''; position: absolute; inset: 14% 12%;
+  border: 2px solid #26324a; border-radius: 50%;
+  box-shadow: inset 0 0 0 5px #fff4e533,0 0 0 4px #fff4e555;
+}
+.timeline-app .poster-hits i {
+  background:
+    repeating-linear-gradient(135deg,#fff4e535 0 3px,transparent 3px 10px),
+    linear-gradient(145deg,#ffa7d9 0 42%,#b3a5f8 42% 72%,#9fe4f4 72%);
+}
+.timeline-app .poster-hits i::after {
+  content: ''; position: absolute; inset: 9% 12% 18%;
+  background: #30244f;
+  clip-path: polygon(52% 0,95% 0,62% 44%,100% 44%,28% 100%,43% 55%,0 55%);
+}
+.timeline-app .poster-generation i {
+  background:
+    radial-gradient(circle at 50% 34%,#ffe3b7 0 27%,transparent 28%),
+    repeating-linear-gradient(0deg,#bc746f 0 9%,#f4af8c 9% 19%,#f8d19b 19% 24%,#98c9bc 24% 29%,#f0a287 29% 42%);
+}
+.timeline-app .poster-generation i::after {
+  content: ''; position: absolute; inset: 12% 14% 19%;
+  border: 2px solid #563543; border-radius: 50% 50% 4px 4px;
+}
+.timeline-app .poster-custom i {
+  background: radial-gradient(circle,#463864 2px,transparent 3px) 0 0/12px 12px,
+    linear-gradient(140deg,#d6c6ff,#9fd6e7);
+}
+.timeline-app .stage-library-deck .deck-poster {
+  width: 43px; align-self: center;
+}
+.timeline-app .stage-library-copy { flex: 1; min-width: 0; }
+@media (max-height:720px) {
+  .timeline-app .deck-poster b { font-size: 19px; }
+}
+
+/* The face-down ticket uses the stage's signature, never an era from the
+   hidden recording. The mark is deliberately identical for every track
+   in a given deck. */
+.timeline-app[data-stage="legacy"] .opening-card-back {
+  --era-print: repeating-radial-gradient(circle at 50% 50%,#202744 0 2px,transparent 2px 12px);
+}
+.timeline-app[data-stage="hits"] .opening-card-back {
+  --era-print: repeating-linear-gradient(115deg,#202744 0 4px,transparent 4px 15px),
+    repeating-linear-gradient(65deg,#202744 0 1px,transparent 1px 18px);
+}
+.timeline-app[data-stage="generation"] .opening-card-back {
+  --era-print: repeating-linear-gradient(0deg,#202744 0 2px,transparent 2px 6px,#202744 6px 9px,transparent 9px 16px);
+}
+.timeline-app[data-stage="custom"] .opening-card-back {
+  --era-print: radial-gradient(circle,#202744 2px,transparent 2.5px) 0 0/10px 10px;
+}

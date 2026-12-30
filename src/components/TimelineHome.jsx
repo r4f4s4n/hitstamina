@@ -1,10 +1,11 @@
 import { pending } from '../timeline.js';
 import { playbackLink } from '../youtube.js';
+import { festivalStage } from '../festival.js';
 
 const descriptions = {
-  legacy: 'Un viaje por todas las décadas.',
-  hits: 'Los grandes éxitos que todos conocen.',
-  generacion1966: 'Clásicos de toda una generación.',
+  legacy: 'Un viaje musical por todas las décadas.',
+  hits: 'Los grandes himnos que todos conocen.',
+  generacion1966: 'La banda sonora de una generación.',
 };
 
 export default function TimelineHome({ state, onSelect, onNext, onResume, blocked }) {
@@ -22,9 +23,9 @@ export default function TimelineHome({ state, onSelect, onNext, onResume, blocke
           const direct = left.filter((t) => playbackLink(t).direct).length;
           const active = selected.id === deck.id;
           return (
-            <button key={deck.id} type="button" className={'deck wizard-deck ' + (active ? 'selected' : '')}
+            <button key={deck.id} type="button" data-deck-stage={festivalStage(deck.id)} className={'deck wizard-deck ' + (active ? 'selected' : '')}
               aria-pressed={active} disabled={blocked} onClick={() => onSelect(deck.id)}>
-              <span className={'deck-poster poster-' + (deck.id === 'legacy' ? 'legacy' : deck.id === 'hits' ? 'hits' : deck.id === 'generacion1966' ? 'generation' : 'custom')} aria-hidden="true"><b>{String(index + 1).padStart(2, '0')}</b><i /></span>
+              <span className={'deck-poster poster-' + festivalStage(deck.id)} aria-hidden="true"><b>{String(index + 1).padStart(2, '0')}</b><i /></span>
               <span className="deck-copy">
                 <strong>{deck.name}</strong>
                 <small className="deck-description">{descriptions[deck.id] || 'Vuestra colección personal.'}</small>

@@ -12,6 +12,7 @@ import {
 import { playbackLink } from '../youtube.js';
 import { downloadFile } from '../browser.js';
 import DeckCreation from './DeckCreation.jsx';
+import { festivalStage } from '../festival.js';
 
 const blank = { title: '', artist: '', year: '', youtubeUrl: '' };
 const norm = (x) =>
@@ -230,12 +231,14 @@ export default function TimelineLibrary({ state, update, blocked, onBack }) {
             <button
               key={d.id}
               type="button"
-              className={'deck ' + (d.id === deck.id ? 'selected' : '')}
+              className={'deck stage-library-deck ' + (d.id === deck.id ? 'selected' : '')}
+              data-deck-stage={festivalStage(d.id)}
               disabled={blocked}
               aria-pressed={d.id === deck.id}
               onClick={() => select(d.id)}
             >
-              <span>
+              <span className={'deck-poster poster-' + festivalStage(d.id)} aria-hidden="true"><i /></span>
+              <span className="stage-library-copy">
                 <strong>{d.name}</strong>
                 <small>
                   {pending(state, d).length} pendientes · {d.tracks.length} cartas

@@ -433,6 +433,60 @@ def run_mobile_fit(context,url):
         check_heading_wrap()
     page.close()
 
+
+def run_stage_identity(context, url, axe_path=None):
+    """Check all three stage identities, including resume after selecting another deck."""
+    page=context.new_page()
+    context.route("https://**/*",lambda route: route.abort())
+    page.goto(url)
+    root=page.locator('.timeline-app')
+    expect(root).to_have_attribute('data-stage','festival')
+    stage_specs=[
+        ('Legacy','legacy','#a4eadb'),
+        ('Hits','hits','#ffaae1'),
+        ('Generación 66','generation','#ffd0a1'),
+    ]
+    def assert_stage(stage,accent):
+        expect(root).to_have_attribute('data-stage',stage)
+        assert root.evaluate("el=>getComputedStyle(el).getPropertyValue('--accent').trim()")==accent
+        assert root.locator('.topbar').evaluate("el=>getComputedStyle(el,'::after').backgroundImage").startswith('linear-gradient')
+    prints=set()
+    for index,(name,stage,accent) in enumerate(stage_specs):
+        tile=page.locator('.wizard-deck').filter(has_text=name)
+        expect(tile).to_have_attribute('data-deck-stage',stage)
+        tile.click()
+        page.get_by_role('button',name='Configurar equipos').click()
+        assert_stage(stage,accent)
+        check_layout(page)
+        if index:page.once('dialog',lambda dialog:dialog.accept())
+        page.get_by_role('button',name='Empezar partida').click()
+        assert_stage(stage,accent)
+        check_turn_layout(page)
+        expect(page.locator('.opening-card-back')).to_be_visible()
+        assert page.locator('.opening-card-back').get_attribute('data-era') is None
+        pattern=page.locator('.opening-card-back').evaluate("el=>getComputedStyle(el,'::before').backgroundImage")
+        assert pattern not in prints and pattern != 'none',pattern
+        prints.add(pattern)
+        if axe_path:
+            page.add_script_tag(path=axe_path)
+            issues=page.evaluate("""async()=>{const r=await axe.run({runOnly:{type:'tag',values:['wcag2a','wcag2aa','wcag21a','wcag21aa','best-practice']}});return r.violations.map(v=>({id:v.id,nodes:v.nodes.map(n=>n.target)}))}""")
+            assert not issues,(name,issues)
+        # Library selection is contextual, not a change to the running game.
+        other_name,other_stage,other_accent=stage_specs[(index+1)%3]
+        page.get_by_role('button',name='Mis mazos').click()
+        page.locator('.stage-library-deck').filter(has_text=other_name).click()
+        assert_stage(other_stage,other_accent)
+        page.get_by_role('button',name='Juego',exact=True).click()
+        assert_stage(stage,accent)
+        page.get_by_role('button',name='HitsterBrainz. 3.0.0, inicio').click()
+        expect(root).to_have_attribute('data-stage','festival')
+        page.get_by_role('button',name='Continuar partida guardada').click()
+        assert_stage(stage,accent)
+        page.reload()
+        assert_stage(stage,accent)
+        page.get_by_role('button',name='HitsterBrainz. 3.0.0, inicio').click()
+    page.close()
+
 def main():
     parser=argparse.ArgumentParser(description=__doc__)
     parser.add_argument('--browser-executable')
@@ -462,6 +516,12 @@ def main():
                     context=browser.new_context(viewport={'width':412,'height':846},is_mobile=True,has_touch=True,device_scale_factor=2.25)
                     run_mobile_fit(context,url)
                     print('Android portrait: PASS — 5 viewport sizes, exact reported names, font scaling and all turn phases')
+                finally:browser.close()
+                browser=pw.chromium.launch(headless=True,executable_path=args.browser_executable,args=args.browser_arg)
+                try:
+                    context=browser.new_context(viewport={'width':412,'height':846},is_mobile=True,has_touch=True,device_scale_factor=2.25)
+                    run_stage_identity(context,url,args.axe_path)
+                    print('Stage identity: PASS — Legacy, Hits, Generación 66, library and resume')
                 finally:browser.close()
         finally:server.shutdown();server.server_close()
 if __name__=='__main__':main()
