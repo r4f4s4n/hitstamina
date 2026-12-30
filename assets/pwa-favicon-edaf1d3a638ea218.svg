@@ -1,0 +1,27 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 512 512">
+  <title>H!tstr · HitsterBrainz</title>
+  <defs>
+    <linearGradient id="gold" x1="144" y1="112" x2="366" y2="394" gradientUnits="userSpaceOnUse">
+      <stop offset="0" stop-color="#fff68a"/>
+      <stop offset=".35" stop-color="#ffe649"/>
+      <stop offset=".72" stop-color="#ffc400"/>
+      <stop offset="1" stop-color="#f6a500"/>
+    </linearGradient>
+
+    <linearGradient id="suffix-gold" x1="0" y1="0" x2="130" y2="56" gradientUnits="userSpaceOnUse">
+      <stop offset="0" stop-color="#ffe649"/>
+      <stop offset="1" stop-color="#ffc400"/>
+    </linearGradient>
+  </defs>
+  <path fill="#000" d="M0 0h512v512H0z"/>
+  <g fill="url(#gold)" transform="translate(-1 63) scale(.74)">
+    <path d="M152 124h48q8 0 7 9l-10 91h109l10-91q1-9 10-9h45q9 0 8 9l-24 166q-1 9-10 9h-34q-9 0-8-9l3-21H191l-12 99q-1 9-10 9h-48q-9 0-8-9l26-244q1-9 13-9Z"/>
+    <circle cx="326" cy="358" r="28"/>
+  </g>
+  <g transform="translate(282 291) skewX(-6)" fill="none" stroke="url(#suffix-gold)" stroke-width="9" stroke-linecap="round" stroke-linejoin="round">
+      <path d="M10 4v39q0 12 13 12h5M2 19h27"/>
+      <path d="M59 22q-5-5-14-5-12 0-12 9 0 6 13 9t13 10q0 10-13 10-9 0-14-5"/>
+      <path d="M76 4v39q0 12 13 12h5M68 19h27"/>
+      <path d="M108 55V19m0 12q4-12 17-12h5"/>
+    </g>
+</svg>
