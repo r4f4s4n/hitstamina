@@ -1,13 +1,17 @@
 # HitsterBrainz 2.0 — modo enlace Qobuz
 
+**[Abrir la aplicación](https://r4f4s4n.github.io/hitsterfy/)** · GitHub Pages · 2.0.0
+
 Juego de adivinanzas musicales para jugar en casa. HitsterBrainz no reproduce, descarga ni aloja música: abre la pista elegida en Qobuz si dispone de enlace directo; si no, permite que el DJ busque la canción en la aplicación oficial. Hace falta acceso de reproducción válido en Qobuz para escuchar canciones completas. No requiere cuenta propia en HitsterBrainz ni credenciales de Qobuz.
 
 ## Uso
 
-1. Juega con **HitsterBrainz Legacy**, el mazo inicial, o crea un mazo en **Mis mazos** importando CSV/JSON. El mazo de prueba incluye cuatro enlaces directos de referencia.
-2. Inicia la partida. Se barajan solo las pistas todavía no utilizadas, sin repetición entre partidas del mismo mazo.
+1. Elige **Hits**, el mazo predeterminado, **HitsterBrainz Legacy** o **Generación 1966**. En **Mis mazos** también puedes crear un mazo vacío o importar CSV/JSON. El mazo de prueba incluye cuatro enlaces directos de referencia.
+2. Selecciona 10, 20, 50 canciones o el mazo completo e inicia la partida. Se barajan solo las pistas todavía no utilizadas, sin repetición entre partidas del mismo mazo.
 3. Pulsa **Abrir en Qobuz** si existe un enlace directo, o **Preparar en modo DJ** si todavía no está asociado. El QR de Legacy abre una pantalla privada para el DJ con el texto que puede copiar en el buscador de Qobuz; el juego no revela esa información al resto. Los enlaces pueden copiarse, compartirse o escanearse desde otro móvil. La aplicación oficial puede mostrar los metadatos: lo ideal es que maneje la reproducción una persona distinta de quien adivina.
-4. **Revelar** muestra título, artista y año disponible. Marca acertada o fallada y avanza. Abrir, copiar, compartir, mostrar el QR, revelar o saltar consume la pista: como la reproducción es externa, HitsterBrainz no puede comprobar si se ha reproducido realmente. La partida, los mazos y el historial de cada mazo se guardan en el almacenamiento local del navegador. En Mis mazos, el contador muestra cuántas quedan y el botón Reiniciar canciones reproducidas borra únicamente el historial del mazo seleccionado (y cierra su partida actual, si existe). Si se han usado todas, es necesario reiniciarlo para volver a jugar. Al actualizar, solo se puede recuperar el progreso de la última partida guardada; las partidas antiguas no se almacenaban.
+4. **Revelar** muestra título, artista y año disponible. Marca acertada o fallada y avanza. Abrir, copiar, compartir, mostrar el QR, revelar o saltar consume la pista: como la reproducción es externa, HitsterBrainz no puede comprobar si se ha reproducido realmente. La partida, los mazos y el historial de cada mazo se guardan en el almacenamiento local del navegador. En Mis mazos, el contador muestra cuántas quedan y el botón Reiniciar canciones reproducidas borra únicamente el historial del mazo seleccionado (y cierra su partida actual, si existe). Si se han usado todas, es necesario reiniciarlo para volver a jugar. Puedes **Finalizar partida** antes de agotar las rondas: conserva el resultado de las rondas terminadas, y las pistas no utilizadas siguen disponibles. Solo se conserva la última partida o resumen, no un archivo de partidas antiguas.
+
+En la biblioteca puedes consultar el catálogo con búsqueda por título, artista y año, filtros por década y estado, y progreso por mazo. Los mazos personales se pueden renombrar y editar sin perder el historial ni cerrar una partida válida; los cambios que invalidan una partida guardada requieren confirmación. El botón **Aa** aumenta el tamaño del texto y recuerda tu preferencia en este navegador.
 
 ## HitsterBrainz Legacy
 
@@ -25,11 +29,11 @@ Mazo de acceso rápido, seleccionado por facilidad de reconocimiento: **259 canc
 
 Mazo diseñado para una persona nacida alrededor de 1966 y criada en España. Prioriza canciones de radio, pop español, canción melódica, rumba, disco y música internacional muy conocida aquí, especialmente los años setenta, ochenta y noventa; añade algunos clásicos anteriores y de principios de los 2000. Es una selección editorial propia, orientada a la familiaridad, no un ranking. Las fuentes de contexto incluyen [la colección histórica de LOS40](https://los40.com/los40/2006/10/09/actualidad/1160344800_286737.html), [los temas de los ochenta de LOS40 Classic](https://los40.com/los40/2022/01/14/los40classic/1642156912_166621.html), [la música de los 60 de RTVE](https://www.rtve.es/play/noticias/20190215/azucar-moreno-maria-parrado-del-rio-cantan-temas-mas-importantes-anos-60/1884964.shtml) y [el archivo español de Eurovisión](https://www.rtve.es/play/noticias/20200512/mejor-cancion-espana-historia-festival-eurovision/2013886.shtml). Los años son referencias editoriales, no verificados individualmente contra todas las ediciones.
 
-El mazo tiene historial independiente y mantiene el modo DJ para pistas sin enlace Qobuz directo confirmado. Se mantiene en `src/data/generacion-selection.txt` y `src/data/generacion-extra.tsv`; recompila su módulo con `node scripts/build-generacion.mjs`.
+El mazo contiene **334 canciones**, tiene historial independiente y mantiene el modo DJ para pistas sin enlace Qobuz directo confirmado. Se mantiene en `src/data/generacion-selection.txt` y `src/data/generacion-extra.tsv`; recompila su módulo con `node scripts/build-generacion.mjs`.
 
 ## Instalación como PWA
 
-En Android, abre la URL publicada en Chrome, abre el menú ⋮ y elige «Instalar aplicación» o «Añadir a pantalla de inicio». Si Chrome ofrece un botón de instalación, también puedes usarlo. El icono abre HitsterBrainz como aplicación independiente; no requiere Play Store ni APK. Los datos se guardan en localStorage de ese navegador. No se sincronizan entre dispositivos y se pierden al borrar los datos del sitio. El shell puede abrirse sin conexión tras la primera carga completa, pero reproducir en Qobuz requiere conexión y una cuenta válida.
+En Android, abre la URL publicada en Chrome, abre el menú ⋮ y elige «Instalar aplicación» o «Añadir a pantalla de inicio». Si Chrome ofrece un botón de instalación, también puedes usarlo. El icono abre HitsterBrainz como aplicación independiente; no requiere Play Store ni APK. Los datos se guardan en localStorage de ese navegador. No se sincronizan entre dispositivos y se pierden al borrar los datos del sitio. El shell y el modo DJ pueden abrirse sin conexión tras la primera carga completa, pero reproducir en Qobuz requiere conexión y una cuenta válida. Si hay una actualización pendiente, la app ofrece **Actualizar app**; termina las ediciones antes de pulsarlo. Los archivos de la nueva versión se comprueban antes de instalarse. Las pestañas desactualizadas muestran un aviso y bloquean cambios hasta cargar el estado guardado.
 
 ## Copias de seguridad locales
 
@@ -64,17 +68,31 @@ El script consulta únicamente las APIs públicas de metadatos, identificándose
 
 ```sh
 npm ci
-npm test
+npm run check  # pruebas unitarias + compilación de producción
 npm run dev
-npm run build
 npm run preview
 ```
 
 Node.js 22+ (CI usa 24). React 19 + Vite, `qrcode` generado en el navegador; sin Supabase, Spotify, backend ni peticiones de audio. No almacenar claves en variables `VITE_*`.
 
+### Regresión de navegador (opcional)
+
+El script de pruebas abre la compilación local bajo `/hitsterfy/` en tres resoluciones (320×640, 390×844 y 1280×900), con perfiles temporales. Comprueba el juego, QR y DJ, puntuación, cierre anticipado, no repetición, conflicto entre pestañas, shell offline, copia y restauración, importación de mazos y renombrado. No requiere cuenta de Qobuz ni contacta con sus servicios. No añade dependencias a la aplicación ni a su alojamiento.
+
+Instalación y ejecución desde la raíz del repositorio (Python 3 y Playwright, únicamente para las pruebas):
+
+```sh
+python -m pip install playwright
+python -m playwright install chromium
+npm run check
+python scripts/smoke-browser.py
+```
+
+El [registro de revisión](docs/overnight-review.md) detalla las mejoras y sus verificaciones.
+
 ## Despliegue
 
-GitHub Pages: compila con `npm run build` y publica `dist` desde la rama `gh-pages` (carpeta raíz y archivo `.nojekyll`); los paths son relativos y la PWA funciona bajo el subdirectorio del repositorio.
+GitHub Pages (alojamiento actual, sin coste añadido): compila con `npm run build` y publica `dist` desde la rama `gh-pages` (carpeta raíz y archivo `.nojekyll`); los paths son relativos y la PWA funciona bajo el subdirectorio del repositorio.
 
 Cloudflare Workers Static Assets: vincula GitHub y la rama `v2`, configura `npm run build` y `npx wrangler deploy` con el plan Free. El archivo `wrangler.jsonc` apunta al directorio `dist` y habilita el fallback de SPA. También se puede alojar el resultado de `npm run build` en cualquier alojamiento estático. No se ha configurado una cuenta de Cloudflare desde el repositorio.
 

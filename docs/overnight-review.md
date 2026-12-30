@@ -76,7 +76,12 @@
 - Confirmación visual con diálogo nativo, foco inicial en Seguir jugando, Escape y restauración del foco; compatible con modo de texto grande.
 - Tres pruebas de reglas, persistencia y copia; pruebas de navegador en tres tamaños para cierre anticipado, cancelación, QR, puntuación, recarga y ausencia de repeticiones.
 
-## Pendientes para rondas posteriores
-- Revisar confirmaciones restantes y documentar cómo reproducir las pruebas de regresión.
+## 07:30 — regresión reproducible y documentación
+- Nuevo comando `npm run check` (pruebas y compilación) y script opcional de regresión de navegador `scripts/smoke-browser.py`; no se añaden dependencias de ejecución ni servicios.
+- 64 pruebas unitarias superadas. Tres perfiles de Chromium temporales (320×640, 390×844 y 1280×900) superan el flujo integrado: juego, DJ, QR, puntuación, cierre anticipado, no repetición, conflicto entre pestañas, shell offline, copia y restauración, importación y renombrado.
+- README actualizado con la URL oficial, los tres mazos, funciones, persistencia, instalación, actualizaciones y pasos para reproducir las pruebas. Compilación idéntica a la versión publicada a las 07:00.
+
+## Pendientes para futuras versiones
+- Unificar progresivamente el resto de confirmaciones con el diálogo nativo, sin eliminar avisos destructivos.
 - Las pistas sin enlace directo siguen usando búsqueda manual en Qobuz, a la espera de la API.
-- Revisar rendimiento y persistencia; conservar una copia de la versión estable y no cambiar datos sin pruebas.
+- Mantener la validación de metadatos y fechas editoriales; verificar los enlaces con acceso oficial si se autoriza. Las pruebas no certifican la disponibilidad real de cada canción en Qobuz ni una instalación física de Android.
