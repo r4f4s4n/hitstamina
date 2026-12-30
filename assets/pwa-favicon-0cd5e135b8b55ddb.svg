@@ -1,0 +1,21 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 512 512"><title>H!tstr · Festival de todas las épocas</title>
+<path fill="#f6f3eb" d="M0 0h512v512H0z"/>
+<g fill="none" stroke="#242328" stroke-width="4" opacity=".9"><circle cx="256" cy="256" r="180" stroke-dasharray="765 366" transform="rotate(-65 256 256)"/><circle cx="256" cy="256" r="166" stroke-dasharray="340 703" transform="rotate(96 256 256)"/></g>
+<g transform="rotate(-8 256 256) translate(80 176) scale(1.47)"><g>
+  <path fill="#faf7ef" stroke="#242328" stroke-width="2.5" d="M12 5H228L235 12V43a11 11 0 0 0 0 22v31l-7 7H12L5 96V65a11 11 0 0 0 0-22V12Z"/>
+
+  <path fill="none" stroke="#242328" stroke-width="1.5" opacity="1" d="M13 10H227l3 4v24M230 70v24l-3 4H13l-3-4V70M10 38V14Z"/>
+  <g fill="#242328" transform="translate(6 0) skewX(-5)">
+    <path d="M22 18h20v26h27V18h20v49H69V57H42v31H22Z"/>
+    <path d="M69 75h20v13H69Z"/>
+  </g>
+  <g transform="translate(98 40) scale(.78)" fill="none" stroke="#242328" stroke-width="10" stroke-linecap="square" stroke-linejoin="round">
+    <path d="M10 4v39q0 12 13 12h5M2 19h27"/>
+    <path d="M59 22q-5-5-14-5-12 0-12 9 0 6 13 9t13 10q0 10-13 10-9 0-14-5"/>
+    <path d="M76 4v39q0 12 13 12h5M68 19h27"/>
+    <path d="M108 55V19m0 12q4-12 17-12h5"/>
+  </g>
+  <path d="M211 17v74" fill="none" stroke="#242328" opacity=".65" stroke-width="1.7" stroke-dasharray="3 4"/>
+  <path d="M220 29v15m0 6v7m0 5v17" fill="none" stroke="#242328" stroke-width="3" opacity=".85"/>
+</g></g>
+</svg>
