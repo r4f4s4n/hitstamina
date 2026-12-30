@@ -375,6 +375,20 @@ def run_mobile_fit(context,url):
     page.get_by_role('button',name='Revelar carta 0').click()
     page.get_by_role('button',name='No, solo la carta').click()
     expect(page.locator('.match-heading h1')).to_have_text('Equipo Cuatro Estacionados.')
+    # When the full name fits on a line but "Equipo + name" does not,
+    # move the entire name to the second line rather than splitting it.
+    def check_heading_wrap():
+        info=page.locator('.match-heading h1').evaluate("""h=>{
+          const prefix=h.querySelector('.turn-team-prefix');
+          const name=h.querySelector('.turn-team-name');
+          const range=document.createRange();range.selectNodeContents(name);
+          const rects=[...range.getClientRects()].filter(r=>r.width>0);
+          const lines=[...new Set(rects.map(r=>Math.round(r.top)))];
+          return {prefixTop:prefix.getBoundingClientRect().top,nameTop:name.getBoundingClientRect().top,lines,headingWidth:h.clientWidth,nameWidth:name.getBoundingClientRect().width}
+        }""")
+        assert info['nameTop']>info['prefixTop']+5,info
+        assert len(info['lines'])==1,info
+    check_heading_wrap()
     def variants():
         old=saved(page)['match']
         for w,h in [(412,846),(412,760),(393,740),(360,640),(320,640)]:
@@ -402,6 +416,8 @@ def run_mobile_fit(context,url):
     variants()
     page.get_by_role('button',name='Siguiente turno').click()
     variants()
+    if page.locator('.match-heading h1').inner_text().replace('\n',' ') == 'Equipo Cuatro Estacionados.':
+        check_heading_wrap()
     page.close()
 
 def main():

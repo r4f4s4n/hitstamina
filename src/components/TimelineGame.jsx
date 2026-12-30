@@ -30,6 +30,14 @@ const gapLabel = (deck, cards, i) =>
     : i === cards.length
       ? `Después de ${yearOf(deck, cards.at(-1))}`
       : `Entre ${yearOf(deck, cards[i - 1])} y ${yearOf(deck, cards[i])}`;
+// Keep the actual team name together when the heading wraps. Long names
+// still wrap inside the group if the phone is genuinely too narrow.
+function TurnTeamName({ name }) {
+  const full = teamLabel(name);
+  if (full === 'Equipo') return <>{full}<span className="accent">.</span></>;
+  return <><span className="turn-team-prefix">Equipo</span>{' '}<span className="turn-team-name">{teamShortLabel(name)}<span className="accent">.</span></span></>;
+}
+
 function KnownCard({ track, opening = false }) {
   return (
     <article className="time-card">
@@ -478,7 +486,7 @@ function WarmupRound({ match, deck, update, blocked, finishControl }) {
       <div className="match-heading">
         <div>
           <span className="eyebrow">{deck.name} · CARTA 0 · {position}/{eligible.length}</span>
-          <h1 id={revealing ? undefined : 'screen-heading'} tabIndex={-1}>{teamLabel(player.name)}<span className="accent">.</span></h1>
+          <h1 id={revealing ? undefined : 'screen-heading'} tabIndex={-1}><TurnTeamName name={player.name} /></h1>
           <p>Ronda de calentamiento · Original</p>
         </div>
         <div className="turn-chip"><strong>◆ {player.tokens}</strong><span>ficha</span></div>
@@ -576,8 +584,7 @@ export default function TimelineGame({ state, update, blocked, onLibrary, onSetu
             {deck.name} · TURNO {m.round}
           </span>
           <h1 id={m.phase === 'reveal' ? undefined : 'screen-heading'} tabIndex={-1}>
-            {teamLabel(player.name)}
-            <span className="accent">.</span>
+            <TurnTeamName name={player.name} />
           </h1>
           <p>
             {MODES[player.mode]} · objetivo {m.goal} cartas

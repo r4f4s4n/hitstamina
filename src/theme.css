@@ -845,3 +845,12 @@
 .timeline-app.in-game:has(.storage-conflict) .timeline-shell > .timeline-panel { min-height: 160px; }
 .timeline-app.in-game:has(.storage-conflict) .timeline-shell > .timeline-panel .timeline-scroll,
 .timeline-app.in-game:has(.storage-conflict) .warmup-timeline .opening-track { min-height: 100px; }
+
+/* A line break belongs before the team name, not between its words, if
+   the complete name can fit on the next line. */
+.timeline-app.in-game .match-heading .turn-team-name {
+  display: inline-block;
+  max-width: 100%;
+  vertical-align: baseline;
+  overflow-wrap: anywhere;
+}
