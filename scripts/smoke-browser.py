@@ -165,6 +165,8 @@ def run_game(context,url,tracks,axe_path=None,qr_path=None):
         expect(page.get_by_role('link',name='Abrir canción',exact=True)).to_have_attribute('href',deck[seed]['youtubeUrl'])
         expect(page.locator('.warmup-timeline')).to_be_visible()
         expect(page.locator('.opening-card-back')).to_be_visible()
+        assert page.locator('.opening-card-back').get_attribute('data-era') is None
+        expect(page.locator('.song-card')).to_have_count(0)
         expect(page.locator('.opening-card-back')).to_have_text('CARTA 0?Tu primera carta')
         assert deck[seed]['title'] not in page.locator('.warmup-timeline').inner_text()
         expect(page.locator('.warmup-timeline .slot-button')).to_have_count(0)
@@ -187,6 +189,9 @@ def run_game(context,url,tracks,axe_path=None,qr_path=None):
         page.get_by_role('button',name='Revelar carta 0').click()
         expect(page.get_by_role('heading',name=deck[seed]['title'],exact=True)).to_be_visible()
         expect(page.locator('.warmup-timeline .time-card strong')).to_have_text(str(deck[seed]['year']))
+        year=deck[seed]['year']
+        era= 'deco' if year<1950 else 'rock' if year<1960 else 'psychedelia' if year<1970 else 'disco' if year<1980 else 'new-wave' if year<1990 else 'grunge' if year<2000 else 'digital' if year<2010 else 'indie' if year<2020 else 'future'
+        expect(page.locator('.warmup-timeline .song-card')).to_have_attribute('data-era',era)
         expect(page.locator('.warmup-timeline .time-card small')).to_have_text(deck[seed]['artist'])
         expect(page.locator('.opening-card-back')).to_have_count(0)
         expect(page.get_by_role('progressbar').nth(index)).to_have_attribute('aria-valuenow','0')

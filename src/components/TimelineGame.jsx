@@ -19,6 +19,7 @@ import {
 import { playbackLink } from '../youtube.js';
 import { playerTheme } from '../playerColors.js';
 import { teamLabel, teamShortLabel } from '../teamNames.js';
+import { festivalEra } from '../festival.js';
 import QRCode from 'qrcode';
 import ConfirmDialog from './ConfirmDialog.jsx';
 import GameDialog from './GameDialog.jsx';
@@ -40,7 +41,7 @@ function TurnTeamName({ name }) {
 
 function KnownCard({ track, opening = false }) {
   return (
-    <article className="time-card song-card">
+    <article className="time-card song-card" data-era={festivalEra(track.year)}>
       <strong>{track.year}</strong>
       {opening ? <h2 className="opening-card-title" id="screen-heading" tabIndex={-1}>{track.title}</h2> : <span>{track.title}</span>}
       <small>{track.artist}</small>

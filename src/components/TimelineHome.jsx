@@ -12,19 +12,19 @@ export default function TimelineHome({ state, onSelect, onNext, onResume, blocke
   return (
     <main className="shell wizard-shell home-step" id="main-content" tabIndex={-1}>
       <div className="wizard-heading">
-        <span className="eyebrow">01 / 02 · MAZO</span>
+        <span className="eyebrow">01 / 02 · CARTEL DEL FESTIVAL</span>
         <h1 id="screen-heading" tabIndex={-1}>¿Qué escuchamos<span className="accent">?</span></h1>
-        <p>Elige el repertorio de vuestra partida.</p>
+        <p>Un festival de todas las épocas. Elige vuestro mazo.</p>
       </div>
       <div className="wizard-decks wizard-scroll" role="group" aria-label="Mazos disponibles">
-        {state.decks.map((deck) => {
+        {state.decks.map((deck, index) => {
           const left = pending(state, deck);
           const direct = left.filter((t) => playbackLink(t).direct).length;
           const active = selected.id === deck.id;
           return (
             <button key={deck.id} type="button" className={'deck wizard-deck ' + (active ? 'selected' : '')}
               aria-pressed={active} disabled={blocked} onClick={() => onSelect(deck.id)}>
-              <span className={'deck-disc disc-' + deck.id.split('-')[0]} aria-hidden="true"><i /></span>
+              <span className={'deck-poster poster-' + (deck.id === 'legacy' ? 'legacy' : deck.id === 'hits' ? 'hits' : deck.id === 'generacion1966' ? 'generation' : 'custom')} aria-hidden="true"><b>{String(index + 1).padStart(2, '0')}</b><i /></span>
               <span className="deck-copy">
                 <strong>{deck.name}</strong>
                 <small className="deck-description">{descriptions[deck.id] || 'Vuestra colección personal.'}</small>

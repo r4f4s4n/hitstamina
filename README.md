@@ -29,6 +29,10 @@ Juego musical cronológico de uso personal y no comercial. No reproduce, descarg
 - En Mis mazos → Crear mazo con IA, copia el prompt universal a tu modelo favorito. Pídele una selección y un archivo JSON con `name` y `tracks`. Elige el archivo, revisa el nombre, las canciones jugables y los enlaces directos, y confirma la importación. La opción manual permite pegar JSON/CSV (incluidos bloques de código) o crear un mazo vacío. No hay integración de pago ni dependencia de un proveedor de IA.
 - Importa CSV (`title,artist,year,youtubeUrl`) o JSON con `tracks`, o grabaciones MusicBrainz con relaciones explícitas. Se admiten canciones sin enlace directo, pero la opción «Solo canciones con enlace directo» es predeterminada. Las que no tengan año no participan en el juego. La biblioteca permite corregir enlaces y gestionar mazos propios.
 
+## Identidad visual: festival de todas las épocas
+
+La marca H!tstr es una entrada de festival. La selección de mazos funciona como un cartel; las cartas ganadas son entradas con un estampado abstracto propio de su década y el color del equipo. Las cartas ocultas usan únicamente un estampado neutro, sin pistas del año. El diseño no utiliza carátulas ni fotografías de artistas. Los iconos se generan a partir de `public/favicon.svg` con `scripts/render-brand-icons.py`.
+
 ## Navegación y pantalla de partida
 
 La portada permite elegir directamente el mazo y continuar a la configuración de equipos. Los nombres, colores y niveles se editan en una ventana por equipo; volver al mazo o a Mis mazos conserva la configuración en curso. El botón de ayuda (?) abre una guía de las reglas en cualquier pantalla. Los pasos mantienen las acciones principales a la vista; si hay muchos equipos o mazos, se desplaza únicamente la lista. Mis mazos tiene su propia zona desplazable para administrar canciones y copias.
