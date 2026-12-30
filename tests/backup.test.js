@@ -34,6 +34,7 @@ test('rejects unknown format, invalid JSON, duplicates, incompatible IDs or unsa
   b=>b.state.decks.push(b.state.decks[0]),
   b=>b.state.decks[0].id='legacy',
   b=>b.state.decks[0].id='__proto__',
+  b=>b.state.decks[0].id=' deck-test ',
   b=>b.state.decks[0].tracks[0].url='javascript:alert(1)',
   b=>b.state.decks[0].tracks[0].url='https://invalid.example/track/1',
   b=>b.state.history['deck-test']=['not-a-track'],

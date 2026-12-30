@@ -10,8 +10,13 @@
 - Valida el archivo y muestra resumen antes de sustituir explícitamente el estado. Un error de cuota o un archivo incompatible no modifican el estado guardado.
 - Filtra historial huérfano de canciones eliminadas y no almacena credenciales ni audio.
 
+## 01:00 — recuperación y refactorización de estado
+- Normalización separada en recuperación de mazos, validación de partida e historial. Un mazo o fila dañada no borra el resto del estado.
+- Los catálogos incorporados se restauran desde la aplicación; se eliminan IDs repetidos, se conserva el historial válido y se recuperan resultados de partidas antiguas.
+- Si una partida ya no puede continuarse, se mantienen las canciones consumidas válidas. Las copias de seguridad siguen usando validación estricta.
+
 ## Pendientes para rondas posteriores
-- Separar componentes de App, unificar utilidades y asegurar la migración de estado, evitando pérdida de datos ante filas dañadas.
+- Separar componentes de App y unificar utilidades; revisar tamaño y sincronización de persistencia.
 - Mejorar accesibilidad de confirmaciones, navegación y anuncios de estado; simplificar y ordenar la biblioteca y su búsqueda.
 - Revisar flujo DJ y QR en móvil; las pistas sin enlace directo siguen usando búsqueda manual en Qobuz, a la espera de la API.
 - Revisar rendimiento/offline y actualizaciones de servicio; conservar una copia de la versión estable y no cambiar datos sin pruebas.

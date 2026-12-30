@@ -1,4 +1,4 @@
-import { freshState, normalizeTrack, readState, STORAGE_KEY } from './game.js';
+import { freshState, normalizeTrack, normalizeSavedState, STORAGE_KEY } from './game.js';
 
 export const BACKUP_FORMAT = 'hitsterbrainz-backup';
 export const BACKUP_VERSION = 1;
@@ -56,7 +56,7 @@ export function parseBackup(text) {
   if(raw.decks.length>500) invalid('La copia contiene demasiados mazos propios.');
   const decks=[...freshState().decks], ids=new Set(decks.map(d=>d.id));
   for(const entry of raw.decks) {
-    if(!isObject(entry)||!validString(entry.id,128)||['__proto__','constructor','prototype'].includes(entry.id)||ids.has(entry.id)||!validString(entry.name,250)||!Array.isArray(entry.tracks)||entry.tracks.length>5000) invalid('La copia contiene un mazo inválido o duplicado.');
+    if(!isObject(entry)||!validString(entry.id,128)||entry.id!==entry.id.trim()||['__proto__','constructor','prototype'].includes(entry.id)||ids.has(entry.id)||!validString(entry.name,250)||!Array.isArray(entry.tracks)||entry.tracks.length>5000) invalid('La copia contiene un mazo inválido o duplicado.');
     const seen=new Set(), tracks=[];
     for(const track of entry.tracks) {
       let normalized;
@@ -82,7 +82,7 @@ export function parseBackup(text) {
   // Reuse the same migration/invariants as a normal saved state, including
   // consumed rounds in a restored game. Nothing is written during preview.
   const source={version:2,decks,selectedId:raw.selectedId,history,game};
-  const state=readState({getItem:key=>key===STORAGE_KEY?JSON.stringify(source):null});
+  const state=normalizeSavedState(source);
   if(state.decks.length!==decks.length||state.selectedId!==raw.selectedId||Boolean(state.game)!==Boolean(game)) invalid('La copia no se puede recuperar sin perder datos.');
   return {state,summary:backupSummary(state)};
 }

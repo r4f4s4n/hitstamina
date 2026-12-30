@@ -176,30 +176,88 @@ export function resetDeckHistory(state,deckId) {
   return {...state,history,game:state.game?.deckId===deckId?null:state.game};
 }
 export const freshState = () => ({ version: 2, decks: [legacyDeck, hitsDeck, generacionDeck, demoDeck], selectedId: hitsDeck.id, game: null, history:{} });
+const isRecord = value => Boolean(value) && typeof value === 'object' && !Array.isArray(value);
+const outcomes = new Set(['correct','incorrect','skipped']);
+const reservedIds = new Set(['__proto__','constructor','prototype']);
+
+function recoverDecks(savedDecks) {
+  // The installed catalogue is authoritative, even if an old saved copy
+  // is incomplete or contains a damaged built-in entry.
+  const decks = [...freshState().decks];
+  const seen = new Set(decks.map(deck => deck.id));
+  for (const entry of Array.isArray(savedDecks) ? savedDecks : []) {
+    if (!isRecord(entry) || typeof entry.id !== 'string' || typeof entry.name !== 'string') continue;
+    const id = clean(entry.id), name = clean(entry.name);
+    if (!id || !name || seen.has(id) || reservedIds.has(id) || !Array.isArray(entry.tracks)) continue;
+    const tracks = [], trackIds = new Set();
+    for (const row of entry.tracks) {
+      try {
+        const track = normalizeTrack(row);
+        if (trackIds.has(track.id)) continue;
+        trackIds.add(track.id);
+        tracks.push(track);
+      } catch {
+        // One incorrect row must not erase unrelated songs or entire decks.
+      }
+    }
+    seen.add(id);
+    decks.push({ id, name, tracks });
+  }
+  return decks;
+}
+
+function recoverGame(game, available) {
+  const ids = available.get(game?.deckId);
+  if (!isRecord(game) || !ids || !Array.isArray(game.order) || !game.order.length ||
+      game.order.some(id => !ids.has(id)) || new Set(game.order).size !== game.order.length ||
+      !Number.isInteger(game.index) || game.index < 0 || game.index > game.order.length ||
+      !Array.isArray(game.results) || game.results.length !== game.index ||
+      game.results.some((result,i) => !isRecord(result) || result.id !== game.order[i] || !outcomes.has(result.outcome))) return null;
+  return { deckId: game.deckId, order: [...game.order], index: game.index, revealed: game.revealed === true,
+    results: game.results.map(({id,outcome}) => ({id,outcome})) };
+}
+
+function recoverHistory(raw, available) {
+  const history = [];
+  for (const [deckId, ids] of available) {
+    const stored = isRecord(raw.history) ? raw.history[deckId] : null;
+    const played = new Set(Array.isArray(stored) ? stored.filter(id => ids.has(id)) : []);
+    const game = raw.game;
+    // Recover valid consumed rounds even if the remaining game is unusable.
+    // Previously saved states may not have had a history object at all.
+    if (game?.deckId === deckId) {
+      if (Array.isArray(game.results)) {
+        for (const result of game.results) {
+          if (isRecord(result) && ids.has(result.id) && outcomes.has(result.outcome)) played.add(result.id);
+        }
+      }
+      if (game.revealed === true && Array.isArray(game.order) && Number.isInteger(game.index) &&
+          game.index >= 0 && ids.has(game.order[game.index])) played.add(game.order[game.index]);
+    }
+    if (played.size) history.push([deckId, [...played]]);
+  }
+  return Object.fromEntries(history);
+}
+
+export function normalizeSavedState(raw) {
+  if (!isRecord(raw) || raw.version !== 2) return freshState();
+  const decks = recoverDecks(raw.decks);
+  const available = new Map(decks.map(deck => [deck.id, new Set(deck.tracks.map(track => track.id))]));
+  return {
+    version: 2,
+    decks,
+    selectedId: available.has(raw.selectedId) ? raw.selectedId : hitsDeck.id,
+    game: recoverGame(raw.game, available),
+    history: recoverHistory(raw, available)
+  };
+}
+
 export function readState(storage) {
   try {
-    const raw = JSON.parse(storage.getItem(STORAGE_KEY));
-    if (raw?.version !== 2 || !Array.isArray(raw.decks)) return freshState();
-    const decks = raw.decks.filter(d=>!['legacy','hits','generacion1966'].includes(d.id)).map(d => ({ id: clean(d.id), name: clean(d.name), tracks: d.tracks.map(t => normalizeTrack(t)) })).filter(d => d.id && d.name);
-    decks.unshift(legacyDeck,hitsDeck,generacionDeck);
-    if (!decks.length) return freshState();
-    const selectedId = decks.some(d => d.id === raw.selectedId) ? raw.selectedId : decks[0].id;
-    const g = raw.game;
-    const deck = decks.find(d => d.id === g?.deckId);
-    const ids = new Set(deck?.tracks.map(t => t.id));
-    const valid = !!deck && Array.isArray(g.order) && g.order.length > 0 && g.order.every(id => ids.has(id)) && new Set(g.order).size === g.order.length && Number.isInteger(g.index) && g.index >= 0 && g.index <= g.order.length && Array.isArray(g.results) && g.results.length === g.index && g.results.every((r,i) => r.id === g.order[i] && ['correct','incorrect','skipped'].includes(r.outcome));
-    const history=Object.fromEntries(decks.flatMap(d=>{
-      const stored=raw.history?.[d.id];
-      const available=new Set(d.tracks.map(t=>t.id));
-      const played=new Set(Array.isArray(stored)?stored.filter(id=>available.has(id)):[]);
-      // Migration from previous versions: only the last saved game's
-      // completed rounds and its revealed current round can be recovered.
-      if(g?.deckId===d.id && Array.isArray(g.results)){
-        for(const r of g.results)if(available.has(r?.id)&&['correct','incorrect','skipped'].includes(r.outcome))played.add(r.id);
-        if(valid&&g.revealed&&available.has(g.order[g.index]))played.add(g.order[g.index]);
-      }
-      return played.size?[[d.id,[...played]]]:[];
-    }));
-    return { version: 2, decks, selectedId, game: valid ? { ...g, revealed: !!g.revealed } : null, history };
-  } catch { return freshState(); }
+    return normalizeSavedState(JSON.parse(storage.getItem(STORAGE_KEY)));
+  } catch {
+    // Invalid JSON or unavailable storage cannot be parsed; valid partial
+    // records are recovered by normalizeSavedState instead of resetting.
+    return freshState();
+  }
 }
