@@ -3,7 +3,6 @@ import { pending, clearHistory, playable } from '../timeline.js';
 import {
   isOfficial,
   createDeck,
-  validateImport,
   makeTrack,
   setLink,
   editCustomTrack,
@@ -11,7 +10,8 @@ import {
   importV3,
 } from '../v3state.js';
 import { playbackLink } from '../youtube.js';
-import { createDeckId, downloadFile } from '../browser.js';
+import { downloadFile } from '../browser.js';
+import DeckCreation from './DeckCreation.jsx';
 
 const blank = { title: '', artist: '', year: '', youtubeUrl: '' };
 const norm = (x) =>
@@ -26,10 +26,7 @@ export default function TimelineLibrary({ state, update, blocked, onBack }) {
     [decade, setDecade] = useState('all'),
     [page, setPage] = useState(0),
     [expanded, setExpanded] = useState(false);
-  const [name, setName] = useState(''),
-    [raw, setRaw] = useState(''),
-    [preview, setPreview] = useState(null),
-    [notice, setNotice] = useState(''),
+  const [notice, setNotice] = useState(''),
     [error, setError] = useState('');
   const [rename, setRename] = useState(''),
     [editing, setEditing] = useState(null),
@@ -38,7 +35,7 @@ export default function TimelineLibrary({ state, update, blocked, onBack }) {
     [editingMeta, setEditingMeta] = useState(null),
     [restoring, setRestoring] = useState(null);
   const backupFile = useRef(null),
-    importFile = useRef(null);
+    createDialog = useRef(null);
   const used = new Set(state.history[deck.id] || []);
   const decades = [
     ...new Set(deck.tracks.filter(playable).map((t) => Math.floor(t.year / 10) * 10)),
@@ -82,42 +79,30 @@ export default function TimelineLibrary({ state, update, blocked, onBack }) {
       setRename('');
     }
   }
-  function validate(text = raw) {
-    try {
-      setError('');
-      setPreview(validateImport(text, createDeckId));
-    } catch (e) {
-      setPreview(null);
-      setError(e.message);
-    }
+  function saveDeck(name, tracks) {
+    if (!apply((s) => createDeck(s, name, tracks), 'Mazo creado.')) return false;
+    setExpanded(false);
+    setEditing(null);
+    setEditingMeta(null);
+    setForm(blank);
+    setQuery('');
+    setFilter('all');
+    setDecade('all');
+    setPage(0);
+    setRename('');
+    return true;
   }
-  function saveDeck(tracks) {
-    if (apply((s) => createDeck(s, name, tracks), 'Mazo creado.')) {
-      setName('');
-      setRaw('');
-      setPreview(null);
-      setExpanded(false);
-      setEditing(null);
-      setForm(blank);
-    }
-  }
-  async function file(e, isBackup = false) {
+  async function file(e) {
     const f = e.target.files?.[0];
     e.target.value = '';
     if (!f) return;
     try {
-      if (f.size > (isBackup ? 5_000_000 : 2_000_000)) throw Error('Archivo demasiado grande');
-      const txt = await f.text();
-      if (isBackup) {
-        setRestoring(importV3(txt));
-        setError('');
-      } else {
-        setRaw(txt);
-        validate(txt);
-      }
+      if (f.size > 5_000_000) throw Error('Archivo demasiado grande');
+      setRestoring(importV3(await f.text()));
+      setError('');
     } catch (e) {
       setError(e.message);
-      if (isBackup) setRestoring(null);
+      setRestoring(null);
     }
   }
   function saveLink(t) {
@@ -235,7 +220,7 @@ export default function TimelineLibrary({ state, update, blocked, onBack }) {
         {error || notice}
       </div>
       <nav className="library-jumps">
-        <a href="#create">Crear/importar mazo</a>
+        <button className="primary" aria-haspopup="dialog" disabled={blocked} onClick={() => createDialog.current?.showModal()}>Crear mazo con IA</button>
         <a href="#backup">Copia de seguridad</a>
       </nav>
       <section className="panel">
@@ -488,87 +473,7 @@ export default function TimelineLibrary({ state, update, blocked, onBack }) {
           </section>
         )}
       </section>
-      <section className="panel" id="create">
-        <span className="eyebrow">MAZOS PERSONALES</span>
-        <h2>Crear o importar</h2>
-        <label>
-          Nombre del mazo
-          <input
-            maxLength={70}
-            value={name}
-            onChange={(e) => setName(e.target.value)}
-            placeholder="Mis favoritas"
-          />
-        </label>
-        <button
-          className="secondary"
-          disabled={blocked || !name.trim()}
-          onClick={() => saveDeck([])}
-        >
-          Crear mazo vacío
-        </button>
-        <label>
-          Lista CSV/JSON
-          <input
-            ref={importFile}
-            hidden
-            type="file"
-            accept=".csv,.json,.txt"
-            onChange={(e) => file(e)}
-          />
-          <textarea
-            rows={5}
-            value={raw}
-            onChange={(e) => {
-              setRaw(e.target.value);
-              setPreview(null);
-            }}
-            placeholder="title,artist,year,youtubeUrl"
-          />
-        </label>
-        <div className="row wrap">
-          <button className="secondary" onClick={() => importFile.current.click()}>
-            Elegir archivo
-          </button>
-          <button className="primary" onClick={() => validate()}>
-            Validar lista
-          </button>
-          <button
-            className="text-button"
-            onClick={() =>
-              downloadFile(
-                'plantilla-hitsterbrainz.csv',
-                'title,artist,year,youtubeUrl\n',
-                'text/csv',
-              )
-            }
-          >
-            Plantilla CSV
-          </button>
-        </div>
-        {preview && (
-          <div className="preview">
-            <strong>{preview.tracks.length} canciones válidas</strong>
-            <p>{preview.tracks.filter(playable).length} tienen año y pueden jugarse.</p>
-            {preview.errors.length > 0 && (
-              <p>
-                {preview.errors.length} filas omitidas: {preview.errors.slice(0, 3).join('; ')}
-              </p>
-            )}
-            <button
-              className="primary"
-              disabled={blocked || !name.trim()}
-              onClick={() => saveDeck(preview.tracks)}
-            >
-              Crear mazo
-            </button>
-          </div>
-        )}
-        <p className="hint">
-          Año original necesario para jugar. El enlace directo de YouTube Music es opcional; si
-          falta se abre la búsqueda.
-        </p>
-      </section>
+      <DeckCreation dialogRef={createDialog} blocked={blocked} onSave={saveDeck} />
       {!isOfficial(deck.id) && (
         <section className="panel" id="manual-v3">
           <h2>{editingMeta ? 'Editar canción' : 'Añadir canción a ' + deck.name}</h2>
@@ -627,7 +532,7 @@ export default function TimelineLibrary({ state, update, blocked, onBack }) {
             hidden
             type="file"
             accept=".json"
-            onChange={(e) => file(e, true)}
+            onChange={file}
           />
           <button
             className="secondary"

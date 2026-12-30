@@ -291,6 +291,39 @@ def run_game(context,url,tracks,axe_path=None,qr_path=None):
     expect(page.locator('.match-heading h1')).to_have_text('Equipo Camela Sound System.')
     check_layout(page);axe()
     assert {new['current'],*new['pile'],*new['players'][0]['cards']}.isdisjoint(consumed)
+    # Provider-neutral AI prompt: file validation, auto-name, deduplication
+    # and direct/search split without changing the saved match.
+    page.get_by_role('button',name='Mis mazos').click()
+    page.get_by_role('button',name='Crear mazo con IA').click()
+    builder=page.get_by_role('dialog',name='Crear mazo con IA')
+    expect(builder).to_be_visible()
+    builder.get_by_text('Ver prompt completo',exact=True).click()
+    expect(builder.get_by_label('Prompt para crear mazos')).to_be_visible()
+    assert 'MusicBrainz' in builder.get_by_label('Prompt para crear mazos').input_value()
+    with page.expect_download() as downloaded:
+        builder.get_by_role('button',name='Descargar prompt').click()
+    assert '"tracks"' in downloaded.value.path().read_text()
+    builder.get_by_text('Ver prompt completo',exact=True).click()
+    axe()
+    builder.locator('input[type=file]').set_input_files({'name':'invalido.json','mimeType':'application/json','buffer':b'{bad}'})
+    expect(builder.get_by_role('alert')).to_have_text('JSON inválido')
+    payload={'name':'Mazo IA de prueba','tracks':[{'title':'Pista '+str(i),'artist':'Grupo '+str(i),'year':1990+i,'mbid':None,'youtubeUrl':'https://music.youtube.com/watch?v=abcdefghijk' if i==0 else None} for i in range(6)]}
+    payload['tracks'].append(payload['tracks'][0].copy())
+    builder.locator('input[type=file]').set_input_files({'name':'resultado.json','mimeType':'application/json','buffer':json.dumps(payload).encode()})
+    expect(builder.get_by_label('Nombre del mazo')).to_have_value('Mazo IA de prueba')
+    expect(builder.get_by_text('1 fila omitida',exact=True)).to_be_visible()
+    assert builder.locator('.import-stat-grid strong').all_text_contents()==['6','1','5']
+    axe()
+    builder.get_by_role('button',name='Importar mazo').click()
+    expect(builder).not_to_be_visible()
+    expect(page.locator('.deck.selected')).to_contain_text('Mazo IA de prueba')
+    after=saved(page)
+    assert after['match']==new
+    page.get_by_role('button',name='Juego',exact=True).click()
+    expect(page.locator('.match-heading h1')).to_have_text('Equipo Camela Sound System.')
+    page.reload()
+    page.get_by_role('button',name='HitsterBrainz. 3.0.0, inicio').click()
+    expect(page.locator('.wizard-decks')).to_contain_text('Mazo IA de prueba')
     assert not errors,errors
     page.close()
 

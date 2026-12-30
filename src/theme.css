@@ -608,3 +608,21 @@
 }
 .timeline-app.in-wizard:has(.storage-conflict) { height: auto; min-height: 100dvh; overflow: visible; }
 .timeline-app.in-wizard:has(.storage-conflict) .wizard-scroll { max-height: 45dvh; min-height: 90px; }
+
+/* The deck builder has a provider-neutral prompt and a file-first review. */
+.timeline-app .deck-create-flow { display: grid; gap: 12px; }
+.timeline-app .deck-create-flow > section { border: 1px solid var(--line); background: #161512; padding: 12px; border-radius: 12px; }
+.timeline-app .deck-create-flow p { font-size: 13px; line-height: 1.45; color: var(--muted); margin: 4px 0 8px; }
+.timeline-app .deck-create-flow p.status:empty { display: none; }
+.timeline-app .deck-create-flow p.status { color: var(--accent); margin: 4px 0; }
+.timeline-app .deck-create-flow .alert.error { color: #ffb5ab; margin: 8px 0 0; }
+.timeline-app .deck-create-flow label { display: grid; gap: 5px; font-size: 13px; font-weight: 750; margin: 9px 0; }
+.timeline-app .deck-create-flow input:not([type=file]), .timeline-app .deck-create-flow textarea {
+  border: 1px solid var(--control-border); border-radius: 9px; padding: 10px; min-height: 44px; width: 100%; min-width: 0;
+}
+.timeline-app .deck-create-flow textarea { font-family: ui-monospace,monospace; font-size: 12px; line-height: 1.4; resize: vertical; }
+.timeline-app .deck-create-flow summary { font-size: 13px; }
+.timeline-app .deck-create-flow .import-stat-grid { display: grid; grid-template-columns: repeat(3,minmax(0,1fr)); gap: 5px; margin: 10px 0; }
+.timeline-app .import-stat-grid div { background: #242015; border: 1px solid #665c45; border-radius: 10px; padding: 8px 4px; display: grid; text-align: center; gap: 4px; }
+.timeline-app .import-stat-grid strong { font-size: 22px; color: var(--accent); line-height: 1; }
+.timeline-app .import-stat-grid small { font-size: 11px; }

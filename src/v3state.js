@@ -111,9 +111,11 @@ function normalizedTrack(row, uuid) {
 }
 export function validateImport(raw, uuid) {
   if (typeof raw !== 'string' || raw.length > 2_000_000) throw Error('El archivo supera 2 MB');
-  const str = raw.trim().replace(/^\uFEFF/, '');
+  let str = raw.trim().replace(/^\uFEFF/, '');
+  const fence = str.match(/^```(?:json|csv)?\s*\r?\n([\s\S]*?)\r?\n```$/i);
+  if (fence) str = fence[1].trim();
   if (!str) throw Error('Añade una lista de canciones');
-  let rows;
+  let rows, name = '';
   if (/^[\[{]/.test(str)) {
     let d;
     try {
@@ -121,24 +123,29 @@ export function validateImport(raw, uuid) {
     } catch {
       throw Error('JSON inválido');
     }
+    name = record(d) ? text(d.name).slice(0, 70) : '';
     rows = Array.isArray(d)
       ? d
-      : d.tracks || d.recordings || (Array.isArray(d['artist-credit']) ? [d] : null);
+      : record(d) ? d.tracks || d.recordings || (Array.isArray(d['artist-credit']) ? [d] : null) : null;
   } else rows = csvRows(str);
   if (!Array.isArray(rows) || !rows.length || rows.length > 5000)
     throw Error('Lista inválida o superior a 5.000 canciones');
   const tracks = [],
     errors = [],
     seen = new Set(),
-    ids = new Set();
+    ids = new Set(),
+    mbids = new Set();
   for (const [i, row] of rows.entries()) {
     try {
       const t = normalizedTrack(row, uuid),
-        key = (t.artist + '\t' + t.title)
+        key = [t.artist, t.title].map((value) => value
           .normalize('NFD')
           .replace(/\p{Diacritic}/gu, '')
-          .toLowerCase();
-      if (seen.has(key) || ids.has(t.id)) throw Error('Canción repetida');
+          .toLowerCase()
+          .replace(/\s+/g, ' ')).join('\t');
+      const mbid = /^[a-f0-9]{8}(?:-[a-f0-9]{4}){3}-[a-f0-9]{12}$/i.test(t.mbid || '') ? t.mbid.toLowerCase() : null;
+      if (seen.has(key) || ids.has(t.id) || (mbid && mbids.has(mbid))) throw Error('Canción repetida');
+      if (mbid) mbids.add(mbid);
       seen.add(key);
       ids.add(t.id);
       tracks.push(t);
@@ -147,7 +154,7 @@ export function validateImport(raw, uuid) {
     }
   }
   if (!tracks.length) throw Error(errors[0] || 'No hay canciones válidas');
-  return { tracks, errors };
+  return { name, tracks, errors };
 }
 export function freshV3() {
   return { version: 3, decks: official, selectedId: 'hits', history: {}, match: null, links: {} };
