@@ -41,6 +41,14 @@ def check_turn_layout(page):
                 cr=card.bounding_box()
                 assert cr['y']>=r['y']-1 and cr['y']+cr['height']<=r['y']+r['height']+1,(info,cr)
                 assert card.locator('strong').first.evaluate("(e)=>getComputedStyle(e).textAlign")=='center'
+                if 'song-card' in card.get_attribute('class'):
+                    info=card.evaluate("""e=>{
+                      const r=e.getBoundingClientRect(), children=[...e.children];
+                      const first=children[0].getBoundingClientRect(),last=children.at(-1).getBoundingClientRect();
+                      return {allCentered:children.every(c=>getComputedStyle(c).textAlign==='center'),top:first.top-r.top,bottom:r.bottom-last.bottom,overflow:e.scrollHeight>e.clientHeight+1}
+                    }""")
+                    assert info['allCentered'],info
+                    if not info['overflow']:assert abs(info['top']-info['bottom'])<=3,info
 
 def run_game(context,url,tracks,axe_path=None,qr_path=None):
     page=context.new_page()

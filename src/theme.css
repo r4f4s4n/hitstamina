@@ -854,3 +854,45 @@
   vertical-align: baseline;
   overflow-wrap: anywhere;
 }
+
+/* The face of a song card behaves like a real printed card: the year is
+   dominant, followed by a quiet rule and centred title/artist. Auto
+   margins centre the whole stack vertically without clipping long text. */
+.timeline-app .song-card {
+  text-align: center;
+  justify-content: flex-start;
+}
+.timeline-app .song-card > * {
+  flex-shrink: 0;
+  text-align: center;
+}
+.timeline-app .song-card > strong {
+  margin-block-start: auto;
+  font-variant-numeric: tabular-nums;
+}
+.timeline-app .song-card > strong::after {
+  content: '';
+  display: block;
+  width: 26px;
+  height: 2px;
+  margin: 5px auto 1px;
+  border-radius: 2px;
+  background: currentColor;
+  opacity: .24;
+}
+.timeline-app .song-card > :is(span,h2) {
+  font-weight: 800;
+  line-height: 1.18;
+  text-wrap: balance;
+  overflow-wrap: anywhere;
+}
+.timeline-app .song-card > small {
+  margin-block-end: auto;
+  font-weight: 500;
+  line-height: 1.25;
+  text-wrap: balance;
+  overflow-wrap: anywhere;
+}
+@container timeline-cards (max-height: 120px) {
+  .timeline-app .song-card > strong::after { display: none; }
+}

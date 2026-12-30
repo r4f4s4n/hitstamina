@@ -40,7 +40,7 @@ function TurnTeamName({ name }) {
 
 function KnownCard({ track, opening = false }) {
   return (
-    <article className="time-card">
+    <article className="time-card song-card">
       <strong>{track.year}</strong>
       {opening ? <h2 className="opening-card-title" id="screen-heading" tabIndex={-1}>{track.title}</h2> : <span>{track.title}</span>}
       <small>{track.artist}</small>
