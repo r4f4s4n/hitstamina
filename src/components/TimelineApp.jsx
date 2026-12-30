@@ -64,10 +64,7 @@ export default function TimelineApp({ largeText, onToggleText }) {
       <header className="topbar">
         <div className="top-inner">
           <button className="brand" aria-label="HitsterBrainz. 3.0.0, inicio" onClick={home}>
-            <img src={import.meta.env.BASE_URL + 'favicon.svg'} alt="" />
-            <span>
-              hitsterbrainz<span className="brand-dot">.</span>
-            </span>
+            <img className="brand-wordmark" src={import.meta.env.BASE_URL + 'wordmark.svg'} alt="" />
             <sup>3.0.0</sup>
           </button>
           <div className="top-controls">

@@ -1,0 +1,139 @@
+/* H!tstr identity: matte black, warm charcoal, and the gold of the wordmark.
+   The player colours and semantic error/success colours retain their meaning. */
+:root {
+  --bg: #080808;
+  --panel: #151513;
+  --line: #38342a;
+  --muted: #c4bfb4;
+  --accent: #ffda38;
+  --ink: #171103;
+  --blue: #ffe69a; /* Shared focus/link token from the original styles. */
+  --gold-light: #fff68a;
+  --gold: #ffc400;
+  --gold-dark: #f6a500;
+  --gold-gradient: linear-gradient(135deg, var(--gold-light) 0%, #ffe14e 40%, var(--gold) 78%, var(--gold-dark) 100%);
+  --surface-raised: #201e19;
+  --control-surface: #211f1a;
+  --control-border: #665c45;
+  --field-surface: #0e0e0d;
+  background: #080808;
+  color: #faf6ea;
+}
+.timeline-app {
+  --player-0: #ffda38;
+  --player-1: #8bc7ff;
+  --player-2: #ff9a94;
+  --player-3: #d7aaff;
+  --player-4: #72dfbd;
+  background: radial-gradient(ellipse at 82% 0%, #3b2b0d 0%, transparent 36%), var(--bg);
+}
+.timeline-app .topbar { background: #000; border-bottom-color: #3a3020; }
+.timeline-app .brand { gap: 12px; }
+.timeline-app .brand .brand-wordmark { width: clamp(95px, 30vw, 147px); height: auto; display: block; }
+.timeline-app .brand sup { color: var(--accent); border: 1px solid #5b4922; background: #17130b; }
+.timeline-app .top-inner { min-height: 65px; padding-block: 10px; }
+.timeline-app .setup-hero h1 { line-height: 1.01; }
+.timeline-app .setup-hero h1 em { color: var(--accent); }
+.timeline-app .setup-hero .live-dot { background: var(--accent); box-shadow: 0 0 13px #ffc40066; }
+.timeline-app .panel, .timeline-app .timeline-panel, .timeline-app .music-panel {
+  background: linear-gradient(145deg, #1d1b16, #141413 72%);
+  border-color: var(--line);
+  box-shadow: 0 12px 30px #0004;
+}
+.timeline-app .setup-deck {
+  background: linear-gradient(145deg, #312711 0%, #1a1814 68%);
+  border-color: #625020;
+}
+.timeline-app .setup-count strong { color: var(--accent); }
+.timeline-app .primary, .timeline-app .yt-open {
+  background: var(--gold-gradient);
+  color: var(--ink);
+  border: 1px solid #ffd95c;
+  box-shadow: 0 5px 15px #0005;
+}
+.timeline-app .primary:hover:not(:disabled), .timeline-app .yt-open:hover {
+  background: linear-gradient(135deg, #fff8ac, #ffd950);
+}
+.timeline-app .secondary, .timeline-app .small {
+  color: #faf6ea;
+  background: var(--control-surface);
+  border-color: var(--control-border);
+}
+.timeline-app .secondary:hover:not(:disabled), .timeline-app .small:hover:not(:disabled) {
+  background: #38301f;
+  border-color: #a17b36;
+}
+.timeline-app .display-toggle[aria-pressed=true] {
+  color: var(--accent);
+  background: #352b13;
+  border-color: var(--accent);
+}
+.timeline-app .danger { color: #ffb5ab; }
+.timeline-app .panel label, .timeline-app .panel .round-length label { color: #eee8d8; }
+.timeline-app input:not([type=checkbox]), .timeline-app textarea, .timeline-app select {
+  color: #faf6ea;
+  background: var(--field-surface);
+  border-color: var(--control-border);
+}
+.timeline-app input::placeholder, .timeline-app textarea::placeholder { color: #aaa59b; }
+.timeline-app .radio-dot { border-color: #988866; }
+.timeline-app .deck { background: #1b1a17; color: #faf6ea; border-color: var(--control-border); }
+.timeline-app .deck.selected { background: #352b14; border-color: var(--accent); }
+.timeline-app .deck.selected .radio-dot { box-shadow: inset 0 0 0 4px #352b14; }
+.timeline-app .library-jumps a { background: var(--surface-raised); color: var(--blue); border-color: var(--control-border); }
+.timeline-app .library-jumps a:hover { background: #382d17; }
+.timeline-app .deck-mini-bar, .timeline-app .player-progress { background: #4a4232; }
+.timeline-app .deck-card-progress, .timeline-app .backup-summary dd { color: #faf6ea; }
+.timeline-app .backup-summary div, .timeline-app .deck-name-form, .timeline-app .round-length {
+  background: var(--field-surface);
+  border-color: var(--line);
+}
+.timeline-app .catalog-empty { border-color: var(--control-border); }
+.timeline-app .track-badge { background: #2d2a23; color: #eee8d8; }
+.timeline-app .track-badge.track-used { background: #392e16; color: #ffe69a; }
+.timeline-app .turn-chip { background: #322711; border-color: #6b5426; }
+.timeline-app .player-strip, .timeline-app .timeline-scroll, .timeline-app .known-row { scrollbar-color: #76633b transparent; }
+.timeline-app .player-score { background: #1b1a17; border-color: var(--line); }
+.timeline-app .player-score.active { background: #29241a; border-color: var(--player-color); }
+.timeline-app .mini-record {
+  background: repeating-radial-gradient(circle, #121211 0 3px, #514632 4px 5px, #171612 6px 9px);
+  border-color: #73613d;
+  box-shadow: 0 5px 18px #0005;
+}
+.timeline-app .slot-button, .timeline-app .chosen-slot {
+  background: #12110f;
+  color: var(--blue);
+  border-color: #9c8550;
+}
+.timeline-app .slot-button:hover:not(:disabled), .timeline-app .chosen-slot {
+  background: #382c12;
+  color: var(--accent);
+  border-color: var(--accent);
+}
+.timeline-app .gap-dot { background: #8d7442; }
+.timeline-app .time-card {
+  background: var(--gold-gradient);
+  color: #191203;
+  border: 1px solid #ffe280;
+  box-shadow: 0 4px 10px #0007;
+}
+.timeline-app .reveal-panel, .timeline-app .match-finished {
+  background: radial-gradient(ellipse at 50% 0%, #392c11, #191713 50%, #141413 85%);
+  border-color: #645028;
+}
+.timeline-app .pwa-banner {
+  background: #2b2314;
+  color: #fff4d8;
+  border-color: #745a30;
+}
+.timeline-app .pwa-banner span { color: #e8d8b8; }
+.timeline-app .alert { color: #c6f4a8; background: #233525; border-color: #537d54; }
+.timeline-app .alert.error { color: #ffb5ab; background: #392720; border-color: #805044; }
+.timeline-app .confirm-dialog { background: #201b12; border-color: #887047; color: #faf6ea; }
+.timeline-app .confirm-dialog::backdrop { background: #000c; }
+.timeline-app footer { color: #bfb9ab; border-color: var(--line); }
+.timeline-app footer span:first-child { color: var(--accent); }
+@media (max-width: 420px) {
+  .timeline-app .brand { gap: 6px; }
+  .timeline-app .brand .brand-wordmark { width: 106px; }
+}
