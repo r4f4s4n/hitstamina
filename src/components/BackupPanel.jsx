@@ -1,11 +1,5 @@
 import { useRef, useState } from 'react';
-import {
-  backupSummary,
-  exportBackup,
-  parseBackup,
-  restoreBackup,
-  MAX_BACKUP_BYTES,
-} from '../backup.js';
+import { backupSummary, exportBackup, parseBackup, MAX_BACKUP_BYTES } from '../backup.js';
 
 import { downloadFile } from '../browser.js';
 
@@ -77,8 +71,7 @@ export default function BackupPanel({ state, update }) {
     )
       return;
     try {
-      const saved = restoreBackup(window.localStorage, preview.state);
-      update(saved);
+      if (!update(preview.state, { requireSaved: true })) throw new Error('No se pudo guardar');
       setPreview(null);
       setError('');
       setMessage('Copia restaurada. Tus datos se han guardado en este dispositivo.');

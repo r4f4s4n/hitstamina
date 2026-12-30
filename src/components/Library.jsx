@@ -34,11 +34,11 @@ export default function Library({ state, update, onBack, onStart, roundLength, s
     setError('');
   };
   function select(id) {
+    if (!update((s) => ({ ...s, selectedId: id }))) return;
     clearAlerts();
     setEditing(null);
     setForm(emptyForm);
     setShowTracks(false);
-    update((s) => ({ ...s, selectedId: id }));
   }
   function importPreview(raw = input) {
     clearAlerts();
@@ -62,7 +62,7 @@ export default function Library({ state, update, onBack, onStart, roundLength, s
       name: name.trim() || 'Mi mazo Qobuz',
       tracks: preview.tracks,
     };
-    update((s) => ({ ...s, decks: [...s.decks, newDeck], selectedId: newDeck.id }));
+    if (!update((s) => ({ ...s, decks: [...s.decks, newDeck], selectedId: newDeck.id }))) return;
     setMessage(`Mazo creado con ${newDeck.tracks.length} canciones.`);
     setPreview(null);
     setInput('');
@@ -103,14 +103,17 @@ export default function Library({ state, update, onBack, onStart, roundLength, s
               ? deck.tracks.map((x) => (x.id === editing ? t : x))
               : [...deck.tracks, t],
           };
-      update((s) => ({
-        ...s,
-        decks: isBuiltInDeck(deck.id)
-          ? [...s.decks, target]
-          : s.decks.map((x) => (x.id === target.id ? target : x)),
-        selectedId: target.id,
-        game: s.game?.deckId === target.id ? null : s.game,
-      }));
+      if (
+        !update((s) => ({
+          ...s,
+          decks: isBuiltInDeck(deck.id)
+            ? [...s.decks, target]
+            : s.decks.map((x) => (x.id === target.id ? target : x)),
+          selectedId: target.id,
+          game: s.game?.deckId === target.id ? null : s.game,
+        }))
+      )
+        return;
       setForm(emptyForm);
       setEditing(null);
       setMessage(editing ? 'Canción actualizada.' : 'Canción añadida.');
@@ -147,7 +150,7 @@ export default function Library({ state, update, onBack, onStart, roundLength, s
       )
     )
       return;
-    update((s) => resetDeckHistory(s, deck.id));
+    if (!update((s) => resetDeckHistory(s, deck.id))) return;
     setMessage('Historial de este mazo reiniciado. Todas las canciones están disponibles.');
   }
   function deleteDeck() {
@@ -156,11 +159,14 @@ export default function Library({ state, update, onBack, onStart, roundLength, s
       !window.confirm(`¿Eliminar el mazo ${deck.name} y sus canciones?`)
     )
       return;
-    update((s) => ({
-      ...resetDeckHistory(s, deck.id),
-      decks: s.decks.filter((d) => d.id !== deck.id),
-      selectedId: 'legacy',
-    }));
+    if (
+      !update((s) => ({
+        ...resetDeckHistory(s, deck.id),
+        decks: s.decks.filter((d) => d.id !== deck.id),
+        selectedId: 'legacy',
+      }))
+    )
+      return;
     setMessage('Mazo eliminado.');
     setForm(emptyForm);
     setEditing(null);

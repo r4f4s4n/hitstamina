@@ -1,28 +1,55 @@
-import {useCallback,useRef,useState} from 'react';
-import {freshState,readState} from './game.js';
-import {saveState} from './storage.js';
+import { useCallback, useEffect, useRef, useState } from 'react';
+import { STORAGE_KEY } from './game.js';
+import { createPersistentSession } from './storage.js';
 
-export function usePersistentGameState(){
-  const [state,setState]=useState(()=>{
-    try{return readState(window.localStorage);}catch{return freshState();}
-  });
-  const current=useRef(state);
-  const [storageError,setStorageError]=useState(false);
-  const update=useCallback(action=>{
-    const previous=current.current;
-    const next=typeof action==='function'?action(previous):action;
-    if(next===previous)return;
-    // Save before returning to the click handler: launching an external
-    // music app or closing the browser must not outrun a later React effect.
-    try{
-      saveState(window.localStorage,next);
-      setStorageError(false);
-    }catch{
-      // Keep playing in memory so the player can still export a backup.
-      setStorageError(true);
+export function usePersistentGameState() {
+  const session = useRef(null);
+  if (!session.current) session.current = createPersistentSession(() => window.localStorage);
+  const [state, setState] = useState(() => session.current.getState());
+  const [storageError, setStorageError] = useState(false);
+  const [conflict, setConflict] = useState(false);
+  const [syncRevision, setSyncRevision] = useState(0);
+
+  useEffect(() => {
+    function inspect(event) {
+      if (event?.type === 'storage' && event.key !== STORAGE_KEY && event.key !== null) return;
+      setConflict(session.current.hasConflict());
     }
-    current.current=next;
-    setState(next);
-  },[]);
-  return {state,update,storageError};
+    window.addEventListener('storage', inspect);
+    window.addEventListener('focus', inspect);
+    document.addEventListener('visibilitychange', inspect);
+    inspect();
+    return () => {
+      window.removeEventListener('storage', inspect);
+      window.removeEventListener('focus', inspect);
+      document.removeEventListener('visibilitychange', inspect);
+    };
+  }, []);
+
+  const update = useCallback((action, options) => {
+    // Synchronous save before the handler returns, including external links.
+    const result = session.current.update(action, options);
+    if (result.status === 'conflict') {
+      setConflict(true);
+      return false;
+    }
+    if (result.status === 'failed') {
+      return false;
+    }
+    setConflict(false);
+    setStorageError(result.dirty);
+    setState(result.state);
+    return true;
+  }, []);
+
+  function reloadLatest() {
+    const result = session.current.reload();
+    if (result.status !== 'saved') return false;
+    setState(result.state);
+    setConflict(false);
+    setStorageError(false);
+    setSyncRevision((n) => n + 1);
+    return true;
+  }
+  return { state, update, storageError, conflict, syncRevision, reloadLatest };
 }

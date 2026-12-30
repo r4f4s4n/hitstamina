@@ -7,16 +7,24 @@ import {
   deckProgress,
 } from '../game.js';
 import { buildHostUrl } from '../browser.js';
-import {usePersistentGameState} from '../usePersistentGameState.js';
+import { usePersistentGameState } from '../usePersistentGameState.js';
 import Icon from './Icon.jsx';
 import Library from './Library.jsx';
 import Welcome from './Welcome.jsx';
 import CompletedGame from './CompletedGame.jsx';
 import RoundCard from './RoundCard.jsx';
 import PwaStatus from './PwaStatus.jsx';
+import StorageConflict from './StorageConflict.jsx';
 
 export default function GameScreen() {
-  const {state,update:setState,storageError}=usePersistentGameState();
+  const {
+    state,
+    update: setState,
+    storageError,
+    conflict,
+    syncRevision,
+    reloadLatest,
+  } = usePersistentGameState();
   const [view, setView] = useState('game');
   const [roundLength, setRoundLength] = useState(() =>
     [10, 20, 50].includes(state.game?.order.length) ? String(state.game.order.length) : 'all',
@@ -77,28 +85,33 @@ export default function GameScreen() {
       )
     )
       return;
-    setState((s) =>
-      startGame(s, deck, Math.random, roundLength === 'all' ? Infinity : Number(roundLength)),
-    );
+    if (
+      !setState((s) =>
+        startGame(s, deck, Math.random, roundLength === 'all' ? Infinity : Number(roundLength)),
+      )
+    )
+      return;
     navigate('game');
   }
   function end(outcome) {
     setState((s) => finishCurrentRound(s, outcome));
   }
   function consume() {
-    setState(recordCurrentTrack);
+    return setState(recordCurrentTrack);
   }
   const completed = game && game.index >= game.order.length;
   // Move keyboard/screen-reader focus only when the screen or round changes,
   // not when a user types in a form, shows a QR or records a song.
   const screenKey =
-    view === 'library'
+    syncRevision +
+    ':' +
+    (view === 'library'
       ? 'library'
       : !game
         ? 'welcome'
         : completed
           ? 'completed'
-          : `${game.deckId}:${game.index}:${track?.id}:${game.revealed}`;
+          : `${game.deckId}:${game.index}:${track?.id}:${game.revealed}`);
   const previousScreen = useRef(screenKey);
   useEffect(() => {
     if (previousScreen.current === screenKey) return;
@@ -141,7 +154,10 @@ export default function GameScreen() {
           </button>
         </div>
       </header>
-      <PwaStatus/>
+      <PwaStatus />
+      {conflict && (
+        <StorageConflict state={state} storageError={storageError} onReload={reloadLatest} />
+      )}
       {storageError && (
         <p className="storage-warning" role="alert">
           No se puede guardar en este navegador. Descarga una copia de seguridad antes de cerrar.
@@ -149,6 +165,7 @@ export default function GameScreen() {
       )}
       {view === 'library' ? (
         <Library
+          key={syncRevision}
           state={state}
           update={setState}
           onBack={() => navigate('game')}
@@ -187,7 +204,8 @@ export default function GameScreen() {
             />
           ) : track ? (
             <RoundCard
-              key={`${game.deckId}:${game.index}:${track.id}`}
+              key={`${syncRevision}:${game.deckId}:${game.index}:${track.id}`}
+              blocked={conflict}
               game={game}
               activeDeck={activeDeck}
               track={track}

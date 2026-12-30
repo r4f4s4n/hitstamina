@@ -8,6 +8,7 @@ export default function RoundCard({
   track,
   counts,
   link,
+  blocked = false,
   onConsume,
   onReveal,
   onEnd,
@@ -17,11 +18,11 @@ export default function RoundCard({
   const [qr, setQr] = useState(false);
   const [status, setStatus] = useState('');
   function onToggleQR() {
-    if (!qr) onConsume();
+    if (!qr && !onConsume()) return;
     setQr(!qr);
   }
   async function onCopy() {
-    onConsume();
+    if (!onConsume()) return;
     try {
       await navigator.clipboard.writeText(link);
       setStatus('Enlace copiado.');
@@ -31,7 +32,7 @@ export default function RoundCard({
   }
   async function onShare() {
     if (!navigator.share) return onCopy();
-    onConsume();
+    if (!onConsume()) return;
     try {
       await navigator.share({ title: 'HitsterBrainz · canción secreta', url: link });
       setStatus('Enlace compartido.');
@@ -106,8 +107,14 @@ export default function RoundCard({
         )}
         <a
           className="qobuz-button"
-          onClick={onConsume}
-          href={link}
+          onClick={(event) => {
+            if (!onConsume()) event.preventDefault();
+          }}
+          onAuxClick={(event) => {
+            if (event.button === 1 && !onConsume()) event.preventDefault();
+          }}
+          href={blocked ? undefined : link}
+          aria-disabled={blocked}
           target="_blank"
           rel="noopener noreferrer"
         >
@@ -123,22 +130,23 @@ export default function RoundCard({
           <Icon name="arrow" />
         </a>
         <div className="utilities">
-          <button onClick={onCopy} className="secondary">
+          <button onClick={onCopy} className="secondary" disabled={blocked}>
             <Icon name="copy" /> Copiar
           </button>
           <button
             onClick={onToggleQR}
-            aria-expanded={qr}
-            aria-controls={qr ? 'round-qr' : undefined}
+            disabled={blocked}
+            aria-expanded={qr && !blocked}
+            aria-controls={qr && !blocked ? 'round-qr' : undefined}
             className="secondary"
           >
             <Icon name="qr" /> {qr ? 'Ocultar QR' : 'Código QR'}
           </button>
-          <button onClick={onShare} className="secondary share-btn">
+          <button onClick={onShare} className="secondary share-btn" disabled={blocked}>
             Compartir <Icon name="arrow" size={18} />
           </button>
         </div>
-        {qr && <QR key={link} url={link} host={!track.url} />}
+        {qr && !blocked && <QR key={link} url={link} host={!track.url} />}
         {!track.url && !game.revealed && !qr && (
           <p className="dj-privacy-hint">
             ¿Estás jugando? Muestra el QR al DJ sin abrir el enlace tú.
@@ -150,19 +158,19 @@ export default function RoundCard({
       </section>
       {game.revealed ? (
         <div className="round-actions">
-          <button className="primary large" onClick={() => onEnd('correct')}>
+          <button className="primary large" disabled={blocked} onClick={() => onEnd('correct')}>
             <Icon name="check" /> ¡Acertada! · Siguiente
           </button>
-          <button className="secondary large" onClick={() => onEnd('incorrect')}>
+          <button className="secondary large" disabled={blocked} onClick={() => onEnd('incorrect')}>
             <Icon name="close" /> Fallada · Siguiente
           </button>
         </div>
       ) : (
         <div className="round-actions">
-          <button className="primary large" onClick={() => onReveal()}>
+          <button className="primary large" disabled={blocked} onClick={() => onReveal()}>
             <Icon name="eye" /> Revelar
           </button>
-          <button className="secondary large" onClick={() => onEnd('skipped')}>
+          <button className="secondary large" disabled={blocked} onClick={() => onEnd('skipped')}>
             <Icon name="next" /> Saltar pista
           </button>
         </div>

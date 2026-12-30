@@ -391,3 +391,11 @@ footer span:first-child { color: #d1d9e8; }
 .offline-banner { background:#312b21; border-color:#766039; color:#ffe3a2; }
 .offline-banner span { color:#e7d8b8; }
 @media(max-width:520px) { .pwa-banner .secondary { width:100%; } }
+
+.storage-conflict { border-color:#947044; background:#392c23; color:#ffe2ab; }
+.storage-conflict span { color:#f0d7b6; }
+.storage-conflict .conflict-actions { display:flex; flex:1 1 100%; gap:8px; flex-wrap:wrap; }
+.storage-conflict .conflict-actions button { flex:1 1 180px; }
+.storage-conflict p { font-size:13px; color:#f0d7b6; }
+.storage-conflict p:empty { display:none; }
+.qobuz-button[aria-disabled=true] { opacity:.5; cursor:not-allowed; }
