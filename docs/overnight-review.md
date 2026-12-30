@@ -65,8 +65,13 @@
 - Importación separada en un componente con validación y mensajes locales; crear un mazo compartido por los dos flujos. El formulario manual permite añadir una pista de demostración a un mazo personal.
 - Tres pruebas unitarias nuevas para identidad, persistencia, copia y validación. Pruebas de navegador en 320, 390 y 1280 px; corregida también la etiqueta visible del control Aa.
 
+## 06:30 — edición de canciones sin perder partidas
+- Añadir canciones, corregir metadatos o quitar pistas fuera del orden de una partida ya no borra el juego ni su puntuación.
+- Si una eliminación o un cambio de enlace invalida una partida guardada, exige una confirmación específica. Corregir el enlace de una canción utilizada conserva su condición de utilizada.
+- Validación y mutaciones de pistas en módulo de mazos; mensajes junto al formulario, álbum conservado y cierre de ediciones obsoletas al restaurar una copia.
+- Cuatro pruebas nuevas y revisión en 320, 390 y 1280 px de cambios, cancelación, restauración, historial y accesibilidad.
+
 ## Pendientes para rondas posteriores
-- Revisar que añadir o corregir una canción no cierre una partida válida; avisar antes de eliminar una pista que forme parte de la partida.
 - Mejorar accesibilidad de confirmaciones; separar formulario manual si aporta claridad.
 - Las pistas sin enlace directo siguen usando búsqueda manual en Qobuz, a la espera de la API.
 - Revisar rendimiento y persistencia; conservar una copia de la versión estable y no cambiar datos sin pruebas.

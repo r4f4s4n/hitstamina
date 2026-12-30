@@ -480,3 +480,5 @@ footer span:first-child { color: #d1d9e8; }
 .deck-management { margin: 0 0 18px; padding: 0 0 18px; border-bottom: 1px solid var(--line); }
 .deck-name-form { margin-top: 12px; padding: 12px; border: 1px solid var(--line); border-radius: 12px; background: #101725; }
 .deck-name-form .alert { margin-top: 12px; margin-bottom: 0; }
+
+#manual-form .alert { margin-top: 15px; margin-bottom: 0; }

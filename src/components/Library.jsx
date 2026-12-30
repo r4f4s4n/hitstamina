@@ -1,7 +1,13 @@
 import { useMemo, useState } from 'react';
 import DeckNameEditor from './DeckNameEditor.jsx';
 import ImportDeckPanel from './ImportDeckPanel.jsx';
-import { addPersonalDeck, renamePersonalDeck } from '../decks.js';
+import {
+  addPersonalDeck,
+  renamePersonalDeck,
+  gameReferencesTrack,
+  savePersonalTrack,
+  removePersonalTrack,
+} from '../decks.js';
 import BackupPanel from './BackupPanel.jsx';
 import TrackBrowser from './TrackBrowser.jsx';
 import RoundLength from './RoundLength.jsx';
@@ -24,6 +30,7 @@ export default function Library({ state, update, onBack, onStart, roundLength, s
   const [form, setForm] = useState(emptyForm);
   const [message, setMessage] = useState('');
   const [error, setError] = useState('');
+  const [manualStatus, setManualStatus] = useState(null);
   const [editing, setEditing] = useState(null);
   const [showTracks, setShowTracks] = useState(false);
   const clearAlerts = () => {
@@ -34,6 +41,7 @@ export default function Library({ state, update, onBack, onStart, roundLength, s
     clearAlerts();
     setEditing(null);
     setForm(emptyForm);
+    setManualStatus(null);
     setShowTracks(false);
   }
   function select(id) {
@@ -43,7 +51,9 @@ export default function Library({ state, update, onBack, onStart, roundLength, s
   function createDeck(id, name, tracks = []) {
     if (!update((s) => addPersonalDeck(s, id, name, tracks))) return false;
     resetEditor();
-    setMessage(`Mazo «${name.trim()}» creado. ${tracks.length ? 'Ya puedes jugar.' : 'Añade canciones para empezar.'}`);
+    setMessage(
+      `Mazo «${name.trim()}» creado. ${tracks.length ? 'Ya puedes jugar.' : 'Añade canciones para empezar.'}`,
+    );
     return true;
   }
   function renameDeck(name) {
@@ -52,51 +62,67 @@ export default function Library({ state, update, onBack, onStart, roundLength, s
     setMessage(`Mazo renombrado a «${name.trim()}».`);
     return true;
   }
+  function gameImpact() {
+    return state.game.index < state.game.order.length
+      ? 'La partida en curso se cerrará y se perderá su puntuación; se conservará el historial de las demás canciones.'
+      : 'Se eliminará el resumen de la última partida; se conservará el historial de las demás canciones.';
+  }
   function saveManual(e) {
     e.preventDefault();
     clearAlerts();
+    setManualStatus(null);
     try {
       const t = normalizeTrack(form);
-      if (!isBuiltInDeck(deck.id) && deck.tracks.some((x) => x.id === t.id && x.id !== editing))
-        throw new Error('Esta pista ya existe en el mazo.');
-      const target = isBuiltInDeck(deck.id)
-        ? { id: createDeckId(), name: 'Mi mazo Qobuz', tracks: [t] }
-        : {
-            ...deck,
-            tracks: editing
-              ? deck.tracks.map((x) => (x.id === editing ? t : x))
-              : [...deck.tracks, t],
-          };
-      if (
-        !update((s) => ({
-          ...s,
-          decks: isBuiltInDeck(deck.id)
-            ? [...s.decks, target]
-            : s.decks.map((x) => (x.id === target.id ? target : x)),
-          selectedId: target.id,
-          game: s.game?.deckId === target.id ? null : s.game,
-        }))
-      )
-        return;
+      if (isBuiltInDeck(deck.id)) {
+        const id = createDeckId();
+        if (!createDeck(id, 'Mi mazo Qobuz', [t])) return;
+      } else {
+        const affectsGame =
+          editing && editing !== t.id && gameReferencesTrack(state, deck.id, editing);
+        // Validate the operation before asking, so duplicate links don't
+        // trigger a misleading confirmation.
+        savePersonalTrack(state, deck.id, t, editing, { allowClose: true });
+        if (
+          affectsGame &&
+          !window.confirm(
+            `¿Cambiar el enlace de esta canción? ${gameImpact()} La canción conservará su condición de utilizada si ya salió.`,
+          )
+        )
+          return;
+        if (
+          !update((s) =>
+            savePersonalTrack(s, deck.id, t, editing, { allowClose: Boolean(affectsGame) }),
+          )
+        )
+          return;
+      }
       setForm(emptyForm);
       setEditing(null);
-      setMessage(editing ? 'Canción actualizada.' : 'Canción añadida.');
+      setManualStatus({ text: editing ? 'Canción actualizada.' : 'Canción añadida.' });
     } catch (e) {
-      setError(e.message);
+      setManualStatus({ text: e.message, error: true });
     }
   }
   function deleteTrack(id) {
     if (isBuiltInDeck(deck.id)) return;
-    if (!window.confirm('¿Eliminar esta canción del mazo?')) return;
-    update((s) => ({
-      ...s,
-      decks: s.decks.map((d) =>
-        d.id === deck.id ? { ...d, tracks: d.tracks.filter((t) => t.id !== id) } : d,
-      ),
-      game: s.game?.deckId === deck.id ? null : s.game,
-    }));
+    clearAlerts();
+    const affectsGame = gameReferencesTrack(state, deck.id, id);
+    if (!window.confirm(`¿Eliminar esta canción del mazo?${affectsGame ? ' ' + gameImpact() : ''}`))
+      return;
+    try {
+      if (!update((s) => removePersonalTrack(s, deck.id, id, { allowClose: affectsGame }))) return;
+      if (editing === id) {
+        setEditing(null);
+        setForm(emptyForm);
+        setManualStatus(null);
+      }
+      setMessage('Canción eliminada.');
+    } catch (e) {
+      setError(e.message);
+    }
   }
   function editTrack(t) {
+    setManualStatus(null);
     setForm({ title: t.title, artist: t.artist, year: t.year || '', url: t.url });
     setEditing(t.id);
     document.getElementById('manual-title')?.focus({ preventScroll: true });
@@ -120,7 +146,9 @@ export default function Library({ state, update, onBack, onStart, roundLength, s
   function deleteDeck() {
     if (
       isBuiltInDeck(deck.id) ||
-      !window.confirm(`¿Eliminar el mazo ${deck.name} y sus canciones?`)
+      !window.confirm(
+        `¿Eliminar el mazo ${deck.name}, sus canciones e historial?${state.game?.deckId === deck.id ? ' También se eliminará su partida guardada.' : ''}`,
+      )
     )
       return;
     if (
@@ -131,9 +159,8 @@ export default function Library({ state, update, onBack, onStart, roundLength, s
       }))
     )
       return;
+    resetEditor();
     setMessage('Mazo eliminado.');
-    setForm(emptyForm);
-    setEditing(null);
   }
   return (
     <main id="main-content" tabIndex={-1} className="library shell">
@@ -316,6 +343,7 @@ export default function Library({ state, update, onBack, onStart, roundLength, s
                 onClick={() => {
                   setEditing(null);
                   setForm(emptyForm);
+                  setManualStatus(null);
                 }}
               >
                 Cancelar
@@ -323,8 +351,14 @@ export default function Library({ state, update, onBack, onStart, roundLength, s
             )}
           </div>
         </form>
+        <div
+          role="status"
+          className={manualStatus?.error ? 'alert error' : manualStatus ? 'alert' : ''}
+        >
+          {manualStatus?.text}
+        </div>
       </section>
-      <BackupPanel state={state} update={update} />
+      <BackupPanel state={state} update={update} onRestored={resetEditor} />
     </main>
   );
 }

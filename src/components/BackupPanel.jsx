@@ -25,7 +25,7 @@ function Summary({ summary }) {
     </dl>
   );
 }
-export default function BackupPanel({ state, update }) {
+export default function BackupPanel({ state, update, onRestored }) {
   const inputRef = useRef(null);
   const [preview, setPreview] = useState(null);
   const [message, setMessage] = useState('');
@@ -75,6 +75,7 @@ export default function BackupPanel({ state, update }) {
       setPreview(null);
       setError('');
       setMessage('Copia restaurada. Tus datos se han guardado en este dispositivo.');
+      onRestored?.();
     } catch {
       setError('No se pudo guardar la copia. Los datos actuales se mantienen sin cambios.');
       setMessage('');
