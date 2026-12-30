@@ -210,22 +210,22 @@
 .timeline-app[data-stage] :is(.deck-mini-bar,.player-progress) { background:#2c4955; }
 .timeline-app[data-stage] .wizard-deck .deck-mini-bar i { background: var(--stage-a); }
 
-/* Team identity: original saturated team colour for labels, chips,
-   progress, borders, and song cards. */
+/* Team identity: coordinated stage-light colours. Dark panels are calm;
+   the cards are softer physical tickets with an illuminated upper edge. */
 .timeline-app[data-stage] :is(.match-heading h1,.match-heading h1 .accent,.turn-chip strong,.player-name,.team-setup-title,.timeline-panel .timeline-title h2,.warmup-intro h2,.warmup-answer .eyebrow,.warmup-answer .answer-year,.opening-caption strong,.match-finished h1,.challenge-marker,.other-timelines summary,.player-setup label:first-child) {
   color: var(--player-color,var(--foreground));
 }
 .timeline-app[data-stage] :is(.player-score,.team-tile) {
   background: var(--surface);
   border: 1px solid var(--line);
-  border-left:4px solid var(--player-color);
+  border-left:3px solid var(--player-color);
   box-shadow:none; border-radius:10px;
 }
 .timeline-app[data-stage] .player-score.active {
   background: color-mix(in srgb,var(--player-color) 7%,var(--night));
   border-color: var(--player-color);
   border-left-color: var(--player-color);
-  box-shadow: inset 0 0 0 1px var(--player-color);
+  box-shadow: inset 0 0 0 1px color-mix(in srgb,var(--player-color) 45%,transparent);
 }
 .timeline-app[data-stage] .player-score::after { opacity: 0; }
 .timeline-app[data-stage] .player-progress span { background:var(--player-color); }
@@ -246,13 +246,14 @@
 .timeline-app[data-stage] .timeline-shell .timeline-panel {
   background: radial-gradient(ellipse at 50% 100%,color-mix(in srgb,var(--player-color) 5%,var(--night)),var(--surface) 75%);
   border-color: color-mix(in srgb,var(--player-color) 64%,var(--line));
-  border-left: 3px solid var(--player-color);
+  border-left: 2px solid var(--player-color);
 }
 .timeline-app[data-stage] .timeline-shell .time-card,
 .timeline-app[data-stage].in-game .warmup-timeline .time-card.opening-card-back {
-  background: var(--player-color);
+  background-color: var(--player-color);
+  background-image: linear-gradient(145deg,var(--player-light),var(--player-color) 42%,var(--player-shade));
   color: #08191f;
-  border-color: color-mix(in srgb,var(--player-color) 60%,#fff);
+  border-color: var(--player-light);
   border-radius: 10px;
   box-shadow: none;
 }
@@ -309,4 +310,4 @@
 .timeline-app[data-stage] .team-roster-heading .text-button:not(:disabled) { background:var(--surface-muted); }
 .timeline-app[data-stage] .wizard-deck.selected:not(:disabled) { box-shadow: inset 0 0 0 1px var(--stage-a), inset 0 2px 4px #020d1375; }
 .timeline-app[data-stage] .wizard-deck:not(.selected):not(:disabled) { box-shadow:var(--action-secondary-relief); }
-.timeline-app[data-stage] .time-card::before { opacity:.13; }
+.timeline-app[data-stage] .time-card::before { opacity:.09; }

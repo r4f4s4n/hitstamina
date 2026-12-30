@@ -123,9 +123,9 @@ def run_game(context,url,tracks,axe_path=None,qr_path=None):
     d.locator('summary').click()
     expect(d.get_by_role('button',name='Azul real',exact=True)).to_be_disabled()
     colors=d.locator('.color-option .color-sample').evaluate_all('(els)=>els.map(e=>getComputedStyle(e).backgroundColor)')
-    assert colors==['rgb(255, 218, 56)','rgb(100, 150, 255)','rgb(255, 109, 115)',
-                   'rgb(183, 130, 245)','rgb(39, 204, 120)','rgb(255, 154, 66)',
-                   'rgb(255, 120, 202)','rgb(57, 214, 238)','rgb(215, 212, 202)','rgb(168, 232, 58)']
+    assert colors==['rgb(241, 213, 139)','rgb(121, 170, 250)','rgb(255, 122, 131)',
+                   'rgb(191, 145, 249)','rgb(87, 214, 160)','rgb(255, 163, 107)',
+                   'rgb(243, 152, 217)','rgb(106, 220, 235)','rgb(213, 222, 228)','rgb(182, 218, 112)']
     axe()
     d.get_by_role('button',name='Morado',exact=True).click()
     close(d)
@@ -223,11 +223,12 @@ def run_game(context,url,tracks,axe_path=None,qr_path=None):
     assert all(len(p['cards'])==1 for p in m['players'])
     assert normal_id not in saved(page)['history'][m['deckId']]
     def check_turn_color(match):
-        swatch,ink={'violet':('rgb(183, 130, 245)','rgb(101, 60, 148)'), 'mint':('rgb(39, 204, 120)','rgb(23, 92, 55)'), 'coral':('rgb(255, 109, 115)','rgb(160, 45, 60)')}[match['players'][match['turn']]['color']]
+        swatch,ink={'violet':('rgb(191, 145, 249)','rgb(101, 60, 148)'), 'mint':('rgb(87, 214, 160)','rgb(23, 92, 55)'), 'coral':('rgb(255, 122, 131)','rgb(160, 45, 60)')}[match['players'][match['turn']]['color']]
         for selector in ('.match-heading h1','.timeline-panel .timeline-title h2','.timeline-panel .slot-button'):
             if page.locator(selector).count():
                 assert page.locator(selector).first.evaluate('(el)=>getComputedStyle(el).color')==swatch,selector
         assert page.locator('.timeline-panel .time-card').first.evaluate('(el)=>getComputedStyle(el).backgroundColor')==swatch
+        assert 'linear-gradient' in page.locator('.timeline-panel .time-card').first.evaluate('(el)=>getComputedStyle(el).backgroundImage')
     check_turn_color(m);check_turn_layout(page)
     slot=page.locator('.slot-button').first
     assert_raised(slot)

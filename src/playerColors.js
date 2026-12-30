@@ -1,17 +1,17 @@
-// Fixed palette: vivid card swatches plus accessible ink for light paper.
-// Keep IDs stable for existing games and backups; new colours use more saturated, separated hues.
+// Night-stage palette: softer lighting gels, separated hues, and readable card ink.
+// Keep IDs stable for existing games and backups.
 // Store only palette IDs, never arbitrary CSS values from imported backups.
 export const PLAYER_COLORS = Object.freeze([
-  { id: 'gold', ink: '#755209', label: 'Dorado', color: '#ffda38', light: '#fff68a', shade: '#ffc400' },
-  { id: 'sky', ink: '#244c9d', label: 'Azul real', color: '#6496ff', light: '#9ab8ff', shade: '#5886ef' },
-  { id: 'coral', ink: '#a02d3c', label: 'Rojo', color: '#ff6d73', light: '#ffa5a1', shade: '#ef636b' },
-  { id: 'violet', ink: '#653c94', label: 'Morado', color: '#b782f5', light: '#d3afff', shade: '#a47ae8' },
-  { id: 'mint', ink: '#175c37', label: 'Verde', color: '#27cc78', light: '#85e9a6', shade: '#25b96b' },
-  { id: 'copper', ink: '#8c420b', label: 'Naranja', color: '#ff9a42', light: '#ffc281', shade: '#f18c31' },
-  { id: 'rose', ink: '#8d2968', label: 'Fucsia', color: '#ff78ca', light: '#fdaee3', shade: '#e96ab8' },
-  { id: 'turquoise', ink: '#116173', label: 'Cian', color: '#39d6ee', light: '#8deaff', shade: '#21bfdc' },
-  { id: 'silver', ink: '#55575f', label: 'Plata', color: '#d7d4ca', light: '#f5f0e2', shade: '#b6b2a8' },
-  { id: 'lime', ink: '#466014', label: 'Lima', color: '#a8e83a', light: '#d4fa83', shade: '#99d22c' },
+  { id: 'gold', ink: '#755209', label: 'Dorado', color: '#f1d58b', light: '#f9e4b7', shade: '#e7c77a' },
+  { id: 'sky', ink: '#244c9d', label: 'Azul real', color: '#79aafa', light: '#a7c7ff', shade: '#719dec' },
+  { id: 'coral', ink: '#a02d3c', label: 'Rojo', color: '#ff7a83', light: '#ffb0ac', shade: '#f8707b' },
+  { id: 'violet', ink: '#653c94', label: 'Morado', color: '#bf91f9', light: '#d7baff', shade: '#b789eb' },
+  { id: 'mint', ink: '#175c37', label: 'Verde', color: '#57d6a0', light: '#97e7bb', shade: '#4ec795' },
+  { id: 'copper', ink: '#8c420b', label: 'Naranja', color: '#ffa36b', light: '#ffc6a1', shade: '#ef9562' },
+  { id: 'rose', ink: '#8d2968', label: 'Fucsia', color: '#f398d9', light: '#fbc1e9', shade: '#e68acc' },
+  { id: 'turquoise', ink: '#116173', label: 'Cian', color: '#6adceb', light: '#a0e9f2', shade: '#61cbdc' },
+  { id: 'silver', ink: '#55575f', label: 'Plata', color: '#d5dee4', light: '#edf3f5', shade: '#c5cfd7' },
+  { id: 'lime', ink: '#466014', label: 'Lima', color: '#b6da70', light: '#d2eba1', shade: '#a9cd62' },
 ].map(Object.freeze));
 
 export function playerColor(id, fallbackIndex = 0) {
