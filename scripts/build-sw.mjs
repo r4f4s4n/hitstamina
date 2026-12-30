@@ -1,5 +1,6 @@
 import {readdir,readFile,writeFile} from 'node:fs/promises';
 import {createHash} from 'node:crypto';
+import {versionManifestIcons} from './version-manifest.mjs';
 const dist=new URL('../dist/',import.meta.url);
 async function files(dir,prefix=''){
   const entries=await readdir(dir,{withFileTypes:true});
@@ -11,6 +12,7 @@ async function files(dir,prefix=''){
   }
   return out.sort();
 }
+await versionManifestIcons(dist, await readFile(new URL('../public/manifest.webmanifest', import.meta.url), 'utf8'));
 const assets=await files(dist);
 const runtime=await readFile(new URL('sw-runtime.js',import.meta.url),'utf8');
 const hash=createHash('sha256').update(runtime);

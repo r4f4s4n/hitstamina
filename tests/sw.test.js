@@ -9,7 +9,7 @@ const scope='https://example.test/hitsterfy/';
 const index=scope+'index.html';
 const prefix='hitsterbrainz-shell:'+scope+':';
 const shell='<html>new version</html>';
-function fixture({networkIndex=shell}={}){
+function fixture({networkIndex=shell,manifestStatus=200,offline=false}={}){
   const handlers=new Map(),storage=new Map(),fetched=[];
   let skipped=0,claimed=0;
   const urlOf=req=>typeof req==='string'?req:req.url;
@@ -29,7 +29,7 @@ function fixture({networkIndex=shell}={}){
   };
   const self={registration:{scope},clients:{claim:async()=>{claimed++}},skipWaiting:async()=>{skipped++},addEventListener:(name,fn)=>handlers.set(name,fn)};
   const caches={open,keys:async()=>[...storage.keys()],delete:async key=>storage.delete(key)};
-  runInNewContext(runtime,{CACHE_VERSION:'current',INDEX_HASH:createHash('sha256').update(shell).digest('hex'),ASSETS:['index.html','assets/new.js'],self,caches,URL,Request,crypto:webcrypto,Uint8Array,fetch:async request=>{fetched.push(urlOf(request));return new Response('network')}});
+  runInNewContext(runtime,{CACHE_VERSION:'current',INDEX_HASH:createHash('sha256').update(shell).digest('hex'),ASSETS:['index.html','assets/new.js','manifest.webmanifest'],self,caches,URL,Request,crypto:webcrypto,Uint8Array,fetch:async request=>{fetched.push(urlOf(request));if(offline)throw Error('offline');return new Response('network',{status:manifestStatus})}});
   async function lifecycle(name,data){let promise;handlers.get(name)({data,waitUntil:p=>{promise=p}});await promise;}
   async function request(url,mode='cors',method='GET'){
     let response;
@@ -73,4 +73,13 @@ test('activation retains previous scoped cache and never deletes unrelated cache
  assert.equal(await app.request('https://qobuz.com/track/1'),null);
  assert.equal(await app.request('https://example.test/other/'),null);
  assert.equal(await app.request(scope+'index.html','cors','POST'),null);
+});
+
+test('manifest prefers network metadata but retains the installed copy if offline or unavailable',async()=>{
+ for(const config of [{},{offline:true},{manifestStatus:404}]){
+  const app=fixture(config);
+  await app.lifecycle('install');
+  assert.equal(await app.request(scope+'manifest.webmanifest'),config.offline||config.manifestStatus?'asset':'network');
+  assert.deepEqual(app.fetched,[scope+'manifest.webmanifest']);
+ }
 });

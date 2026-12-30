@@ -34,7 +34,7 @@ El juego guarda mazos, enlaces, historial y partida en localStorage (`hitsterbra
 
 Una carta se consume al repartirla, acceder a su enlace/QR, revelarla, saltarla o comprarla. Las restantes siguen disponibles. Solo el reinicio explícito de un mazo permite repetir. Las copias JSON no contienen audio ni credenciales. Una ventana obsoleta bloquea mutaciones hasta cargar los datos actuales.
 
-La app funciona offline tras la primera carga completa (excepto YouTube Music). En Chrome Android, menú → instalar aplicación/añadir a pantalla de inicio. Si hay una actualización disponible, pulsa «Actualizar app» después de terminar cualquier edición.
+La app funciona offline tras la primera carga completa (excepto YouTube Music). En Chrome Android, menú → instalar aplicación/añadir a pantalla de inicio. Si hay una actualización disponible, pulsa «Actualizar app» después de terminar cualquier edición. Los iconos del manifiesto se publican con URL basada en su contenido para que Chrome detecte nuevos diseños sin reinstalar; Android puede pedir que se acepte el cambio de identidad.
 
 ## Desarrollo y QA
 

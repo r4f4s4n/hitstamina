@@ -3,6 +3,7 @@ const SCOPE = self.registration.scope;
 const CACHE_PREFIX = 'hitsterbrainz-shell:' + SCOPE + ':';
 const CACHE = CACHE_PREFIX + CACHE_VERSION;
 const INDEX = new URL('index.html', SCOPE).href;
+const MANIFEST = new URL('manifest.webmanifest', SCOPE).href;
 const ASSET_URLS = ASSETS.map(asset => new URL(asset, SCOPE).href);
 
 self.addEventListener('install', event => {
@@ -55,6 +56,23 @@ self.addEventListener('fetch', event => {
     event.respondWith(caches.open(CACHE).then(cache => cache.match(INDEX)).then(cached =>
       cached || fetch(request)
     ));
+    return;
+  }
+  if (request.url === MANIFEST) {
+    // Let Chrome notice identity/icon metadata changes promptly. Keep the
+    // installed manifest available offline or if publication is interrupted.
+    event.respondWith((async () => {
+      try {
+        const response = await fetch(request, { cache: 'no-store' });
+        if (response.ok) return response;
+        const cached = await (await caches.open(CACHE)).match(request);
+        return cached || response;
+      } catch (error) {
+        const cached = await (await caches.open(CACHE)).match(request);
+        if (cached) return cached;
+        throw error;
+      }
+    })());
     return;
   }
   event.respondWith((async () => {
