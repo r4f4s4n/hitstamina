@@ -5,3 +5,8 @@ dist/
 !.env.example
 .wrangler/
 *.local
+
+# Local visual regression diagnostics
+visual-diffs/
+__pycache__/
+*.py[cod]

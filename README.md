@@ -68,3 +68,26 @@ python scripts/smoke-browser.py
 ```
 
 El script admite rutas opcionales a axe-core y jsQR para verificar accesibilidad automática y decodificar el QR. GitHub Pages publica `dist` desde `gh-pages`; la fuente está en `v3`, el alojamiento es gratuito. Historial de mejoras 2.0: [registro técnico](https://github.com/r4f4s4n/hitsterfy/blob/v2/docs/overnight-review.md).
+
+### Refactorizaciones sin cambios visuales
+
+Para comparar el resultado con una versión pública conocida, usa un checkout
+de sus archivos estáticos (rama `gh-pages`) como referencia y el nuevo `dist`:
+
+```sh
+python -m pip install playwright pillow
+python -m playwright install chromium
+git clone --single-branch --branch gh-pages https://github.com/r4f4s4n/hitsterfy.git ../hitsterbrainz-baseline
+npm run check
+python scripts/compare-visual.py ../hitsterbrainz-baseline dist
+```
+
+La comparación usa datos aleatorios reproducibles, cuatro tamaños de pantalla,
+los tres mazos e inspecciona el recorrido real del juego sin solicitar música.
+Se espera igualdad visual; se tolera únicamente el redondeo de antialiasing de
+un nivel RGB en un máximo del 0,01% de píxeles. Las diferencias reales se guardan
+en `visual-diffs/` para revisarlas. Complementa, no sustituye, las pruebas de
+reglas y persistencia de `npm test` y la regresión funcional de Chromium.
+
+Consulta el [registro de refactorización](docs/refactor-2026-12-31.md) para ver
+las decisiones, comprobaciones y tareas pendientes.
