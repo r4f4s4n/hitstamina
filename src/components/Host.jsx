@@ -1,13 +1,14 @@
 import { useRef, useState } from 'react';
 import Icon from './Icon.jsx';
+import DisplayToggle from './DisplayToggle.jsx';
 
-export default function Host({ track }) {
+export default function Host({ track, largeText, onToggleText }) {
   const [status, setStatus] = useState('');
   const queryField = useRef(null);
   const back = window.location.pathname;
   if (!track)
     return (
-      <div className="app host-app">
+      <div className={`app host-app${largeText ? ' reading-mode' : ''}`}>
         <main className="shell host-shell">
           <section className="panel host-panel">
             <span className="eyebrow">MODO DJ</span>
@@ -32,13 +33,16 @@ export default function Host({ track }) {
     }
   }
   return (
-    <div className="app host-app">
+    <div className={`app host-app${largeText ? ' reading-mode' : ''}`}>
       <header className="host-header">
         <span className="host-brand">
           <img src={import.meta.env.BASE_URL + 'favicon.svg'} alt="" /> hitsterbrainz
           <span className="accent">.</span>
         </span>
-        <span className="host-pill">MODO DJ</span>
+        <div className="host-controls">
+          <DisplayToggle largeText={largeText} onToggle={onToggleText} />
+          <span className="host-pill">MODO DJ</span>
+        </div>
       </header>
       <main className="shell host-shell">
         <div className="host-warning">

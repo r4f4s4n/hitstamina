@@ -55,8 +55,13 @@
 - Una ventana desactualizada no sobrescribe intencionadamente la partida o el historial; detiene las acciones hasta cargar los últimos datos. Permite descargar una copia de la ventana.
 - Restaurar copias sigue siendo una operación deliberada y solo se aplica a la interfaz cuando se ha guardado correctamente.
 
+## 05:30 — modo de lectura con texto grande
+- Botón Aa junto a la navegación, disponible en juego, biblioteca y DJ; preferencia guardada en el dispositivo y reversible.
+- Tipografía más grande en instrucciones, respuestas, filtros y botones; controles reorganizados en pantallas estrechas para evitar recortes.
+- La preferencia visual se guarda separada del historial y no cambia la partida.
+
 ## Pendientes para rondas posteriores
 - Separar formularios si aporta claridad.
-- Mejorar accesibilidad de confirmaciones y tamaño de lectura; revisar organización de formularios de biblioteca.
+- Mejorar accesibilidad de confirmaciones; revisar organización de formularios de biblioteca.
 - Las pistas sin enlace directo siguen usando búsqueda manual en Qobuz, a la espera de la API.
 - Revisar rendimiento y persistencia; conservar una copia de la versión estable y no cambiar datos sin pruebas.

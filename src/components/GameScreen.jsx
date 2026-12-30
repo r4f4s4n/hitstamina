@@ -15,8 +15,9 @@ import CompletedGame from './CompletedGame.jsx';
 import RoundCard from './RoundCard.jsx';
 import PwaStatus from './PwaStatus.jsx';
 import StorageConflict from './StorageConflict.jsx';
+import DisplayToggle from './DisplayToggle.jsx';
 
-export default function GameScreen() {
+export default function GameScreen({ largeText, onToggleText }) {
   const {
     state,
     update: setState,
@@ -127,7 +128,7 @@ export default function GameScreen() {
     setView(next);
   }
   return (
-    <div className="app">
+    <div className={`app${largeText ? ' reading-mode' : ''}`}>
       <a className="skip-link" href="#main-content">
         Saltar al contenido
       </a>
@@ -144,14 +145,17 @@ export default function GameScreen() {
             </span>
             <sup>2.0.0</sup>
           </button>
-          <button
-            className="secondary nav-btn"
-            aria-controls="main-content"
-            onClick={() => navigate(view === 'library' ? 'game' : 'library')}
-          >
-            <Icon name="menu" size={18} />
-            {view === 'library' ? 'Partida' : 'Mis mazos'}
-          </button>
+          <div className="top-controls">
+            <DisplayToggle largeText={largeText} onToggle={onToggleText} />
+            <button
+              className="secondary nav-btn"
+              aria-controls="main-content"
+              onClick={() => navigate(view === 'library' ? 'game' : 'library')}
+            >
+              <Icon name="menu" size={18} />
+              {view === 'library' ? 'Partida' : 'Mis mazos'}
+            </button>
+          </div>
         </div>
       </header>
       <PwaStatus />

@@ -399,3 +399,79 @@ footer span:first-child { color: #d1d9e8; }
 .storage-conflict p { font-size:13px; color:#f0d7b6; }
 .storage-conflict p:empty { display:none; }
 .qobuz-button[aria-disabled=true] { opacity:.5; cursor:not-allowed; }
+
+/* Device-local readability preference. The normal visual language is unchanged. */
+.top-controls,.host-controls { display:flex; align-items:center; gap:7px; flex:0 0 auto; }
+.display-toggle { min-width:44px; min-height:44px; padding:8px 11px; gap:6px; white-space:nowrap; }
+.display-symbol { font-size:17px; font-weight:850; letter-spacing:-.05em; }
+.display-label { font-size:13px; font-weight:750; }
+.display-toggle[aria-pressed=true] { border-color:var(--accent); color:var(--accent); background:#253426; }
+.reading-mode .eyebrow { font-size:13px; letter-spacing:1.1px; }
+.reading-mode .hint,.reading-mode .subtle { font-size:16px!important; line-height:1.55; }
+.reading-mode .welcome-copy p,.reading-mode .intro p { font-size:19px; line-height:1.6; }
+.reading-mode .welcome-detail { font-size:15px; }
+.reading-mode .deck-preview-count span { font-size:17px; }
+.reading-mode .how-to .info-band strong { font-size:18px; }
+.reading-mode .how-to .info-band span:not(.step-icon) { font-size:16px; }
+.reading-mode .round-meta h2 { font-size:25px; }
+.reading-mode .score-pill span { font-size:12px; }
+.reading-mode .card-label { font-size:13px; }
+.reading-mode .mystery-copy { min-width:0; }
+.reading-mode .mystery h1 { font-size:clamp(28px,6.7vw,46px); line-height:1.14; }
+.reading-mode .mystery p { font-size:17px; }
+.reading-mode .answer h1 { font-size:clamp(32px,7vw,47px); }
+.reading-mode .answer p { font-size:22px; }
+.reading-mode .answer small { font-size:14px; }
+.reading-mode .qobuz-button strong { font-size:20px; }
+.reading-mode .qobuz-button small { font-size:16px; }
+.reading-mode .utilities button { font-size:16px; min-height:52px; }
+.reading-mode .qr-box p { font-size:15px; }
+.reading-mode .status,.reading-mode .dj-privacy-hint { font-size:15px; }
+.reading-mode .round-actions button { min-height:62px; font-size:19px; }
+.reading-mode .panel h2 { font-size:25px; }
+.reading-mode .panel p { font-size:17px; line-height:1.6; }
+.reading-mode .panel label,.reading-mode .round-length label { font-size:16px; }
+.reading-mode .panel input,.reading-mode .panel textarea,.reading-mode select { font-size:17px; min-height:50px; }
+.reading-mode .round-length small { font-size:15px; }
+.reading-mode .deck strong,.reading-mode .track strong { font-size:18px; }
+.reading-mode .deck small,.reading-mode .track small,.reading-mode .deck-card-progress { font-size:15px; }
+.reading-mode .track-badge { font-size:13px; }
+.reading-mode .library-jumps a,.reading-mode .catalog-pagination button { font-size:15px; min-height:50px; }
+.reading-mode .catalog-results h4,.reading-mode .catalog-pagination span { font-size:16px; }
+.reading-mode .backup-summary dt { font-size:14px; }
+.reading-mode .backup-summary dd { font-size:19px; }
+.reading-mode .host-warning small,.reading-mode .host-status { font-size:16px; }
+.reading-mode .host-track p { font-size:22px; }
+.reading-mode .host-step h2 { font-size:22px; }
+.reading-mode .host-step-content textarea { min-height:84px; }
+.reading-mode .host-links a,.reading-mode .pwa-banner strong,.reading-mode .pwa-banner span { font-size:16px; }
+.reading-mode .primary.large,.reading-mode .secondary.large { min-height:60px; font-size:18px; }
+@media(max-width:680px) { .display-label { display:none; } }
+@media(max-width:520px) {
+  .top-inner { gap:6px; }
+  .top-controls,.host-controls { gap:5px; }
+  .display-toggle { padding:8px; }
+  .reading-mode .round-length { grid-template-columns:1fr; }
+  .reading-mode .round-length small { grid-column:auto; }
+  .reading-mode .utilities { display:grid; grid-template-columns:repeat(2,minmax(0,1fr)); }
+  .reading-mode .utilities .share-btn { grid-column:1/-1; }
+  .reading-mode .catalog-tracks .track:has(.track-actions button) { align-items:flex-start; }
+  .reading-mode .catalog-pagination { flex-wrap:wrap; justify-content:center; }
+}
+@media(max-width:350px) {
+  .top-inner { padding:10px; }
+  .top-controls .nav-btn svg { display:none; }
+  .top-controls .nav-btn { padding:9px 8px; }
+  .host-brand { font-size:18px; }
+  .host-brand img { width:27px; height:27px; }
+  .host-header { padding:11px 10px; }
+  .host-pill { padding:7px; font-size:10px; }
+  .reading-mode .catalog-filters { grid-template-columns:1fr; }
+  .reading-mode .catalog-query { grid-column:auto; }
+}
+@media(min-width:681px) {
+  .reading-mode .welcome-copy p { font-size:22px; }
+}
+@media(max-width:420px) {
+  .brand sup { display:none; }
+}
