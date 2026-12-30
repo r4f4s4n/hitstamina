@@ -132,7 +132,11 @@ export default function Library({ state, update, onBack, onStart, roundLength, s
   function editTrack(t) {
     setForm({ title: t.title, artist: t.artist, year: t.year || '', url: t.url });
     setEditing(t.id);
-    document.getElementById('manual-form')?.scrollIntoView({ behavior: 'smooth' });
+    document.getElementById('manual-title')?.focus({ preventScroll: true });
+    const reduced = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+    document
+      .getElementById('manual-form')
+      ?.scrollIntoView({ behavior: reduced ? 'auto' : 'smooth' });
   }
   function resetUsed() {
     if (!progress.used) return;
@@ -162,13 +166,13 @@ export default function Library({ state, update, onBack, onStart, roundLength, s
     setEditing(null);
   }
   return (
-    <main className="library shell">
+    <main id="main-content" tabIndex={-1} className="library shell">
       <button className="text-button" onClick={onBack}>
         <Icon name="back" /> Volver a la partida
       </button>
       <div className="intro">
         <span className="eyebrow">BIBLIOTECA / 01</span>
-        <h1>
+        <h1 id="screen-heading" tabIndex={-1}>
           Tus mazos<span className="accent">.</span>
         </h1>
         <p>
@@ -285,7 +289,7 @@ export default function Library({ state, update, onBack, onStart, roundLength, s
             : 'Exportar este mazo (JSON)'}
         </button>
       </section>
-      <section className="panel" id="import-deck">
+      <section className="panel" id="import-deck" tabIndex={-1}>
         <span className="eyebrow">IMPORTAR</span>
         <h2>Tus playlists, sin API</h2>
         <p>
@@ -362,7 +366,7 @@ export default function Library({ state, update, onBack, onStart, roundLength, s
           esperando autorización de Qobuz. No pedimos tus claves.
         </p>
       </section>
-      <section className="panel" id="manual-form">
+      <section className="panel" id="manual-form" tabIndex={-1}>
         <span className="eyebrow">AÑADIR A MANO</span>
         <h2>{editing ? 'Editar canción' : 'Una canción, un enlace'}</h2>
         <p>{isBuiltInDeck(deck.id) ? 'Crearemos un mazo personal.' : `Mazo: ${deck.name}`}</p>
@@ -372,6 +376,7 @@ export default function Library({ state, update, onBack, onStart, roundLength, s
               Título
               <input
                 required
+                id="manual-title"
                 value={form.title}
                 onChange={(e) => setForm({ ...form, title: e.target.value })}
               />

@@ -21,7 +21,7 @@ export default function Welcome({
           <span className="eyebrow">
             <span className="live-dot" /> EL JUEGO DE TU MÚSICA
           </span>
-          <h1>
+          <h1 id="screen-heading" tabIndex={-1}>
             ¿De qué año es esa <em>canción?</em>
           </h1>
           <p>

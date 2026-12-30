@@ -90,7 +90,9 @@ export default function BackupPanel({ state, update }) {
   return (
     <section className="panel backup-panel" aria-labelledby="backup-heading">
       <span className="eyebrow">TUS DATOS</span>
-      <h2 id="backup-heading">Copia de seguridad</h2>
+      <h2 id="backup-heading" tabIndex={-1}>
+        Copia de seguridad
+      </h2>
       <p>
         Guarda tus mazos propios, las canciones utilizadas y la partida en un archivo. Puedes
         recuperarlos en otro navegador o dispositivo, sin cuentas ni conexión a un servidor.

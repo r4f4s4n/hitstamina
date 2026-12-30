@@ -43,13 +43,13 @@ export default function RoundCard({
     <>
       <div className="round-meta">
         <div>
-          <span className="eyebrow">
+          <span className="eyebrow" id="round-context">
             RONDA {String(game.index + 1).padStart(2, '0')} /{' '}
             {String(game.order.length).padStart(2, '0')}
           </span>
           <h2>{activeDeck.name}</h2>
         </div>
-        <div className="score-pill">
+        <div className="score-pill" id="score-context">
           <span>ACIERTOS</span>
           <strong>{counts.correct}</strong>
         </div>
@@ -70,16 +70,24 @@ export default function RoundCard({
         </div>
         {game.revealed ? (
           <div className="answer">
-            <span className="answer-year">{track.year || '—'}</span>
-            <small>
+            <span className="answer-year" id="answer-year">
+              {track.year || '—'}
+            </span>
+            <small id="answer-year-label">
               {track.year
                 ? track.yearStatus === 'editorial'
                   ? 'AÑO DE REFERENCIA'
                   : 'AÑO DE LA CANCIÓN'
                 : 'AÑO NO VERIFICADO'}
             </small>
-            <h1>{track.title}</h1>
-            <p>{track.artist}</p>
+            <h1
+              id="screen-heading"
+              tabIndex={-1}
+              aria-describedby="answer-artist answer-year-label answer-year"
+            >
+              {track.title}
+            </h1>
+            <p id="answer-artist">{track.artist}</p>
             {track.album && <small>{track.album}</small>}
           </div>
         ) : (
@@ -89,7 +97,9 @@ export default function RoundCard({
               <div className="record-center">?</div>
             </div>
             <div className="mystery-copy">
-              <h1>¿La reconoces?</h1>
+              <h1 id="screen-heading" tabIndex={-1} aria-describedby="round-context score-context">
+                ¿La reconoces?
+              </h1>
               <p>Sin pistas hasta que tú decidas.</p>
             </div>
           </div>

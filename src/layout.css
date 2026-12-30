@@ -365,3 +365,18 @@ footer span:first-child { color: #d1d9e8; }
   .host-step { padding:16px 0; }
   .host-panel .host-links { flex-direction:column; }
 }
+
+/* Accessible navigation and keyboard focus without moving the view on edits. */
+.skip-link {
+  position:fixed; z-index:20; top:8px; left:12px;
+  padding:12px 18px; border:2px solid #fff; border-radius:12px;
+  background:var(--accent); color:var(--ink); font-weight:800;
+  transform:translateY(calc(-100% - 12px));
+}
+.skip-link:focus { transform:none; }
+#screen-heading:focus-visible, #main-content:focus-visible,
+#manual-form:focus-visible, #import-deck:focus-visible, #backup-heading:focus-visible,
+.catalog-results h4:focus-visible { outline:3px solid var(--blue); outline-offset:4px; border-radius:5px; }
+#screen-heading { scroll-margin-block:18px; }
+#manual-form, #import-deck, #backup-heading { scroll-margin-top:16px; }
+.library-jumps a { min-height:44px; display:inline-flex; align-items:center; }

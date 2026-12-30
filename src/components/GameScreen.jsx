@@ -1,4 +1,4 @@
-import { useEffect, useMemo, useState } from 'react';
+import { useEffect, useMemo, useRef, useState } from 'react';
 import {
   readState,
   freshState,
@@ -96,7 +96,7 @@ export default function GameScreen() {
     setState((s) =>
       startGame(s, deck, Math.random, roundLength === 'all' ? Infinity : Number(roundLength)),
     );
-    setView('game');
+    navigate('game');
   }
   function end(outcome) {
     setState((s) => finishCurrentRound(s, outcome));
@@ -105,14 +105,41 @@ export default function GameScreen() {
     setState(recordCurrentTrack);
   }
   const completed = game && game.index >= game.order.length;
+  // Move keyboard/screen-reader focus only when the screen or round changes,
+  // not when a user types in a form, shows a QR or records a song.
+  const screenKey =
+    view === 'library'
+      ? 'library'
+      : !game
+        ? 'welcome'
+        : completed
+          ? 'completed'
+          : `${game.deckId}:${game.index}:${track?.id}:${game.revealed}`;
+  const previousScreen = useRef(screenKey);
+  useEffect(() => {
+    if (previousScreen.current === screenKey) return;
+    previousScreen.current = screenKey;
+    document.getElementById('screen-heading')?.focus();
+  }, [screenKey]);
+  function navigate(next) {
+    if (next === 'game' && window.location.hash) {
+      const url = new URL(window.location.href);
+      url.hash = '';
+      window.history.replaceState(window.history.state, '', url);
+    }
+    setView(next);
+  }
   return (
     <div className="app">
+      <a className="skip-link" href="#main-content">
+        Saltar al contenido
+      </a>
       <header className="topbar">
         <div className="top-inner">
           <button
             className="brand"
-            onClick={() => setView('game')}
-            aria-label="HitsterBrainz inicio"
+            onClick={() => navigate('game')}
+            aria-label="HitsterBrainz. 2.0.0, inicio"
           >
             <img src={import.meta.env.BASE_URL + 'favicon.svg'} alt="" />
             <span>
@@ -122,7 +149,8 @@ export default function GameScreen() {
           </button>
           <button
             className="secondary nav-btn"
-            onClick={() => setView(view === 'library' ? 'game' : 'library')}
+            aria-controls="main-content"
+            onClick={() => navigate(view === 'library' ? 'game' : 'library')}
           >
             <Icon name="menu" size={18} />
             {view === 'library' ? 'Partida' : 'Mis mazos'}
@@ -138,13 +166,17 @@ export default function GameScreen() {
         <Library
           state={state}
           update={setState}
-          onBack={() => setView('game')}
+          onBack={() => navigate('game')}
           onStart={start}
           roundLength={roundLength}
           setRoundLength={setRoundLength}
         />
       ) : (
-        <main className={`shell game-shell ${!game ? 'home-shell' : ''}`}>
+        <main
+          id="main-content"
+          tabIndex={-1}
+          className={`shell game-shell ${!game ? 'home-shell' : ''}`}
+        >
           {!game ? (
             <Welcome
               state={state}
@@ -152,7 +184,7 @@ export default function GameScreen() {
               roundLength={roundLength}
               setRoundLength={setRoundLength}
               onStart={start}
-              onLibrary={() => setView('library')}
+              onLibrary={() => navigate('library')}
               installed={installed}
               installPrompt={installPrompt}
               installApp={installApp}
@@ -166,7 +198,7 @@ export default function GameScreen() {
               roundLength={roundLength}
               setRoundLength={setRoundLength}
               onStart={start}
-              onLibrary={() => setView('library')}
+              onLibrary={() => navigate('library')}
             />
           ) : track ? (
             <RoundCard
@@ -182,8 +214,11 @@ export default function GameScreen() {
             />
           ) : (
             <section className="panel">
+              <h1 id="screen-heading" tabIndex={-1}>
+                Partida no disponible
+              </h1>
               <p>No se pudo recuperar esta partida. Selecciona un mazo y empieza otra.</p>
-              <button className="primary" onClick={() => setView('library')}>
+              <button className="primary" onClick={() => navigate('library')}>
                 Mis mazos
               </button>
             </section>
