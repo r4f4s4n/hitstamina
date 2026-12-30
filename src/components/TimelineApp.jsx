@@ -6,14 +6,17 @@ import { exportV3 } from '../v3state.js';
 import PwaStatus from './PwaStatus.jsx';
 import TimelineSetup, { initialTeamDraft } from './TimelineSetup.jsx';
 import TimelineGame from './TimelineGame.jsx';
+import TimelineHome from './TimelineHome.jsx';
+import RulesDialog from './RulesDialog.jsx';
 import TimelineLibrary from './TimelineLibrary.jsx';
 
 export default function TimelineApp() {
   const { state, update, storageError, conflict, syncRevision, reloadLatest } = useV3State();
-  const [view, setView] = useState(() => (state.match ? 'game' : 'setup'));
+  const [view, setView] = useState(() => (state.match ? 'game' : 'decks'));
   const [draft, setDraft] = useState(initialTeamDraft);
   const [install, setInstall] = useState(null);
-  const [libraryBack, setLibraryBack] = useState('setup');
+  const [libraryBack, setLibraryBack] = useState('decks');
+  const rulesDialog = useRef(null);
   useEffect(() => {
     const before = (e) => {
       e.preventDefault();
@@ -36,14 +39,14 @@ export default function TimelineApp() {
     }
   }, [view]);
   function home() {
-    setView(state.match ? 'game' : 'setup');
+    setView('decks');
   }
   function openLibrary() {
     setLibraryBack(view);
     setView('library');
   }
   function backFromLibrary() {
-    setView(libraryBack === 'game' && state.match ? 'game' : 'setup');
+    setView(libraryBack === 'game' ? (state.match ? 'game' : 'decks') : libraryBack);
   }
   function start(deck, config) {
     if (
@@ -60,7 +63,7 @@ export default function TimelineApp() {
     }
   }
   return (
-    <div className={'app timeline-app' + (view === 'game' && state.match ? ' in-game' : '')}>
+    <div className={'app timeline-app' + (view === 'game' && state.match ? ' in-game' : ' in-wizard')}>
       <a className="skip-link" href="#main-content">
         Saltar al contenido
       </a>
@@ -71,11 +74,12 @@ export default function TimelineApp() {
             <sup>3.0.0</sup>
           </button>
           <div className="top-controls">
+            <button className="secondary help-button" aria-label="Cómo se juega" onClick={() => rulesDialog.current?.showModal()}>?</button>
             <button
               className="secondary nav-btn"
               onClick={() => (view === 'library' ? backFromLibrary() : openLibrary())}
             >
-              {view === 'library' ? 'Juego' : 'Mis mazos'}
+              {view === 'library' ? (libraryBack === 'game' ? 'Juego' : 'Volver') : 'Mis mazos'}
             </button>
           </div>
         </div>
@@ -126,19 +130,23 @@ export default function TimelineApp() {
           update={update}
           blocked={conflict}
           onLibrary={openLibrary}
-          onSetup={() => setView('setup')}
+          onSetup={() => setView('decks')}
         />
-      ) : (
+      ) : view === 'setup' ? (
         <TimelineSetup
           state={state}
           draft={draft}
           setDraft={setDraft}
           onStart={start}
-          onLibrary={openLibrary}
+          onBack={() => setView('decks')}
           blocked={conflict}
         />
+      ) : (
+        <TimelineHome state={state} blocked={conflict} onSelect={(id) => update((s) => ({ ...s, selectedId: id }))}
+          onNext={() => setView('setup')} onResume={() => setView('game')} />
       )}
-      {install && view === 'setup' && (
+      <RulesDialog dialogRef={rulesDialog} />
+      {install && view === 'decks' && (
         <button
           className="secondary install-pwa"
           onClick={async () => {

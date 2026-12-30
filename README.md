@@ -28,7 +28,9 @@ Juego musical cronológico de uso personal y no comercial. No reproduce, descarg
 - Las fechas de los mazos incorporados son referencias editoriales de las publicaciones originales, no una certificación exhaustiva de todas las ediciones.
 - Importa CSV (`title,artist,year,youtubeUrl`) o JSON con `tracks`, o grabaciones MusicBrainz con relaciones explícitas. Se admiten canciones sin enlace directo, pero la opción «Solo canciones con enlace directo» es predeterminada. Las que no tengan año no participan en el juego. La biblioteca permite corregir enlaces y gestionar mazos propios.
 
-## Pantalla de partida
+## Navegación y pantalla de partida
+
+La portada permite elegir directamente el mazo y continuar a la configuración de equipos. Los nombres, colores y niveles se editan en una ventana por equipo; volver al mazo o a Mis mazos conserva la configuración en curso. El botón de ayuda (?) abre una guía de las reglas en cualquier pantalla. Los pasos mantienen las acciones principales a la vista; si hay muchos equipos o mazos, se desplaza únicamente la lista. Mis mazos tiene su propia zona desplazable para administrar canciones y copias.
 
 La vista de turno está compactada para móvil: marcador, reproducción y línea temporal, con el QR, copia de enlace, otras líneas, desafíos y acciones secundarias en ventanas emergentes. Las líneas largas se recorren horizontalmente; en pantallas especialmente bajas también se puede consultar la línea desde la vista de revelación o resultado.
 

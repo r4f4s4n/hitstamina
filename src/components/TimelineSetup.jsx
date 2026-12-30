@@ -3,6 +3,7 @@ import { pending, MODES } from '../timeline.js';
 import { playbackLink } from '../youtube.js';
 import { PLAYER_COLORS, playerColor, playerTheme, assignPlayerColors } from '../playerColors.js';
 import { TEAM_NAMES, randomTeamName, teamNameKey, teamLabel } from '../teamNames.js';
+import GameDialog from './GameDialog.jsx';
 
 function TeamNamePicker({ name, onChange, unavailable = [], index = 0 }) {
   const reserved = new Set(unavailable.map(teamNameKey));
@@ -89,9 +90,11 @@ function ColorPicker({ value, onChange, unavailable = [], label }) {
   );
 }
 
-export default function TimelineSetup({ state, onStart, onLibrary, blocked, draft, setDraft }) {
+export default function TimelineSetup({ state, onStart, onBack, blocked, draft, setDraft }) {
   const { coop, players, coopName, coopColor, tokens, goal, directOnly } = draft;
   const [error, setError] = useState('');
+  const [editing, setEditing] = useState(null);
+  const editDialog = useRef(null);
   function change(patch) {
     setError('');
     setDraft((d) => ({ ...d, ...patch }));
@@ -116,181 +119,76 @@ export default function TimelineSetup({ state, onStart, onLibrary, blocked, draf
       setError(e.message);
     }
   }
+  const visiblePlayers = coop ? [{ name: coopName, color: coopColor, mode: 'coop' }] : players;
+  const edited = editing === null ? null : visiblePlayers[editing];
+  function edit(i) {
+    setEditing(i);
+    editDialog.current?.showModal();
+  }
+  function editPlayer(patch) {
+    if (coop) change({ ...(patch.name !== undefined ? { coopName: patch.name } : {}), ...(patch.color !== undefined ? { coopColor: patch.color } : {}) });
+    else player(editing, patch);
+  }
   return (
-    <main className="shell setup-shell" id="main-content" tabIndex={-1}>
-      <section className="setup-hero">
-        <span className="eyebrow">
-          <span className="live-dot" /> JUEGO DE LÍNEA TEMPORAL
-        </span>
-        <h1 id="screen-heading" tabIndex={-1}>
-          La música tiene <em>historia.</em>
-        </h1>
-        <p>Escucha la canción, encuentra su lugar en el tiempo y construye tu propia colección.</p>
-      </section>
-      <div className="setup-grid">
-        <section className="panel setup-deck">
-          <span className="eyebrow">01 / MAZO</span>
-          <h2>{deck.name}</h2>
-          <div className="setup-count">
-            <strong>{pool.length}</strong>
-            <span>
-              cartas pendientes
-              <br />
-              {direct} con enlace asociado
-            </span>
-          </div>
-          <button className="secondary wide" onClick={onLibrary}>
-            Cambiar mazo
-          </button>
-          <label className="check-label">
-            <input
-              type="checkbox"
-              checked={directOnly}
-              onChange={(e) => change({ directOnly: e.target.checked })}
-            />{' '}
-            Solo canciones con enlace directo ({direct})
-          </label>
-          <p className="hint">
-            YouTube Music · Los demás enlaces abren una búsqueda de la canción.
-          </p>
-        </section>
-        <section className="panel setup-mode">
-          <span className="eyebrow">02 / MODALIDAD</span>
-          <h2>¿Cómo jugáis?</h2>
-          <div className="mode-choices">
-            <button
-              className={coop ? 'secondary' : 'primary'}
-              aria-pressed={!coop}
-              onClick={() => change({ coop: false })}
-            >
-              Competitivo
-            </button>
-            <button
-              className={coop ? 'primary' : 'secondary'}
-              aria-pressed={coop}
-              onClick={() => change({ coop: true })}
-            >
-              Cooperativo
-            </button>
-          </div>
-          {coop ? (
-            <>
-              <p>Un solo equipo. Tenéis 5 fichas; cada error cuesta una ficha.</p>
-              <div className="player-setup" style={playerTheme(coopColor)}>
-                <TeamNamePicker name={coopName} onChange={(name) => change({ coopName: name })} />
-                <ColorPicker value={coopColor} onChange={(color) => change({ coopColor: color })} label="Color del equipo" />
-              </div>
-            </>
-          ) : (
-            <>
-              <p>Escoged el nombre, color y nivel de cada equipo.</p>
-              <div className="player-setup-list">
-                {players.map((p, i) => (
-                  <div className="player-setup" key={i} style={playerTheme(p.color)}>
-                    <TeamNamePicker
-                      name={p.name}
-                      index={i}
-                      onChange={(name) => player(i, { name })}
-                      unavailable={players.filter((_, j) => i !== j).map((x) => x.name)}
-                    />
-                    <label>
-                      Nivel
-                      <select value={p.mode} onChange={(e) => player(i, { mode: e.target.value })}>
-                        {['original', 'pro', 'expert'].map((v) => (
-                          <option value={v} key={v}>
-                            {MODES[v]}
-                          </option>
-                        ))}
-                      </select>
-                    </label>
-                    <ColorPicker
-                      value={p.color}
-                      onChange={(color) => player(i, { color })}
-                      unavailable={players.filter((_, j) => i !== j).map((x) => x.color)}
-                      label={`Color del equipo ${i + 1}`}
-                    />
-                    {players.length > 2 && (
-                      <button
-                        className="secondary small"
-                        onClick={() => setPlayers((a) => a.filter((_, j) => j !== i))}
-                        aria-label={`Quitar equipo ${i + 1}`}
-                      >
-                        Quitar
-                      </button>
-                    )}
-                  </div>
-                ))}
-              </div>
-              <button
-                className="text-button"
-                disabled={players.length >= 10}
-                onClick={() =>
-                  setPlayers((a) => assignPlayerColors([...a, { name: randomTeamName(a.map((p) => p.name)), mode: 'original' }]))
-                }
-              >
-                + Añadir equipo
-              </button>
-              <label className="check-label">
-                <input
-                  type="checkbox"
-                  checked={tokens}
-                  onChange={(e) => change({ tokens: e.target.checked })}
-                />{' '}
-                Fichas y desafíos en Original (carta 0 incluida)
-              </label>
-            </>
-          )}
-          <label>
-            Cartas para ganar
-            <select value={goal} onChange={(e) => change({ goal: e.target.value })}>
-              <option value="5">5 (rápida)</option>
-              <option value="10">10 (original)</option>
-              <option value="15">15 (larga)</option>
-            </select>
-          </label>
-          <button className="primary large wide" disabled={blocked || !canStart} onClick={start}>
-            Empezar partida →
-          </button>
-          {!canStart && (
-            <p className="hint">No quedan suficientes canciones para esta configuración.</p>
-          )}
-          {error && (
-            <p role="alert" className="alert error">
-              {error}
-            </p>
-          )}
-        </section>
+    <main className="shell wizard-shell teams-step" id="main-content" tabIndex={-1}>
+      <div className="wizard-heading">
+        <span className="eyebrow">02 / 02 · EQUIPOS · {deck.name}</span>
+        <h1 id="screen-heading" tabIndex={-1}>¿Quién juega<span className="accent">?</span></h1>
       </div>
-      <section className="panel quick-rules">
-        <h2>Cómo se juega</h2>
-        <div className="rules-grid">
-          <div>
-            <b>01</b>
-            <strong>Escucha</strong>
-            <p>Abre la canción en YouTube Music o escanea el QR con otro dispositivo.</p>
+      <div className="mode-choices">
+        <button className={coop ? 'secondary' : 'primary'} aria-pressed={!coop} onClick={() => change({ coop: false })}>Competitivo</button>
+        <button className={coop ? 'primary' : 'secondary'} aria-pressed={coop} onClick={() => change({ coop: true })}>Cooperativo</button>
+      </div>
+      <div className="team-roster-heading">
+        <h2>{coop ? 'Equipo único' : players.length + ' equipos'}</h2>
+        {!coop && <button className="text-button" disabled={players.length >= 10}
+          onClick={() => setPlayers((a) => assignPlayerColors([...a, { name: randomTeamName(a.map((p) => p.name)), mode: 'original' }]))}>+ Añadir equipo</button>}
+      </div>
+      <div className="wizard-scroll team-roster" role="group" aria-label="Equipos configurados">
+        {visiblePlayers.map((p, i) => (
+          <div className="team-tile" key={i} style={playerTheme(p.color)}>
+            <button type="button" className="team-edit" onClick={() => edit(i)}>
+              <span className="team-tile-number" aria-hidden="true">{i + 1}</span>
+              <span className="team-tile-copy"><strong className="team-setup-title">{teamLabel(p.name)}</strong>
+                <small>{MODES[p.mode]} · {playerColor(p.color).label}</small></span>
+              <span className="team-edit-label">Editar ›</span>
+            </button>
+            {!coop && players.length > 2 && <button className="team-remove secondary" aria-label={'Quitar equipo ' + (i + 1)}
+              onClick={() => setPlayers((a) => a.filter((_, j) => j !== i))}>×</button>}
           </div>
-          <div>
-            <b>02</b>
-            <strong>Coloca</strong>
-            <p>Toca el hueco en tu línea temporal donde creas que encaja.</p>
-          </div>
-          <div>
-            <b>03</b>
-            <strong>Revela</strong>
-            <p>La app comprueba la posición. El primer equipo en completar la línea gana.</p>
-          </div>
+        ))}
+      </div>
+      <div className="wizard-config panel">
+        <label className="goal-label">Cartas para ganar
+          <select value={goal} onChange={(e) => change({ goal: e.target.value })}>
+            <option value="5">5 (rápida)</option><option value="10">10 (original)</option><option value="15">15 (larga)</option>
+          </select>
+        </label>
+        {!coop && <label className="check-label"><input type="checkbox" checked={tokens} onChange={(e) => change({ tokens: e.target.checked })} /> Fichas y desafíos en Original (carta 0)</label>}
+        <label className="check-label"><input type="checkbox" checked={directOnly} onChange={(e) => change({ directOnly: e.target.checked })} /> Solo enlaces directos ({direct})</label>
+      </div>
+      <div className="wizard-actions">
+        {!canStart && <p className="hint" role="status">No quedan suficientes canciones para esta configuración.</p>}
+        {error && <p role="alert" className="alert error">{error}</p>}
+        <div className="wizard-action-row">
+          <button className="secondary" onClick={onBack}>← Mazo</button>
+          <button className="primary large" disabled={blocked || !canStart} onClick={start}>Empezar partida →</button>
         </div>
-        <details>
-          <summary>Ficha de reglas y niveles</summary>
-          <p>
-            Original: empieza con 1 ficha y juega la carta 0 para ganar la segunda si aciertas artista y título. Después, orden cronológico; artista y título acertados dan una ficha (máximo 5). Pro:
-            también artista y título; empieza con 5 fichas, sin ganar más. Experto: además el año
-            exacto; empieza con 3 fichas. Competitivo: una ficha permite cambiar de canción o
-            desafiar otra posición; tres fichas se canjean por una carta. Cooperativo: perdéis una
-            ficha por cada error.
-          </p>
-        </details>
-      </section>
+      </div>
+      <GameDialog dialogRef={editDialog} title="Editar equipo" onClose={() => setEditing(null)}>
+        {edited && <div className="player-setup team-editor" style={playerTheme(edited.color)}>
+          <TeamNamePicker name={edited.name} index={editing} onChange={(name) => editPlayer({ name })}
+            unavailable={coop ? [] : players.filter((_, j) => editing !== j).map((p) => p.name)} />
+          {!coop && <label>Nivel
+            <select value={edited.mode} onChange={(e) => editPlayer({ mode: e.target.value })}>
+              {['original', 'pro', 'expert'].map((v) => <option value={v} key={v}>{MODES[v]}</option>)}
+            </select>
+          </label>}
+          <ColorPicker value={edited.color} onChange={(color) => editPlayer({ color })}
+            unavailable={coop ? [] : players.filter((_, j) => editing !== j).map((p) => p.color)} label={'Color del equipo ' + (editing + 1)} />
+          <button className="primary wide" onClick={() => editDialog.current?.close()}>Listo</button>
+        </div>}
+      </GameDialog>
     </main>
   );
 }

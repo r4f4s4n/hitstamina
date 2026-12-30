@@ -32,7 +32,7 @@ def run_game(context,url,tracks,axe_path=None,qr_path=None):
     # playback is the exact validated destination and encoded QR.
     context.route("https://**/*",lambda route: route.abort())
     page.goto(url)
-    expect(page.get_by_role('heading',name="La música tiene historia.")).to_be_visible()
+    expect(page.get_by_role('heading',name="¿Qué escuchamos?")).to_be_visible()
     expect(page.get_by_role('button',name='Aa Texto grande')).to_have_count(0)
     expect(page.locator('footer')).to_have_count(0)
     def axe():
@@ -40,45 +40,83 @@ def run_game(context,url,tracks,axe_path=None,qr_path=None):
         page.add_script_tag(path=axe_path)
         issues=page.evaluate("""async()=>{const r=await axe.run({runOnly:{type:'tag',values:['wcag2a','wcag2aa','wcag21a','wcag21aa','best-practice']}});return r.violations.map(v=>({id:v.id,nodes:v.nodes.map(n=>n.target)}))}""")
         assert not issues,issues
-    check_layout(page);axe()
-    entries=page.locator('.team-name-picker input')
-    initial=entries.evaluate_all('(els)=>els.map(e=>e.value)')
+    def wizard_fits(action):
+        check_layout(page)
+        assert page.evaluate("document.documentElement.scrollHeight <= innerHeight+1")
+        rect=page.get_by_role('button',name=action).bounding_box()
+        assert rect['y']>=0 and rect['y']+rect['height']<=page.viewport_size['height']+1,rect
+    wizard_fits('Configurar equipos');axe()
+    assert page.locator('.wizard-decks').evaluate('(e)=>e.scrollHeight<=e.clientHeight+1')
+    page.get_by_role('button',name='Cómo se juega').click()
+    rules=page.get_by_role('dialog',name='Cómo se juega')
+    expect(rules).to_be_visible()
+    expect(rules.get_by_role('heading',name='4 · Fichas')).to_have_count(1)
+    axe()
+    page.keyboard.press('Escape')
+    expect(rules).not_to_be_visible()
+    page.locator('.wizard-deck').filter(has_text='Legacy').click()
+    assert saved(page)['selectedId']=='legacy'
+    page.locator('.wizard-deck').filter(has_text='Hits').click()
+    page.get_by_role('button',name='Configurar equipos').click()
+    wizard_fits('Empezar partida');axe()
+    assert page.locator('.team-roster').evaluate('(e)=>e.scrollHeight<=e.clientHeight+1')
+    names=page.locator('.team-tile .team-setup-title')
+    initial=[n.removeprefix('Equipo ') for n in names.all_text_contents()]
     assert len(initial)==2 and len(set(initial))==2 and all(initial)
-    for _ in range(3):page.get_by_role('button',name='Añadir equipo').click()
-    expanded=entries.evaluate_all('(els)=>els.map(e=>e.value)')
-    assert len(expanded)==5 and len(set(expanded))==5 and expanded[:2]==initial
-    for i in [5,4,3]:page.get_by_role('button',name=f'Quitar equipo {i}').click()
-    choices=page.get_by_label('Elegir nombre del equipo 1 de la lista')
+    for _ in range(8):page.get_by_role('button',name='Añadir equipo').click()
+    expanded=names.all_text_contents()
+    assert len(expanded)==10 and len(set(expanded))==10
+    assert [n.removeprefix('Equipo ') for n in expanded[:2]]==initial
+    wizard_fits('Empezar partida')
+    expect(page.get_by_role('button',name='Añadir equipo')).to_be_disabled()
+    for i in range(10,2,-1):page.get_by_role('button',name=f'Quitar equipo {i}').click()
+    def edit(i):
+        page.locator('.team-edit').nth(i-1).click()
+        d=page.get_by_role('dialog',name='Editar equipo')
+        expect(d).to_be_visible()
+        return d
+    def close(d):
+        d.get_by_role('button',name='Listo').click()
+        expect(d).not_to_be_visible()
+    d=edit(1)
+    choices=d.get_by_label('Elegir nombre del equipo 1 de la lista')
     assert choices.locator('option').count()==42
     expect(choices.locator('option').filter(has_text=initial[1])).to_be_disabled()
+    close(d)
     long_name='King Gizzard & The Quiz Wizard'
-    entries.nth(1).fill('Equipo Los Mejores')
-    # If the first draw already chose this option, keep the same name.
-    if entries.nth(0).input_value()!=long_name:choices.select_option(long_name)
-    expect(page.locator('.team-setup-title').nth(0)).to_have_text('Equipo '+long_name)
-    expect(page.locator('.team-setup-title').nth(1)).to_have_text('Equipo Los Mejores')
-    entries.nth(1).fill(long_name)
-    page.get_by_role('button',name='Empezar partida').click()
-    expect(page.get_by_role('alert')).to_have_text('Cada equipo debe tener un nombre distinto.')
-    entries.nth(1).fill('Equipo Los Mejores')
-    page.get_by_role('button',name='Cambiar mazo').click()
-    page.get_by_role('button',name='Juego',exact=True).click()
-    assert entries.evaluate_all('(els)=>els.map(e=>e.value)')==[long_name,'Equipo Los Mejores']
-    check_layout(page);axe()
-    page.locator('.player-setup').nth(0).locator('summary').click()
-    expect(page.get_by_role('button',name='Azul real',exact=True)).to_be_disabled()
-    swatches=page.locator('.player-setup').nth(0).locator('.color-option .color-sample')
-    colors=swatches.evaluate_all('(els)=>els.map(e=>getComputedStyle(e).backgroundColor)')
-    assert len(colors)==10 and len(set(colors))==10
+    d=edit(2)
+    d.get_by_label('Nombre del equipo 2',exact=True).fill('Equipo Los Mejores')
+    close(d)
+    d=edit(1)
+    if d.get_by_label('Nombre del equipo 1',exact=True).input_value()!=long_name: d.get_by_label('Elegir nombre del equipo 1 de la lista').select_option(long_name)
+    d.locator('summary').click()
+    expect(d.get_by_role('button',name='Azul real',exact=True)).to_be_disabled()
+    colors=d.locator('.color-option .color-sample').evaluate_all('(els)=>els.map(e=>getComputedStyle(e).backgroundColor)')
     assert colors==['rgb(255, 218, 56)','rgb(100, 150, 255)','rgb(255, 109, 115)',
                    'rgb(183, 130, 245)','rgb(39, 204, 120)','rgb(255, 154, 66)',
                    'rgb(255, 120, 202)','rgb(57, 214, 238)','rgb(215, 212, 202)','rgb(168, 232, 58)']
-
-    check_layout(page);axe()
-    page.get_by_role('button',name='Morado',exact=True).click()
-    page.locator('.player-setup').nth(1).locator('summary').click()
-    expect(page.get_by_role('button',name='Morado',exact=True)).to_be_disabled()
-    page.get_by_role('button',name='Verde',exact=True).click()
+    axe()
+    d.get_by_role('button',name='Morado',exact=True).click()
+    close(d)
+    d=edit(2)
+    d.locator('summary').click()
+    expect(d.get_by_role('button',name='Morado',exact=True)).to_be_disabled()
+    d.get_by_role('button',name='Verde',exact=True).click()
+    d.get_by_label('Nombre del equipo 2',exact=True).fill(long_name)
+    close(d)
+    page.get_by_role('button',name='Empezar partida').click()
+    expect(page.get_by_role('alert')).to_have_text('Cada equipo debe tener un nombre distinto.')
+    wizard_fits('Empezar partida')
+    d=edit(2)
+    d.get_by_label('Nombre del equipo 2',exact=True).fill('Equipo Los Mejores')
+    close(d)
+    page.get_by_role('button',name='← Mazo').click()
+    wizard_fits('Configurar equipos')
+    page.get_by_role('button',name='Configurar equipos').click()
+    page.get_by_role('button',name='Mis mazos').click()
+    page.get_by_role('button',name='Volver',exact=True).click()
+    assert names.all_text_contents()==['Equipo '+long_name,'Equipo Los Mejores']
+    wizard_fits('Empezar partida');axe()
     page.get_by_label('Cartas para ganar').select_option('5')
     page.get_by_role('button',name='Empezar partida').click()
     first=saved(page);m=first['match'];deck=tracks[m['deckId']]
@@ -88,6 +126,10 @@ def run_game(context,url,tracks,axe_path=None,qr_path=None):
     expect(page.locator('.match-heading h1')).to_have_text('Equipo '+m['players'][m['turn']]['name']+'.')
     expect(page.locator('.player-name').nth(0)).to_contain_text(long_name)
     assert all(not name.startswith('Equipo ') for name in page.locator('.player-name').all_text_contents())
+    page.get_by_role('button',name='HitsterBrainz. 3.0.0, inicio').click()
+    wizard_fits('Configurar equipos')
+    page.get_by_role('button',name='Continuar partida guardada').click()
+    assert saved(page)['match']==m
     assert m['phase']=='warmup' and m['turn']==0
     assert [p['tokens'] for p in m['players']]==[1,1]
     normal_id=m['current']
@@ -205,6 +247,7 @@ def run_game(context,url,tracks,axe_path=None,qr_path=None):
     # Backup restore and old history protection.
     page.get_by_role('button',name='Mis mazos').click()
     expect(page.get_by_role('heading',name='Tus mazos.')).to_be_visible()
+    assert page.evaluate('document.documentElement.scrollHeight <= innerHeight+1')
     check_layout(page);axe()
     backup=page.locator('#backup')
     with page.expect_download() as downloaded:backup.get_by_role('button',name='Descargar copia').click()
@@ -229,11 +272,16 @@ def run_game(context,url,tracks,axe_path=None,qr_path=None):
     modal.get_by_role('button',name='Finalizar partida').click()
     expect(page.get_by_role('heading',name='Partida finalizada')).to_be_visible()
     page.get_by_role('button',name='Nueva partida').click()
-    assert entries.count()==2 and len(set(entries.evaluate_all('(els)=>els.map(e=>e.value)')))==2
+    wizard_fits('Configurar equipos')
+    page.get_by_role('button',name='Configurar equipos').click()
+    assert names.count()==2 and len(set(names.all_text_contents()))==2
     page.get_by_role('button',name='Cooperativo').click()
-    page.get_by_label('Nombre del equipo 1',exact=True).fill('Camela Sound System')
-    page.locator('.color-picker summary').click()
-    page.get_by_role('button',name='Rojo',exact=True).click()
+    d=edit(1)
+    d.get_by_label('Nombre del equipo 1',exact=True).fill('Camela Sound System')
+    d.locator('.color-picker summary').click()
+    d.get_by_role('button',name='Rojo',exact=True).click()
+    close(d)
+    wizard_fits('Empezar partida')
     page.get_by_label('Cartas para ganar').select_option('5')
     consumed=set(saved(page)['history']['hits'])
     page.get_by_role('button',name='Empezar partida').click()
