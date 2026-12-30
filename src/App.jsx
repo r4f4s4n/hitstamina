@@ -1,6 +1,7 @@
 import { useEffect, useMemo, useRef, useState } from 'react';
 import QRCode from 'qrcode';
 import BackupPanel from './components/BackupPanel.jsx';
+import TrackBrowser from './components/TrackBrowser.jsx';
 import { readState, freshState, STORAGE_KEY, startGame, recordCurrentTrack, revealCurrentRound, finishCurrentRound, resetDeckHistory, deckProgress, usedTracks, normalizeTrack, importTracks, csvTemplate, hostTrack } from './game.js';
 
 const isBuiltIn=id=>['demo','legacy','hits','generacion1966'].includes(id);
@@ -38,7 +39,7 @@ function QR({ url, host=false }) {
 function Library({ state, update, onBack, onStart }) {
   const deck = state.decks.find(d=>d.id===state.selectedId) || state.decks[0];
   const progress=deckProgress(state,deck);
-  const playedIds=new Set(usedTracks(state,deck.id));
+  const playedIds=useMemo(()=>new Set(usedTracks(state,deck.id)),[state.history,deck.id]);
   const [name,setName] = useState('');
   const [input,setInput] = useState('');
   const [form,setForm] = useState(emptyForm);
@@ -78,14 +79,18 @@ function Library({ state, update, onBack, onStart }) {
     <button className="text-button" onClick={onBack}><Icon name="back"/> Volver a la partida</button>
     <div className="intro"><span className="eyebrow">BIBLIOTECA / 01</span><h1>Tus mazos<span className="accent">.</span></h1><p>Prepara una selección de canciones. Los títulos y años no aparecen durante la partida hasta que reveles la respuesta.</p></div>
     <div role="status" className={error?'alert error':message?'alert':''}>{error||message}</div>
-    <section className="panel"><h2>Seleccionar mazo</h2><div className="decks">{state.decks.map(d=><button key={d.id} type="button" className={`deck ${d.id===deck.id?'selected':''}`} onClick={()=>select(d.id)}><span><strong>{d.name}</strong><small>{deckProgress(state,d).remaining} de {d.tracks.length} pendientes {d.id==='demo'?'· solo demostración':d.id==='generacion1966'?'· España, clásicos de tu generación':['legacy','hits','generacion1966'].includes(d.id)?'· modo DJ mientras se completan enlaces':''}</small></span><span className="radio-dot"/></button>)}</div>
-      <div className="row wrap"><button className="primary" disabled={!progress.remaining} onClick={()=>onStart(deck)}>Jugar este mazo <Icon name="next"/></button><button className="secondary" onClick={()=>setShowTracks(!showTracks)}>{showTracks?'Ocultar canciones':'Ver canciones'}</button>{!isBuiltIn(deck.id)&&<button className="text-button danger" onClick={deleteDeck}>Eliminar mazo</button>}</div>
+    <nav className="library-jumps" aria-label="Accesos a la biblioteca"><a href="#import-deck">Importar mazo</a><a href="#manual-form">Añadir canción</a><a href="#backup-heading">Copia de seguridad</a></nav>
+    <section className="panel"><h2>Seleccionar mazo</h2><div className="decks">{state.decks.map(d=>{
+      const stats=deckProgress(state,d);
+      return <button key={d.id} type="button" className={`deck ${d.id===deck.id?'selected':''}`} aria-pressed={d.id===deck.id} onClick={()=>select(d.id)}><span className="deck-card-content"><strong>{d.name}</strong><small>{d.id==='demo'?'Solo demostración':d.id==='generacion1966'?'España, clásicos de tu generación':isBuiltIn(d.id)?'Modo DJ':'Mazo personal'}</small><span className="deck-card-progress"><span>{stats.remaining} de {stats.total} pendientes</span><span className="deck-mini-bar" aria-hidden="true"><span style={{width:`${stats.total?100*stats.used/stats.total:0}%`}}/></span></span></span><span className="radio-dot" aria-hidden="true"/></button>
+    })}</div>
+      <div className="row wrap"><button className="primary" disabled={!progress.remaining} onClick={()=>onStart(deck)}>Jugar este mazo <Icon name="next"/></button><button className="secondary" aria-expanded={showTracks} aria-controls={showTracks?'track-browser':undefined} onClick={()=>setShowTracks(!showTracks)}>{showTracks?'Ocultar canciones':'Ver canciones'}</button>{!isBuiltIn(deck.id)&&<button className="text-button danger" onClick={deleteDeck}>Eliminar mazo</button>}</div>
       <div className="deck-history"><div><strong>{progress.remaining} pendientes</strong><small>{progress.used} de {progress.total} utilizadas</small></div><button className="secondary" disabled={!progress.used} onClick={resetUsed}>Reiniciar canciones reproducidas</button></div>
-      {!progress.remaining&&<p className="hint">Has usado todas las canciones. Reinicia el historial de este mazo para volver a jugar.</p>}
-      {showTracks&&<div className="track-list">{deck.tracks.map(t=><div className="track" key={t.id}><div><strong>{t.title}</strong><small>{t.artist} · {t.year||'Año sin verificar'} · {playedIds.has(t.id)?'Utilizada':'Pendiente'}</small></div><div className="row">{!isBuiltIn(deck.id)&&<><button className="small" onClick={()=>editTrack(t)}>Editar</button><button className="small danger" onClick={()=>deleteTrack(t.id)}>Quitar</button></>}<a className="small" href={t.url||t.musicbrainzUrl} target="_blank" rel="noopener noreferrer" aria-label={`Consultar ${t.title}`}><Icon name="arrow" size={17}/></a></div></div>)}</div>}
+      {!progress.remaining&&<p className="hint">{progress.total?'Has usado todas las canciones. Reinicia el historial de este mazo para volver a jugar.':'Añade canciones a este mazo para jugar.'}</p>}
+      {showTracks&&<TrackBrowser key={deck.id} deck={deck} usedIds={playedIds} editable={!isBuiltIn(deck.id)} onEdit={editTrack} onDelete={deleteTrack}/>}
       <button className="text-button" onClick={()=>downloadFile(`${deck.name.replace(/[^\p{L}\p{N}-]/gu,'-')}.json`,JSON.stringify({name:deck.name,tracks:deck.tracks},null,2))}>{['legacy','hits','generacion1966'].includes(deck.id)?'Exportar catálogo (JSON)':'Exportar este mazo (JSON)'}</button>
     </section>
-    <section className="panel"><span className="eyebrow">IMPORTAR</span><h2>Tus playlists, sin API</h2><p>Sube o pega un CSV o JSON con título, artista, año y enlaces de pista Qobuz. Acepta exportaciones de Soundiiz que incluyan URL o identificador de pista y plataforma Qobuz. El año puede estar vacío. También admite JSON de grabaciones de MusicBrainz con sus relaciones URL; solo se conservan las que tienen un enlace directo de streaming de Qobuz.</p>
+    <section className="panel" id="import-deck"><span className="eyebrow">IMPORTAR</span><h2>Tus playlists, sin API</h2><p>Sube o pega un CSV o JSON con título, artista, año y enlaces de pista Qobuz. Acepta exportaciones de Soundiiz que incluyan URL o identificador de pista y plataforma Qobuz. El año puede estar vacío. También admite JSON de grabaciones de MusicBrainz con sus relaciones URL; solo se conservan las que tienen un enlace directo de streaming de Qobuz.</p>
       <label>Nombre del nuevo mazo<input value={name} onChange={e=>setName(e.target.value)} placeholder="Ej. Hits de los 90" maxLength={70}/></label>
       <label>Lista de canciones<textarea value={input} onChange={e=>{setInput(e.target.value);setPreview(null);}} placeholder="title,artist,year,url" rows={5}/></label>
       <div className="row wrap"><input ref={fileRef} type="file" accept=".csv,.json,.txt,text/csv,application/json" onChange={loadFile} hidden/><button className="secondary" onClick={()=>fileRef.current.click()}>Elegir archivo</button><button className="primary" onClick={()=>importPreview()}>Validar lista</button><button className="text-button" onClick={()=>downloadFile('hitsterbrainz-plantilla.csv',csvTemplate,'text/csv;charset=utf-8')}>Plantilla CSV</button></div>

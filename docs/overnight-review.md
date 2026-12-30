@@ -15,8 +15,13 @@
 - Los catálogos incorporados se restauran desde la aplicación; se eliminan IDs repetidos, se conserva el historial válido y se recuperan resultados de partidas antiguas.
 - Si una partida ya no puede continuarse, se mantienen las canciones consumidas válidas. Las copias de seguridad siguen usando validación estricta.
 
+## 01:30 — biblioteca explorable y filtros
+- Tarjetas de mazos con progreso visual, selección accesible y accesos directos a importación, edición y copia.
+- Buscador de títulos, artistas o años (ignora tildes), filtros por década y estado, paginación de 30 canciones y estado vacío.
+- Componente de catálogo independiente; no modifica el orden de partida ni el historial.
+
 ## Pendientes para rondas posteriores
 - Separar componentes de App y unificar utilidades; revisar tamaño y sincronización de persistencia.
-- Mejorar accesibilidad de confirmaciones, navegación y anuncios de estado; simplificar y ordenar la biblioteca y su búsqueda.
+- Mejorar accesibilidad de confirmaciones, navegación y anuncios de estado; revisar organización de formularios de biblioteca.
 - Revisar flujo DJ y QR en móvil; las pistas sin enlace directo siguen usando búsqueda manual en Qobuz, a la espera de la API.
 - Revisar rendimiento/offline y actualizaciones de servicio; conservar una copia de la versión estable y no cambiar datos sin pruebas.
