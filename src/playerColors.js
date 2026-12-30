@@ -1,16 +1,17 @@
 // Fixed, high-contrast palette matched to the dark H!tstr identity.
+// Keep IDs stable for existing games and backups; new colours use more saturated, separated hues.
 // Store only palette IDs, never arbitrary CSS values from imported backups.
 export const PLAYER_COLORS = Object.freeze([
   { id: 'gold', label: 'Dorado', color: '#ffda38', light: '#fff68a', shade: '#ffc400' },
-  { id: 'sky', label: 'Azul cielo', color: '#8bc7ff', light: '#c3e6ff', shade: '#6db5ef' },
-  { id: 'coral', label: 'Coral', color: '#ff9a94', light: '#ffd0c7', shade: '#ff8480' },
-  { id: 'violet', label: 'Violeta', color: '#d7aaff', light: '#ead2ff', shade: '#bb91f5' },
-  { id: 'mint', label: 'Menta', color: '#72dfbd', light: '#b9f4dc', shade: '#54c9a8' },
-  { id: 'copper', label: 'Cobre', color: '#ffb268', light: '#ffddaa', shade: '#f79452' },
-  { id: 'rose', label: 'Rosa', color: '#f5a9d2', light: '#ffdbed', shade: '#eb82bc' },
-  { id: 'turquoise', label: 'Turquesa', color: '#72d9e7', light: '#b9f1fb', shade: '#5eb9d1' },
+  { id: 'sky', label: 'Azul real', color: '#6496ff', light: '#9ab8ff', shade: '#5886ef' },
+  { id: 'coral', label: 'Rojo', color: '#ff6d73', light: '#ffa5a1', shade: '#ef636b' },
+  { id: 'violet', label: 'Morado', color: '#b782f5', light: '#d3afff', shade: '#a47ae8' },
+  { id: 'mint', label: 'Verde', color: '#27cc78', light: '#85e9a6', shade: '#25b96b' },
+  { id: 'copper', label: 'Naranja', color: '#ff9a42', light: '#ffc281', shade: '#f18c31' },
+  { id: 'rose', label: 'Fucsia', color: '#ff78ca', light: '#fdaee3', shade: '#e96ab8' },
+  { id: 'turquoise', label: 'Cian', color: '#39d6ee', light: '#8deaff', shade: '#21bfdc' },
   { id: 'silver', label: 'Plata', color: '#d7d4ca', light: '#f5f0e2', shade: '#b6b2a8' },
-  { id: 'lime', label: 'Lima', color: '#c1e886', light: '#e4f6b6', shade: '#a9d66b' },
+  { id: 'lime', label: 'Lima', color: '#a8e83a', light: '#d4fa83', shade: '#99d22c' },
 ].map(Object.freeze));
 
 export function playerColor(id, fallbackIndex = 0) {

@@ -180,7 +180,7 @@
   border-radius: 50%;
   border: 1px solid var(--player-light);
   color: #15110d;
-  background: linear-gradient(135deg, var(--player-light), var(--player-shade));
+  background: var(--player-color);
   font-weight: 900;
 }
 .timeline-app .color-grid {

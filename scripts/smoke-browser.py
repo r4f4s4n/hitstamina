@@ -56,12 +56,19 @@ def run_game(context,url,tracks,axe_path=None,qr_path=None):
     assert entries.evaluate_all('(els)=>els.map(e=>e.value)')==[long_name,'Equipo Los Mejores']
     check_layout(page);axe()
     page.locator('.player-setup').nth(0).locator('summary').click()
-    expect(page.get_by_role('button',name='Azul cielo',exact=True)).to_be_disabled()
+    expect(page.get_by_role('button',name='Azul real',exact=True)).to_be_disabled()
+    swatches=page.locator('.player-setup').nth(0).locator('.color-option .color-sample')
+    colors=swatches.evaluate_all('(els)=>els.map(e=>getComputedStyle(e).backgroundColor)')
+    assert len(colors)==10 and len(set(colors))==10
+    assert colors==['rgb(255, 218, 56)','rgb(100, 150, 255)','rgb(255, 109, 115)',
+                   'rgb(183, 130, 245)','rgb(39, 204, 120)','rgb(255, 154, 66)',
+                   'rgb(255, 120, 202)','rgb(57, 214, 238)','rgb(215, 212, 202)','rgb(168, 232, 58)']
+
     check_layout(page);axe()
-    page.get_by_role('button',name='Violeta',exact=True).click()
+    page.get_by_role('button',name='Morado',exact=True).click()
     page.locator('.player-setup').nth(1).locator('summary').click()
-    expect(page.get_by_role('button',name='Violeta',exact=True)).to_be_disabled()
-    page.get_by_role('button',name='Menta',exact=True).click()
+    expect(page.get_by_role('button',name='Morado',exact=True)).to_be_disabled()
+    page.get_by_role('button',name='Verde',exact=True).click()
     page.get_by_label('Cartas para ganar').select_option('5')
     page.get_by_role('button',name='Empezar partida').click()
     first=saved(page);m=first['match'];deck=tracks[m['deckId']]
@@ -71,7 +78,7 @@ def run_game(context,url,tracks,axe_path=None,qr_path=None):
     expect(page.locator('.match-heading h1')).to_have_text('Equipo '+m['players'][m['turn']]['name']+'.')
     expect(page.locator('.player-name').nth(0)).to_contain_text('Equipo '+long_name)
     def check_turn_color(match):
-        rgb={'violet':'rgb(215, 170, 255)','mint':'rgb(114, 223, 189)','coral':'rgb(255, 154, 148)'}[match['players'][match['turn']]['color']]
+        rgb={'violet':'rgb(183, 130, 245)','mint':'rgb(39, 204, 120)','coral':'rgb(255, 109, 115)'}[match['players'][match['turn']]['color']]
         for selector in ('.match-heading h1','.timeline-panel .timeline-title h2','.timeline-panel .slot-button'):
             if page.locator(selector).count():
                 assert page.locator(selector).first.evaluate('(el)=>getComputedStyle(el).color')==rgb,selector
@@ -153,7 +160,7 @@ def run_game(context,url,tracks,axe_path=None,qr_path=None):
     page.get_by_role('button',name='Cooperativo').click()
     page.get_by_label('Nombre del equipo 1',exact=True).fill('Camela Sound System')
     page.locator('.color-picker summary').click()
-    page.get_by_role('button',name='Coral',exact=True).click()
+    page.get_by_role('button',name='Rojo',exact=True).click()
     page.get_by_label('Cartas para ganar').select_option('5')
     consumed=set(saved(page)['history']['hits'])
     page.get_by_role('button',name='Empezar partida').click()
