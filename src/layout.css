@@ -327,3 +327,41 @@ footer span:first-child { color: #d1d9e8; }
   .complete-next .round-length { grid-template-columns:1fr; gap:7px; }
   .complete-next .round-length small { grid-column:auto; }
 }
+
+/* Performer-only preparation view. No audio or Qobuz account access. */
+.host-header { width:min(100%,730px); margin:0 auto; display:flex; align-items:center; justify-content:space-between; gap:10px; padding:16px 20px; }
+.host-brand { display:flex; align-items:center; gap:5px; font-size:21px; font-weight:900; letter-spacing:-.7px; color:#f5f2e9; }
+.host-brand img { width:32px; height:32px; }
+.host-brand .accent { margin-left:-5px; }
+.host-pill { font-size:11px; font-weight:850; letter-spacing:1px; border:1px solid #806c36; color:#ffe3a2; background:#403721; padding:7px 10px; border-radius:9px; white-space:nowrap; }
+.host-shell { width:min(100%,650px); padding-top:10px; }
+.host-warning { display:flex; align-items:center; gap:13px; padding:14px; background:#332e22; border:1px solid #776139; border-radius:15px; color:#ffe0a0; margin-bottom:18px; }
+.host-warning svg { flex:0 0 24px; }
+.host-warning strong, .host-warning small { display:block; line-height:1.4; }
+.host-warning small { font-size:13px; color:#e7d8b8; margin-top:3px; }
+.host-panel { padding:clamp(16px,4vw,27px); }
+.host-panel h1 { font-size:clamp(30px,6vw,47px); letter-spacing:-.035em; line-height:1.1; overflow-wrap:anywhere; margin:9px 0; }
+.host-track { padding-bottom:18px; }
+.host-track p { color:#e9effb; font-size:19px; margin:0; overflow-wrap:anywhere; }
+.host-step { display:grid; grid-template-columns:34px minmax(0,1fr); align-items:start; gap:10px 12px; border-top:1px solid var(--line); padding:18px 0; }
+.host-step-number { display:grid; place-items:center; width:34px; height:34px; border-radius:11px; background:#29384f; color:var(--blue); font-size:17px; font-weight:850; }
+.host-step h2 { font-size:19px; margin:4px 0 6px; }
+.host-step p { margin:0; }
+.host-step-content { grid-column:2; display:grid; gap:10px; }
+.host-step-content label { margin:0; }
+.host-step-content textarea { font-family:inherit; font-size:16px; resize:vertical; min-height:69px; line-height:1.4; color:#f5f2e9; }
+.host-step-content .host-status { color:var(--blue); font-size:13px; }
+.host-status:empty { display:none; }
+.host-panel .host-note { padding:13px; background:#101725; border:1px solid var(--line); border-radius:12px; margin-bottom:8px; }
+.host-links { display:flex; flex-wrap:wrap; gap:4px 10px; }
+.host-links a { color:var(--blue); padding:8px; font-size:13px; }
+.qr-box { max-width:284px; }
+.qr-box img { width:min(100%,256px); }
+.dj-privacy-hint { color:#d5e0f6; font-size:12px; line-height:1.4; margin:10px 2px 0; }
+@media(max-width:520px) {
+  .host-header { padding:11px 16px; }
+  .host-shell { padding-top:6px; }
+  .host-step-content { grid-column:1/-1; }
+  .host-step { padding:16px 0; }
+  .host-panel .host-links { flex-direction:column; }
+}

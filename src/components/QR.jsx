@@ -9,8 +9,8 @@ export default function QR({ url, host = false }) {
     setImg('');
     setError(false);
     QRCode.toDataURL(url, {
-      width: 224,
-      margin: 2,
+      width: 256,
+      margin: 4,
       color: { dark: '#111218', light: '#ffffff' },
       errorCorrectionLevel: 'M',
     })
@@ -25,15 +25,17 @@ export default function QR({ url, host = false }) {
     };
   }, [url]);
   return (
-    <div className="qr-box">
+    <div className="qr-box" id="round-qr">
       {img ? (
-        <img src={img} width="224" height="224" alt="Código QR para preparar esta canción" />
+        <img src={img} width="256" height="256" alt="Código QR para preparar esta canción" />
       ) : (
-        <p>{error ? 'No se pudo generar el QR. Copia el enlace.' : 'Preparando QR…'}</p>
+        <p role="status">
+          {error ? 'No se pudo generar el QR. Copia el enlace.' : 'Preparando QR…'}
+        </p>
       )}
       <p>
         {host
-          ? 'Escanéalo con el móvil de quien pone la música. Allí verá el texto de búsqueda en Qobuz.'
+          ? 'Escanéalo con el móvil del DJ. Solo allí aparecerán el título y el texto para buscar en Qobuz.'
           : 'Escanéalo desde el móvil que reproducirá la canción. No mires la pantalla de Qobuz si estás jugando.'}
       </p>
     </div>

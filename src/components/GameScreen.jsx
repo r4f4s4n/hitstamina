@@ -28,8 +28,6 @@ export default function GameScreen() {
   const [roundLength, setRoundLength] = useState(() =>
     [10, 20, 50].includes(state.game?.order.length) ? String(state.game.order.length) : 'all',
   );
-  const [qr, setQr] = useState(false);
-  const [status, setStatus] = useState('');
   const [storageError, setStorageError] = useState(false);
   const [installPrompt, setInstallPrompt] = useState(null);
   const [installed, setInstalled] = useState(
@@ -82,10 +80,6 @@ export default function GameScreen() {
       setStorageError(true);
     }
   }, [state]);
-  useEffect(() => {
-    setQr(false);
-    setStatus('');
-  }, [track?.id, view]);
   function start(deck) {
     if (!deckProgress(state, deck).remaining) {
       setView('library');
@@ -109,28 +103,6 @@ export default function GameScreen() {
   }
   function consume() {
     setState(recordCurrentTrack);
-  }
-  async function copy() {
-    consume();
-    try {
-      await navigator.clipboard.writeText(link);
-      setStatus('Enlace copiado.');
-    } catch {
-      setStatus(
-        'No se pudo copiar. Mantén pulsado el botón de reproducción o preparación para compartir el enlace.',
-      );
-    }
-  }
-  async function share() {
-    consume();
-    try {
-      if (navigator.share) {
-        await navigator.share({ title: 'HitsterBrainz · canción secreta', url: link });
-        setStatus('Enlace compartido.');
-      } else await copy();
-    } catch (e) {
-      if (e.name !== 'AbortError') setStatus('No se pudo compartir. Puedes copiar el enlace.');
-    }
   }
   const completed = game && game.index >= game.order.length;
   return (
@@ -198,20 +170,13 @@ export default function GameScreen() {
             />
           ) : track ? (
             <RoundCard
+              key={`${game.deckId}:${game.index}:${track.id}`}
               game={game}
               activeDeck={activeDeck}
               track={track}
               counts={counts}
               link={link}
-              qr={qr}
-              status={status}
-              onToggleQR={() => {
-                if (!qr) consume();
-                setQr(!qr);
-              }}
               onConsume={consume}
-              onCopy={copy}
-              onShare={share}
               onReveal={() => setState(revealCurrentRound)}
               onEnd={end}
             />

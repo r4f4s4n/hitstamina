@@ -30,8 +30,13 @@
 - Generación de enlaces DJ, descarga de archivos e IDs de mazos centralizadas. Identificación de mazos oficiales en una sola fuente.
 - Sin cambios en reglas de juego ni formatos persistentes; se reduce duplicación de cálculos de progreso.
 
+## 03:00 — modo DJ y QR
+- Vista independiente para el DJ con aviso de privacidad, título legible y pasos de búsqueda, reproducción externa y revelado en la partida.
+- QR con mayor zona de seguridad, tamaño y aviso para no descubrir la respuesta en el dispositivo del jugador.
+- QR y avisos asíncronos de copiar/compartir viven en la ronda específica; no pueden reaparecer en la siguiente canción.
+
 ## Pendientes para rondas posteriores
 - Revisar tamaño y sincronización de persistencia; separar formularios si aporta claridad.
 - Mejorar accesibilidad de confirmaciones, navegación y anuncios de estado; revisar organización de formularios de biblioteca.
-- Revisar flujo DJ y QR en móvil; las pistas sin enlace directo siguen usando búsqueda manual en Qobuz, a la espera de la API.
+- Las pistas sin enlace directo siguen usando búsqueda manual en Qobuz, a la espera de la API.
 - Revisar rendimiento/offline y actualizaciones de servicio; conservar una copia de la versión estable y no cambiar datos sin pruebas.

@@ -1,3 +1,4 @@
+import { useState } from 'react';
 import Icon from './Icon.jsx';
 import QR from './QR.jsx';
 
@@ -7,15 +8,37 @@ export default function RoundCard({
   track,
   counts,
   link,
-  qr,
-  status,
-  onToggleQR,
   onConsume,
-  onCopy,
-  onShare,
   onReveal,
   onEnd,
 }) {
+  // The parent keys this component by round. QR and async copy/share status
+  // therefore cannot carry over to a different song when a round advances.
+  const [qr, setQr] = useState(false);
+  const [status, setStatus] = useState('');
+  function onToggleQR() {
+    if (!qr) onConsume();
+    setQr(!qr);
+  }
+  async function onCopy() {
+    onConsume();
+    try {
+      await navigator.clipboard.writeText(link);
+      setStatus('Enlace copiado.');
+    } catch {
+      setStatus('No se pudo copiar. Mantén pulsado el enlace de preparación o muestra el QR.');
+    }
+  }
+  async function onShare() {
+    if (!navigator.share) return onCopy();
+    onConsume();
+    try {
+      await navigator.share({ title: 'HitsterBrainz · canción secreta', url: link });
+      setStatus('Enlace compartido.');
+    } catch (error) {
+      if (error.name !== 'AbortError') setStatus('No se pudo compartir. Puedes copiar el enlace.');
+    }
+  }
   return (
     <>
       <div className="round-meta">
@@ -84,7 +107,7 @@ export default function RoundCard({
           <span>
             <strong>{track.url ? 'Abrir en Qobuz' : 'Preparar en modo DJ'}</strong>
             <small>
-              {track.url ? 'Reproduce con tu cuenta' : 'Solo el DJ verá qué buscar en Qobuz'}
+              {track.url ? 'Reproduce con tu cuenta' : 'Abre la respuesta solo en el móvil del DJ'}
             </small>
           </span>
           <Icon name="arrow" />
@@ -93,14 +116,24 @@ export default function RoundCard({
           <button onClick={onCopy} className="secondary">
             <Icon name="copy" /> Copiar
           </button>
-          <button onClick={onToggleQR} aria-expanded={qr} className="secondary">
+          <button
+            onClick={onToggleQR}
+            aria-expanded={qr}
+            aria-controls={qr ? 'round-qr' : undefined}
+            className="secondary"
+          >
             <Icon name="qr" /> {qr ? 'Ocultar QR' : 'Código QR'}
           </button>
           <button onClick={onShare} className="secondary share-btn">
             Compartir <Icon name="arrow" size={18} />
           </button>
         </div>
-        {qr && <QR url={link} host={!track.url} />}
+        {qr && <QR key={link} url={link} host={!track.url} />}
+        {!track.url && !game.revealed && !qr && (
+          <p className="dj-privacy-hint">
+            ¿Estás jugando? Muestra el QR al DJ sin abrir el enlace tú.
+          </p>
+        )}
         <p role="status" className="status">
           {status}
         </p>
