@@ -16,6 +16,7 @@ import {
 import { createV3Session } from '../src/v3storage.js';
 import {
   startMatch,
+  isWarmup, activeSongId, visibleCardCount, revealWarmup, resolveWarmup, replaceWarmupCard,
   validSlot,
   lockSlot,
   markUsed,
@@ -38,7 +39,7 @@ const config = {
   goal: 3,
   tokens: true,
 };
-function fixture(c = config) {
+function fixture(c = config, playWarmup = true) {
   const tracks = [1970, 1980, 1975, 1990, 1960, 1980, 2000, 1950, 1985, 1995].map((year, i) => ({
     id: 't' + i,
     title: 'Título ' + i,
@@ -51,7 +52,9 @@ function fixture(c = config) {
   }));
   const deck = { id: 'test', name: 'Prueba', tracks };
   const state = { ...freshV3(), decks: [...freshV3().decks, deck] };
-  return startMatch(state, deck, c, () => 0.99999);
+  let game = startMatch(state, deck, c, () => 0.99999);
+  while (playWarmup && isWarmup(game.match)) game = resolveWarmup(revealWarmup(game), true);
+  return game;
 }
 test('start deals distinct initial cards and keeps unplayed cards available', () => {
   const s = fixture();
@@ -59,6 +62,77 @@ test('start deals distinct initial cards and keeps unplayed cards available', ()
   assert.equal(s.match.turn, 0);
   assert.equal(s.match.current, 't2');
   assert.equal(pending(s, s.decks.at(-1)).length, 8);
+});
+test('card zero begins with one token, hides reserved cards, and grants the bonus only on correct identity', () => {
+  let s = fixture(config, false);
+  assert.equal(s.match.phase, 'warmup');
+  assert.equal(s.match.turn, 0);
+  assert.deepEqual(s.match.players.map(p => p.tokens), [1, 1]);
+  assert.equal(activeSongId(s.match), 't0');
+  assert.deepEqual(s.match.players.map((p, i) => visibleCardCount(s.match, p, i)), [0, 0]);
+  assert.equal(lockSlot(s, 1), s);
+  assert.equal(resolveWarmup(s, true), s);
+  assert.equal(skipCard(s), s);
+  assert.equal(buyCard(s, 'p0'), s);
+  s = revealWarmup(s);
+  assert.equal(s.match.phase, 'warmupReveal');
+  assert.deepEqual(importV3(exportV3(s)), s);
+  s = resolveWarmup(s, true);
+  assert.equal(s.match.turn, 1);
+  assert.equal(activeSongId(s.match), 't1');
+  assert.deepEqual(s.match.players.map((p, i) => visibleCardCount(s.match, p, i)), [1, 0]);
+  assert.deepEqual(s.match.players.map(p => p.tokens), [2, 1]);
+  assert.equal(resolveWarmup(s, true), s); // repeated tap cannot grant another token
+  s = resolveWarmup(revealWarmup(s), false);
+  assert.equal(s.match.phase, 'place');
+  assert.equal(s.match.round, 1);
+  assert.equal(s.match.turn, 0); // oldest starting card
+  assert.equal(s.match.current, 't2'); // normal first draw was never consumed
+  assert.deepEqual(s.history.test, ['t0', 't1']);
+  assert.deepEqual(s.match.players.map(p => p.cards), [['t0'], ['t1']]);
+  assert.deepEqual(s.match.players.map(p => p.tokens), [2, 1]);
+  assert.deepEqual(normalizeV3(snapshot(s)), s);
+});
+test('warmup technical replacement consumes the broken track but costs no token or normal turn', () => {
+  let s = fixture(config, false);
+  const old = s.match;
+  s = replaceWarmupCard(s);
+  assert.equal(s.match.current, old.current);
+  assert.equal(activeSongId(s.match), 't3');
+  assert.deepEqual(s.history.test, ['t0', 't1', 't3']);
+  assert.equal(s.match.players[0].tokens, 1);
+  assert.equal(s.match.pile.includes('t3'), false);
+  assert.deepEqual(normalizeV3(snapshot(s)), s);
+  s = resolveWarmup(revealWarmup(s), true);
+  s = resolveWarmup(revealWarmup(s), true);
+  assert.equal(s.match.turn, 1); // oldest actual seed after replacement
+  assert.equal(s.match.current, 't2');
+});
+test('warmup applies only to original with fichas; preserves advanced and cooperative starts', () => {
+  const mixed = { ...config, players: [
+    {name:'P',mode:'pro'}, {name:'O',mode:'original'}, {name:'E',mode:'expert'},
+  ] };
+  let s = fixture(mixed, false);
+  assert.equal(s.match.turn, 1);
+  assert.equal(activeSongId(s.match), 't1');
+  assert.deepEqual(s.match.players.map(p => p.tokens), [5, 1, 3]);
+  s = resolveWarmup(revealWarmup(s), true);
+  assert.equal(s.match.phase, 'place');
+  assert.deepEqual(s.match.players.map(p => p.tokens), [5, 2, 3]);
+  assert.equal(fixture({ ...config, tokens: false }, false).match.phase, 'place');
+  assert.equal(fixture({ coop: true, goal: 5 }, false).match.phase, 'place');
+});
+test('ordinary title and artist rewards are independent of chronology and capped at five', () => {
+  let s = fixture();
+  s = { ...s, match: { ...s.match, players: s.match.players.map((p, i) => i === 0 ? { ...p, tokens: 4 } : p) } };
+  s = resolveCard(revealCard(lockSlot(s, 0)), {p0:{identity:true}});
+  assert.equal(s.match.result.wonBy, null);
+  assert.equal(s.match.players[0].tokens, 5);
+  s = nextTurn(s);
+  s = resolveCard(revealCard(lockSlot(s, 1)), {});
+  s = nextTurn(s);
+  s = resolveCard(revealCard(lockSlot(s, 0)), {p0:{identity:true}});
+  assert.equal(s.match.players[0].tokens, 5);
 });
 test('timeline uses inclusive year boundaries, not exact year', () => {
   const { decks } = fixture(),

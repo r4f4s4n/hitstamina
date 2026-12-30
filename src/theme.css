@@ -265,3 +265,12 @@
 .timeline-app .knowledge legend, .timeline-app .other-timelines summary { overflow-wrap: anywhere; }
 .timeline-app .knowledge fieldset { min-width: 0; }
 .timeline-app .challenge-form label, .timeline-app .buy-option { min-width: 0; max-width: 100%; }
+
+/* The opening round uses the team's own accent, not the general gold. */
+.timeline-app .warmup-intro {
+  border-color: color-mix(in srgb, var(--player-color) 45%, #30291f);
+  background: color-mix(in srgb, var(--player-color) 8%, #181715);
+}
+.timeline-app .warmup-intro h2, .timeline-app .warmup-answer .eyebrow,
+.timeline-app .warmup-answer .answer-year { color: var(--player-color); }
+.timeline-app .warmup-actions { margin-top: 16px; }

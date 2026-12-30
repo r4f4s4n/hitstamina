@@ -6,12 +6,12 @@ Juego musical cronológico de uso personal y no comercial. No reproduce, descarg
 
 ## Cómo jugar
 
-1. Elige mazo, equipos y dificultad. Cada equipo tiene un nombre aleatorio de los 41 disponibles, que puedes cambiar por otro de la lista o uno personalizado. Se entrega una carta conocida a cada equipo; empieza quien tiene la carta de año más antiguo.
+1. Elige mazo, equipos y dificultad. Cada equipo tiene un nombre aleatorio de los 41 disponibles, que puedes cambiar por otro de la lista o uno personalizado. Se reserva una carta inicial para cada equipo. En Original con fichas se escucha como carta 0: acertar artista y título concede la segunda ficha; la carta se queda siempre. Después empieza quien tiene la carta de año más antiguo.
 2. En cada turno, abre la canción o escanea su QR en otro dispositivo. Toca un espacio de la línea temporal (antes, entre o después).
 3. Los rivales pueden gastar una ficha para proponer otro espacio. Revela la carta y valida la información verbal que hayan acertado (si procede).
 4. La app evalúa la colocación automáticamente, incluyendo años iguales. El equipo que acierta o el primer desafío válido gana la carta. El primer equipo que alcanza diez cartas gana.
 
-- **Original:** colocación cronológica; fichas opcionales (2 al comienzo; una por acertar el título y artista, máximo 5).
+- **Original:** colocación cronológica; fichas opcionales (1 al comienzo; una por acertar el título y artista de la carta 0 o de tu turno, máximo 5).
 - **Pro:** además del orden, título y artista (5 fichas iniciales, sin ganar más).
 - **Experto:** también el año exacto (3 fichas iniciales, sin ganar más).
 - **Cooperativo:** un equipo y 5 fichas; cada error cuesta una. Se puede ajustar el objetivo de cartas a 5, 10 o 15.

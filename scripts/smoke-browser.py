@@ -77,6 +77,38 @@ def run_game(context,url,tracks,axe_path=None,qr_path=None):
     assert [p['name'] for p in m['players']]==[long_name,'Los Mejores']
     expect(page.locator('.match-heading h1')).to_have_text('Equipo '+m['players'][m['turn']]['name']+'.')
     expect(page.locator('.player-name').nth(0)).to_contain_text('Equipo '+long_name)
+    assert m['phase']=='warmup' and m['turn']==0
+    assert [p['tokens'] for p in m['players']]==[1,1]
+    normal_id=m['current']
+    for index in range(2):
+        warm=saved(page)['match']; seed=warm['players'][index]['cards'][0]
+        expect(page.get_by_text(f"Hits · CARTA 0 · {index+1}/2",exact=True)).to_be_visible()
+        expect(page.get_by_role('link',name='Abrir canción',exact=True)).to_have_attribute('href',deck[seed]['youtubeUrl'])
+        expect(page.locator('.timeline-panel')).to_have_count(0)
+        expect(page.get_by_role('progressbar').nth(index)).to_have_attribute('aria-valuenow','0')
+        check_layout(page);axe()
+        if index==0:
+            page.get_by_role('button',name='Código QR').click()
+            qr0=page.get_by_alt_text('Código QR de YouTube Music')
+            expect(qr0).to_be_visible()
+            if qr_path:
+                page.add_script_tag(path=qr_path)
+                decoded=qr0.evaluate("img=>{const c=document.createElement('canvas');c.width=img.naturalWidth;c.height=img.naturalHeight;const ctx=c.getContext('2d');ctx.drawImage(img,0,0);const im=ctx.getImageData(0,0,c.width,c.height);return jsQR(im.data,c.width,c.height)?.data}")
+                assert decoded==deck[seed]['youtubeUrl']
+        page.get_by_role('button',name='Revelar carta 0').click()
+        expect(page.get_by_role('heading',name=deck[seed]['title'],exact=True)).to_be_visible()
+        check_layout(page);axe()
+        if index==0:
+            # Reload at the decision point: the answer and token count persist.
+            page.reload()
+            expect(page.get_by_role('heading',name=deck[seed]['title'],exact=True)).to_be_visible()
+            assert saved(page)['match']['phase']=='warmupReveal'
+        page.get_by_role('button',name='¡Sí! +1 ficha' if index==0 else 'No, solo la carta').click()
+    m=saved(page)['match']
+    assert m['phase']=='place' and m['round']==1 and m['current']==normal_id
+    assert [p['tokens'] for p in m['players']]==[2,1]
+    assert all(len(p['cards'])==1 for p in m['players'])
+    assert normal_id not in saved(page)['history'][m['deckId']]
     def check_turn_color(match):
         rgb={'violet':'rgb(183, 130, 245)','mint':'rgb(39, 204, 120)','coral':'rgb(255, 109, 115)'}[match['players'][match['turn']]['color']]
         for selector in ('.match-heading h1','.timeline-panel .timeline-title h2','.timeline-panel .slot-button'):
@@ -108,7 +140,7 @@ def run_game(context,url,tracks,axe_path=None,qr_path=None):
     page.get_by_role('button',name='Comprobar colocación').click()
     done=saved(page);assert done['match']['result']['wonBy']==p['id']
     assert len(done['match']['players'][m['turn']]['cards'])==2
-    assert done['match']['players'][m['turn']]['tokens']==3
+    assert done['match']['players'][m['turn']]['tokens']==p['tokens']+1
     page.get_by_role('button',name='Siguiente turno').click()
     next_state=saved(page);assert next_state['match']['turn']==(m['turn']+1)%2
     assert next_state['match']['current']!=m['current']

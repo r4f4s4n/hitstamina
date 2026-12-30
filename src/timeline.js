@@ -12,6 +12,16 @@ export const pending = (state, deck) => {
 export const deckFor = (state) => state.decks.find((d) => d.id === state.match?.deckId);
 export const byId = (deck, id) => deck?.tracks.find((t) => t.id === id);
 export const activePlayer = (match) => match.players[match.turn];
+export const isWarmup = (match) => ['warmup', 'warmupReveal'].includes(match?.phase);
+export const warmupEligible = (match, player) => match.tokens && !match.coop && player.mode === 'original';
+export const activeSongId = (match) => isWarmup(match) ? activePlayer(match).cards[0] : match?.current;
+// Seed cards are reserved at deal time, but only appear in the visible score
+// after their team has completed the opening question.
+export const visibleCardCount = (match, player, index) =>
+  isWarmup(match) && index >= match.turn && warmupEligible(match, player) ? 0 : player.cards.length;
+const oldestTurn = (players, deck) => players.reduce(
+  (best, p, i) => byId(deck, p.cards[0]).year < byId(deck, players[best].cards[0]).year ? i : best, 0,
+);
 export const validSlot = (cards, slot, track, deck) => {
   if (!Number.isInteger(slot) || slot < 0 || slot > cards.length || !playable(track)) return false;
   const left = slot ? byId(deck, cards[slot - 1])?.year : -Infinity;
@@ -22,7 +32,7 @@ const ordered = (cards, track, deck) => {
   const i = cards.findIndex((id) => byId(deck, id).year > track.year);
   return i < 0 ? [...cards, track.id] : [...cards.slice(0, i), track.id, ...cards.slice(i)];
 };
-export function markUsed(state, id = state.match?.current) {
+export function markUsed(state, id = activeSongId(state.match)) {
   const deck = deckFor(state);
   if (!id || !byId(deck, id) || state.history[deck.id]?.includes(id)) return state;
   return {
@@ -31,7 +41,7 @@ export function markUsed(state, id = state.match?.current) {
   };
 }
 const tokensFor = (mode, enabled) =>
-  mode === 'coop' ? 5 : mode === 'expert' ? 3 : mode === 'pro' ? 5 : enabled ? 2 : 0;
+  mode === 'coop' ? 5 : mode === 'expert' ? 3 : mode === 'pro' ? 5 : enabled ? 1 : 0;
 export function startMatch(state, deck, config, random = Math.random) {
   const coop = config.coop === true;
   const input = coop ? [{ name: config.coopName, mode: 'coop', color: config.coopColor }] : config.players;
@@ -63,11 +73,10 @@ export function startMatch(state, deck, config, random = Math.random) {
       cards: [ids[i]],
     };
   });
-  const turn = players.reduce(
-    (best, p, i) =>
-      byId(deck, p.cards[0]).year < byId(deck, players[best].cards[0]).year ? i : best,
-    0,
-  );
+  const firstWarmup = config.tokens !== false && !coop
+    ? players.findIndex((p) => p.mode === 'original')
+    : -1;
+  const turn = firstWarmup >= 0 ? firstWarmup : oldestTurn(players, deck);
   const match = {
     deckId: deck.id,
     players,
@@ -77,7 +86,7 @@ export function startMatch(state, deck, config, random = Math.random) {
     tokens: config.tokens !== false,
     pile: ids.slice(players.length + 1),
     current: ids[players.length],
-    phase: 'place',
+    phase: firstWarmup >= 0 ? 'warmup' : 'place',
     slot: null,
     challenges: [],
     result: null,
@@ -88,6 +97,30 @@ export function startMatch(state, deck, config, random = Math.random) {
   let next = { ...state, selectedId: deck.id, match };
   for (const p of players) next = markUsed(next, p.cards[0]);
   return next;
+}
+// Card zero is played only for Original teams using tokens. No timeline
+// placement or challenge is possible until all eligible teams have answered.
+export function revealWarmup(state) {
+  const m = state.match;
+  if (m?.phase !== 'warmup') return state;
+  return { ...markUsed(state), match: { ...m, phase: 'warmupReveal' } };
+}
+export function resolveWarmup(state, correct) {
+  const m = state.match, deck = deckFor(state);
+  if (m?.phase !== 'warmupReveal' || !deck || typeof correct !== 'boolean') return state;
+  const players = m.players.map((p, i) => i === m.turn && correct
+    ? { ...p, tokens: Math.min(5, p.tokens + 1) } : p);
+  const next = players.findIndex((p, i) => i > m.turn && warmupEligible(m, p));
+  return { ...state, match: { ...m, players, turn: next >= 0 ? next : oldestTurn(players, deck),
+    phase: next >= 0 ? 'warmup' : 'place' } };
+}
+export function replaceWarmupCard(state) {
+  const m = state.match;
+  if (m?.phase !== 'warmup' || !m.pile.length) return state;
+  const id = m.pile[0];
+  const players = m.players.map((p, i) => i === m.turn ? { ...p, cards: [id] } : p);
+  // A failed recording counts as used, just like technical skips in normal rounds.
+  return markUsed({ ...markUsed(state), match: { ...m, players, pile: m.pile.slice(1) } }, id);
 }
 export function lockSlot(state, slot) {
   const m = state.match;

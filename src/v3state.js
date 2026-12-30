@@ -226,7 +226,7 @@ function recoverMatch(m, decks, history) {
     m.players.length < 1 ||
     m.players.length > 10 ||
     !Array.isArray(m.pile) ||
-    !['place', 'challenge', 'reveal', 'result', 'finished'].includes(m.phase) ||
+    !['warmup', 'warmupReveal', 'place', 'challenge', 'reveal', 'result', 'finished'].includes(m.phase) ||
     !Number.isInteger(m.turn) ||
     !m.players[m.turn] ||
     !Number.isInteger(m.goal) ||
@@ -276,6 +276,13 @@ function recoverMatch(m, decks, history) {
   )
     return null;
   if (!['result', 'finished'].includes(m.phase) && cardIds.has(m.current)) return null;
+  if (['warmup', 'warmupReveal'].includes(m.phase) && (
+    m.coop || !m.tokens || m.round !== 1 || m.players[m.turn].mode !== 'original' ||
+    m.slot !== null || m.result !== null || m.winner !== null || m.reason !== null ||
+    !Array.isArray(m.challenges) || m.challenges.length ||
+    m.players.some((p, i) => p.cards.length !== 1 ||
+      (p.mode === 'original' && (i >= m.turn ? p.tokens !== 1 : ![1, 2].includes(p.tokens))))
+  )) return null;
   if (
     ['challenge', 'reveal'].includes(m.phase) &&
     (!Number.isInteger(m.slot) || m.slot < 0 || m.slot > m.players[m.turn].cards.length)

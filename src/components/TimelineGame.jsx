@@ -14,6 +14,7 @@ import {
   buyCard,
   endMatch,
   MODES,
+  isWarmup, activeSongId, visibleCardCount, warmupEligible, revealWarmup, resolveWarmup, replaceWarmupCard,
 } from '../timeline.js';
 import { playbackLink } from '../youtube.js';
 import { playerTheme } from '../playerColors.js';
@@ -107,7 +108,7 @@ function MusicQR({ url, direct }) {
     </div>
   );
 }
-function Playback({ track, onUse, blocked }) {
+function Playback({ track, onUse, blocked, warmup = false }) {
   const [show, setShow] = useState(false),
     [copied, setCopied] = useState('');
   const link = playbackLink(track);
@@ -118,8 +119,8 @@ function Playback({ track, onUse, blocked }) {
           ?
         </div>
         <div>
-          <span className="eyebrow">CANCIÓN SECRETA</span>
-          <h2>¿De qué época es?</h2>
+          <span className="eyebrow">{warmup ? "CARTA 0" : "CANCIÓN SECRETA"}</span>
+          <h2>{warmup ? "¿Qué canción es?" : "¿De qué época es?"}</h2>
         </div>
       </div>
       <div className="music-controls">
@@ -194,7 +195,7 @@ function PlayerStrip({ match, deck }) {
             {match.turn === i && match.phase !== 'finished' && <small> · turno</small>}
           </span>
           <strong>
-            {p.cards.length}
+            {visibleCardCount(match, p, i)}
             <small>/{match.goal}</small>
           </strong>
           <span className="player-tokens">◆ {p.tokens} fichas</span>
@@ -204,9 +205,9 @@ function PlayerStrip({ match, deck }) {
             aria-label={`Cartas de ${teamLabel(p.name)}`}
             aria-valuemin={0}
             aria-valuemax={match.goal}
-            aria-valuenow={p.cards.length}
+            aria-valuenow={visibleCardCount(match, p, i)}
           >
-            <span style={{ width: (100 * p.cards.length) / match.goal + '%' }} />
+            <span style={{ width: (100 * visibleCardCount(match, p, i)) / match.goal + '%' }} />
           </div>
         </div>
       ))}
@@ -398,6 +399,63 @@ function BuyCard({ match, update, blocked }) {
     </details>
   );
 }
+function WarmupRound({ match, deck, update, blocked, finishControl }) {
+  const player = activePlayer(match);
+  const track = byId(deck, activeSongId(match));
+  const eligible = match.players.filter((p) => warmupEligible(match, p));
+  const position = eligible.indexOf(player) + 1;
+  const revealing = match.phase === 'warmupReveal';
+  return (
+    <main className="shell timeline-shell warmup-shell" id="main-content" tabIndex={-1} style={playerTheme(player.color, match.turn)}>
+      <div className="match-heading">
+        <div>
+          <span className="eyebrow">{deck.name} · CARTA 0 · {position}/{eligible.length}</span>
+          <h1 id={revealing ? undefined : 'screen-heading'} tabIndex={-1}>{teamLabel(player.name)}<span className="accent">.</span></h1>
+          <p>Ronda de calentamiento · Original</p>
+        </div>
+        <div className="turn-chip"><strong>◆ {player.tokens}</strong><span>ficha</span></div>
+      </div>
+      <PlayerStrip match={match} deck={deck} />
+      {!revealing ? (
+        <>
+          <section className="panel warmup-intro">
+            <h2>Gana tu segunda ficha</h2>
+            <p>Escuchad vuestra primera canción y decid el artista y el título. Da igual el año: esta carta será vuestra acertéis o no.</p>
+          </section>
+          <Playback key={track.id} track={track} blocked={blocked} warmup onUse={() => update(markUsed)} />
+          <button className="primary large wide" disabled={blocked} onClick={() => update(revealWarmup)}>
+            Revelar carta 0
+          </button>
+          {match.pile.length > 0 && (
+            <button className="text-button wide" disabled={blocked} onClick={() => {
+              if (window.confirm('¿La canción no está disponible? Se cambiará sin gastar fichas.'))
+                update(replaceWarmupCard);
+            }}>Pista no disponible</button>
+          )}
+        </>
+      ) : (
+        <section className="panel reveal-panel warmup-answer">
+          <span className="eyebrow">VUESTRA PRIMERA CARTA</span>
+          <div className="answer-year">{track.year}</div>
+          <h2 id="screen-heading" tabIndex={-1}>{track.title}</h2>
+          <p>{track.artist}</p>
+          <p>¿Habéis acertado el artista y el título antes de revelar?</p>
+          <div className="warmup-actions">
+            <button className="primary large wide" disabled={blocked} onClick={() => update((s) => resolveWarmup(s, true))}>
+              ¡Sí! +1 ficha
+            </button>
+            <button className="secondary large wide" disabled={blocked} onClick={() => update((s) => resolveWarmup(s, false))}>
+              No, solo la carta
+            </button>
+          </div>
+          <p className="hint">La carta se añade a vuestra línea temporal en ambos casos.</p>
+        </section>
+      )}
+      {finishControl}
+    </main>
+  );
+}
+
 export default function TimelineGame({ state, update, blocked, onLibrary, onSetup }) {
   const m = state.match,
     deck = deckFor(state),
@@ -406,10 +464,33 @@ export default function TimelineGame({ state, update, blocked, onLibrary, onSetu
   const dialog = useRef(null);
   const last = useRef('');
   useEffect(() => {
-    const key = m.phase + ':' + m.round;
+    const key = m.phase + ':' + m.round + ':' + m.turn + ':' + activeSongId(m);
     if (last.current && last.current !== key) document.getElementById('screen-heading')?.focus();
     last.current = key;
-  }, [m.phase, m.round]);
+  }, [m.phase, m.round, m.turn, m.current, activeSongId(m)]);
+  const finishControl = (
+    <>
+      <div className="finish-action">
+        <button
+          className="text-button"
+          disabled={blocked}
+          onClick={() => dialog.current?.showModal()}
+        >
+          Finalizar partida
+        </button>
+      </div>
+      <ConfirmDialog
+        dialogRef={dialog}
+        title="¿Dar por terminada la partida?"
+        cancelLabel="Seguir jugando"
+        confirmLabel="Finalizar partida"
+        onConfirm={() => update(endMatch)}
+      >
+        <p>Se conservarán las canciones utilizadas. Las restantes seguirán disponibles.</p>
+      </ConfirmDialog>
+    </>
+  );
+  if (isWarmup(m)) return <WarmupRound match={m} deck={deck} update={update} blocked={blocked} finishControl={finishControl} />;
   if (m.phase === 'finished') {
     const winner = m.players.find((p) => p.id === m.winner);
     return (
@@ -577,24 +658,7 @@ export default function TimelineGame({ state, update, blocked, onLibrary, onSetu
         </section>
       )}
       <OtherTimelines match={m} deck={deck} />
-      <div className="finish-action">
-        <button
-          className="text-button"
-          disabled={blocked}
-          onClick={() => dialog.current?.showModal()}
-        >
-          Finalizar partida
-        </button>
-      </div>
-      <ConfirmDialog
-        dialogRef={dialog}
-        title="¿Dar por terminada la partida?"
-        cancelLabel="Seguir jugando"
-        confirmLabel="Finalizar partida"
-        onConfirm={() => update(endMatch)}
-      >
-        <p>Se conservarán las canciones utilizadas. Las restantes seguirán disponibles.</p>
-      </ConfirmDialog>
+      {finishControl}
     </main>
   );
 }

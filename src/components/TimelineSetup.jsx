@@ -236,7 +236,7 @@ export default function TimelineSetup({ state, onStart, onLibrary, blocked, draf
                   checked={tokens}
                   onChange={(e) => change({ tokens: e.target.checked })}
                 />{' '}
-                Fichas y desafíos en Original
+                Fichas y desafíos en Original (carta 0 incluida)
               </label>
             </>
           )}
@@ -283,7 +283,7 @@ export default function TimelineSetup({ state, onStart, onLibrary, blocked, draf
         <details>
           <summary>Ficha de reglas y niveles</summary>
           <p>
-            Original: orden cronológico; artista y título acertados dan una ficha (máximo 5). Pro:
+            Original: empieza con 1 ficha y juega la carta 0 para ganar la segunda si aciertas artista y título. Después, orden cronológico; artista y título acertados dan una ficha (máximo 5). Pro:
             también artista y título; empieza con 5 fichas, sin ganar más. Experto: además el año
             exacto; empieza con 3 fichas. Competitivo: una ficha permite cambiar de canción o
             desafiar otra posición; tres fichas se canjean por una carta. Cooperativo: perdéis una
