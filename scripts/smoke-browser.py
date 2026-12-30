@@ -226,7 +226,7 @@ def run_game(context,url,tracks,axe_path=None,qr_path=None):
         swatch,ink={'violet':('rgb(183, 130, 245)','rgb(101, 60, 148)'), 'mint':('rgb(39, 204, 120)','rgb(23, 92, 55)'), 'coral':('rgb(255, 109, 115)','rgb(160, 45, 60)')}[match['players'][match['turn']]['color']]
         for selector in ('.match-heading h1','.timeline-panel .timeline-title h2','.timeline-panel .slot-button'):
             if page.locator(selector).count():
-                assert page.locator(selector).first.evaluate('(el)=>getComputedStyle(el).color')==ink,selector
+                assert page.locator(selector).first.evaluate('(el)=>getComputedStyle(el).color')==swatch,selector
         assert page.locator('.timeline-panel .time-card').first.evaluate('(el)=>getComputedStyle(el).backgroundColor')==swatch
     check_turn_color(m);check_turn_layout(page)
     slot=page.locator('.slot-button').first
@@ -465,9 +465,9 @@ def run_stage_identity(context, url, axe_path=None):
     root=page.locator('.timeline-app')
     expect(root).to_have_attribute('data-stage','festival')
     stage_specs=[
-        ('Legacy','legacy','#26489e'),
-        ('Hits','hits','#a12658'),
-        ('Generación 66','generation','#9a412b'),
+        ('Legacy','legacy','#7ce4d3'),
+        ('Hits','hits','#efaaff'),
+        ('Generación 66','generation','#ffc398'),
     ]
     def assert_stage(stage,accent):
         expect(root).to_have_attribute('data-stage',stage)

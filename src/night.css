@@ -1,0 +1,312 @@
+/* H!tstr — NIGHT STAGE
+   Deep petrol, pale text, controlled stage lights and a tactile CTA.
+   Each deck has its own lighting cue; team colors remain independent.
+   Decoration never depends on unrevealed answers. */
+:root {
+  color-scheme: dark;
+  --bg: #08191f;
+  --panel: #142b34;
+  --line: #36525e;
+  --muted: #b0c6ce;
+  --accent: #cdbaff;
+  --ink: #08191f;
+  --blue: #cdbaff;
+  background: #08191f;
+  color: #eff8fa;
+}
+.timeline-app[data-stage] {
+  --night: #08191f;
+  --surface: #142b34;
+  --surface-muted: #1c3741;
+  --foreground: #eff8fa;
+  --muted: #b0c6ce;
+  --line: #36525e;
+  --control-surface: #142b34;
+  --control-border: #577783;
+  --field-surface: #142b34;
+  --surface-raised: #142b34;
+  --panel: #142b34;
+  --bg: var(--night);
+  --action-edge: #577783;
+  --action-primary-relief: inset 0 1px 0 #ffffffa0, inset 0 -3px 0 #09192040, 0 3px 0 #020d13, 0 4px 12px color-mix(in srgb,var(--stage-a) 25%,transparent);
+  --action-secondary-relief: inset 0 1px 0 #ffffff25, inset 0 -2px 0 #07131990,0 2px 0 #030b11;
+  --action-pressed: inset 0 2px 4px #020d13a0;
+  --stage-a: #cdbaff;
+  --stage-b: var(--stage-a);
+  --stage-c: var(--stage-a);
+  --stage-ink: #08191f;
+  --stage-button: linear-gradient(115deg,color-mix(in srgb,var(--stage-a) 60%,#fff),var(--stage-a));
+  --stage-panel: var(--surface);
+  --stage-stripe: var(--stage-a);
+  --stage-surface: var(--surface);
+  --stage-field: var(--surface);
+  --stage-border: var(--control-border);
+  --stage-top: var(--night);
+  --stage-print: none;
+  --accent: var(--stage-a);
+  --blue: var(--stage-a);
+  --festival-gradient: var(--stage-button);
+  background: radial-gradient(ellipse at 92% -12%,color-mix(in srgb,var(--stage-a) 18%,#08191f),transparent 40%), radial-gradient(ellipse at -10% 110%,#163941,transparent 58%), var(--night);
+  color: var(--foreground);
+}
+.timeline-app[data-stage="legacy"],.timeline-app [data-deck-stage="legacy"] { --stage-a:#7ce4d3; }
+.timeline-app[data-stage="hits"],.timeline-app [data-deck-stage="hits"] { --stage-a:#efaaff; }
+.timeline-app[data-stage="generation"],.timeline-app [data-deck-stage="generation"] { --stage-a:#ffc398; }
+.timeline-app[data-stage="custom"],.timeline-app [data-deck-stage="custom"] { --stage-a:#a4c6ff; }
+
+.timeline-app[data-stage] .topbar {
+  background: #0c2028;
+  border-bottom: 1px solid var(--line);
+}
+.timeline-app[data-stage] .topbar::after { height: 2px; width: 100%; background: var(--stage-a); }
+.timeline-app[data-stage] .brand .brand-wordmark { filter: none; }
+.timeline-app[data-stage] .eyebrow { color: var(--stage-a); letter-spacing: 1.15px; }
+.timeline-app[data-stage] .wizard-heading h1,
+.timeline-app[data-stage] .intro h1 { font-weight: 900; letter-spacing: -.06em; }
+.timeline-app[data-stage] .wizard-heading h1 { font-size: clamp(28px,8vw,50px); }
+.timeline-app[data-stage] .wizard-heading p { max-width: 48ch; }
+.timeline-app[data-stage] .accent { color: var(--accent); }
+.timeline-app[data-stage] .wizard-scroll { scrollbar-color: #718f9a transparent; }
+
+/* Information is matte, with deep petrol surfaces. */
+.timeline-app[data-stage] :is(.panel,.music-panel,.timeline-panel,.match-result,.reveal-panel,.match-finished,.wizard-config) {
+  background: var(--surface);
+  border-color: var(--line);
+  color: var(--foreground);
+  box-shadow: none;
+  border-radius: 15px;
+}
+.timeline-app[data-stage] .timeline-shell :is(.music-panel,.timeline-panel,.warmup-intro,.reveal-panel,.match-result) {
+  border-radius: 15px;
+}
+.timeline-app[data-stage] .panel :is(label,.round-length label),
+.timeline-app[data-stage] .deck-card-progress,
+.timeline-app[data-stage] .backup-summary dd,
+.timeline-app[data-stage] .team-edit,
+.timeline-app[data-stage] .color-picker summary,
+.timeline-app[data-stage] .rules-content,
+.timeline-app[data-stage] .rules-content dt { color: var(--foreground); }
+.timeline-app[data-stage] :is(input:not([type=checkbox]),textarea,select) {
+  background: var(--field-surface);
+  border-color: var(--control-border);
+  color: var(--foreground);
+  border-radius: 10px;
+}
+.timeline-app[data-stage] input::placeholder,.timeline-app[data-stage] textarea::placeholder { color:#a2bbc5; }
+.timeline-app[data-stage] input[type=checkbox] { accent-color: var(--stage-a); }
+.timeline-app[data-stage] :is(.backup-summary div,.deck-name-form,.round-length,.deck-create-flow > section,.import-stat-grid div,.player-setup,.color-picker) {
+  background: var(--surface);
+  border-color: var(--line);
+}
+.timeline-app[data-stage] :is(.track-badge,.preview) { color: var(--foreground); background: var(--surface-muted); border-color: var(--line); }
+.timeline-app[data-stage] .track-badge.track-used { background: #173e36; color: #a2ebbf; }
+.timeline-app[data-stage] :is(.catalog-empty,.knowledge fieldset,.buy-option) { border-color: var(--control-border); }
+.timeline-app[data-stage] .mini-record {
+  color: var(--stage-a); background: var(--surface-muted);
+  border: 1px solid var(--stage-a); border-radius: 50%;
+  box-shadow: none;
+}
+
+/* Action hierarchy: soft light, clear hierarchy, tactile edge. */
+.timeline-app[data-stage] :is(button.primary,a.yt-open):not([aria-disabled="true"]) {
+  background: var(--stage-button); color: var(--stage-ink);
+  border: 1px solid var(--stage-a); border-radius: 10px;
+  box-shadow: var(--action-primary-relief);
+}
+.timeline-app[data-stage] :is(button.primary,a.yt-open):hover:not(:disabled):not([aria-disabled="true"]) {
+  background: color-mix(in srgb,var(--stage-a) 82%,#fff);
+  color: var(--stage-ink);
+}
+.timeline-app[data-stage] :is(button.secondary,button.small,.library-jumps a,.team-edit-label) {
+  background: var(--surface-muted); color: var(--foreground);
+  border-color: var(--control-border); border-radius: 10px;
+}
+.timeline-app[data-stage] :is(button.secondary,button.small,.library-jumps a):hover:not(:disabled) {
+  background: var(--surface-muted); color: var(--foreground);
+  border-color: var(--foreground);
+}
+.timeline-app[data-stage] .top-controls .secondary:not(:disabled),
+.timeline-app[data-stage] .game-toolbar .secondary:not(:disabled),
+.timeline-app[data-stage] .dialog-close:not(:disabled) {
+  background: #142b34; box-shadow: var(--action-secondary-relief);
+}
+.timeline-app[data-stage] :is(.danger,.alert.error,.deck-create-flow .alert.error) { color:#ffb4bc; }
+.timeline-app[data-stage] .text-button:hover { color: var(--stage-a); }
+.timeline-app[data-stage] .team-roster-heading .text-button:not(:disabled) {
+  background: var(--surface-muted); color: var(--stage-a); border-color: var(--stage-a);
+}
+.timeline-app[data-stage] .mode-choices button[aria-pressed="true"]:not(:disabled) {
+  background: color-mix(in srgb,var(--stage-a) 7%,var(--surface));
+  color: var(--stage-a); border-color: var(--stage-a);
+  box-shadow: inset 0 0 0 1px var(--stage-a);
+}
+.timeline-app[data-stage].in-game .phase-challenge .music-controls .yt-open:not([aria-disabled="true"]) {
+  background: var(--surface-muted); color: var(--stage-a);
+  border-color: var(--stage-a); box-shadow: var(--action-secondary-relief);
+}
+.timeline-app[data-stage].in-game .warmup-actions :is(.primary,.secondary):not(:disabled) {
+  background: var(--stage-button); color: var(--stage-ink);
+  border-color: var(--stage-a); box-shadow: var(--action-primary-relief);
+}
+.timeline-app[data-stage] :is(button,a)[aria-disabled="true"],
+.timeline-app[data-stage] button:disabled { box-shadow: none; }
+.timeline-app[data-stage] .yt-open[aria-disabled="true"] { background:var(--surface-muted); color:var(--muted); border-color:var(--line); }
+.timeline-app[data-stage] :is(button,a,input,textarea,select,summary):focus-visible {
+  outline-color: var(--stage-a);
+}
+
+/* Catalogue posters: distinct lighting cues on a shared dark stage. */
+.timeline-app[data-stage] :is(.wizard-deck,.stage-library-deck)[data-deck-stage] {
+  --poster-accent: var(--stage-a);
+  background: var(--surface);
+  color: var(--foreground);
+  border: 1px solid var(--line); border-left: 3px solid var(--stage-a);
+  border-radius: 10px;
+}
+.timeline-app[data-stage] :is(.wizard-deck,.stage-library-deck)[data-deck-stage].selected {
+  background: linear-gradient(115deg,color-mix(in srgb,var(--stage-a) 15%,var(--surface)),var(--surface) 80%);
+  border-color: var(--stage-a);
+  box-shadow: inset 0 0 0 1px var(--stage-a);
+}
+.timeline-app[data-stage] .wizard-deck strong { color: var(--foreground); letter-spacing: -.045em; }
+/* Small stage posters: laser rings (all decades), pop lightning,
+   analogue warm spotlights. Dark framing is consistent across decks. */
+.timeline-app[data-stage] .deck-poster {
+  background: #0a1c24; border: 1px solid color-mix(in srgb,var(--stage-a) 60%,#173843);
+  box-shadow: 0 4px 10px #020d1980; color: var(--stage-a); border-radius: 7px;
+}
+.timeline-app[data-stage] .deck-poster b {
+  background: #0a1c24e8; color: var(--stage-a); border-radius: 0 5px 0 0;
+  font-weight: 950; letter-spacing: -.07em;
+}
+.timeline-app[data-stage] .deck-poster i { opacity:1; }
+.timeline-app[data-stage] .poster-legacy i {
+  background: radial-gradient(circle at 54% 40%,#0a1c24 0 13%,transparent 14%),
+    repeating-radial-gradient(circle at 54% 40%,transparent 0 6px,#7ce4d35c 7px 8px,transparent 9px 13px),
+    conic-gradient(from 25deg at 54% 40%,#183b43,#26756c,#172735,#65437e,#183b43);
+}
+.timeline-app[data-stage] .poster-legacy i::after {
+  inset: 14% 12%; border: 1px solid #a6f6e3; background: transparent;
+  border-radius: 50%; box-shadow: 0 0 8px #7ce4d37a,inset 0 0 6px #7ce4d37a;
+}
+.timeline-app[data-stage] .poster-hits i {
+  background: repeating-linear-gradient(130deg,transparent 0 8px,#efaaff28 8px 10px),
+    linear-gradient(145deg,#462453,#162b42 62%,#252549);
+}
+.timeline-app[data-stage] .poster-hits i::after { background: #efaaff; filter: drop-shadow(0 0 4px #efaaff); }
+.timeline-app[data-stage] .poster-generation i {
+  background: radial-gradient(circle at 50% 31%,#ffd6ac 0 19%,transparent 20%),
+    repeating-linear-gradient(0deg,#172e35 0 8%,#bc795e 8% 12%,#542f36 12% 18%,#dc936c 18% 22%);
+}
+.timeline-app[data-stage] .poster-generation i::after {
+  inset: 12% 14% 20%; border: 1px solid #ffc398; background: transparent;
+  border-radius: 50% 50% 2px 2px;
+}
+.timeline-app[data-stage] .poster-custom i { background: radial-gradient(circle,#a4c6ff 1px,transparent 2.5px) 0 0/12px 12px,#19374b; }
+.timeline-app[data-stage] :is(.wizard-deck,.stage-library-deck)[data-deck-stage] .radio-dot { border-color:#577783; }
+.timeline-app[data-stage] :is(.wizard-deck,.stage-library-deck)[data-deck-stage].selected .radio-dot {
+  border-color: var(--stage-a); background: var(--stage-a); box-shadow: inset 0 0 0 4px var(--surface);
+}
+.timeline-app[data-stage] :is(.deck-mini-bar,.player-progress) { background:#2c4955; }
+.timeline-app[data-stage] .wizard-deck .deck-mini-bar i { background: var(--stage-a); }
+
+/* Team identity: original saturated team colour for labels, chips,
+   progress, borders, and song cards. */
+.timeline-app[data-stage] :is(.match-heading h1,.match-heading h1 .accent,.turn-chip strong,.player-name,.team-setup-title,.timeline-panel .timeline-title h2,.warmup-intro h2,.warmup-answer .eyebrow,.warmup-answer .answer-year,.opening-caption strong,.match-finished h1,.challenge-marker,.other-timelines summary,.player-setup label:first-child) {
+  color: var(--player-color,var(--foreground));
+}
+.timeline-app[data-stage] :is(.player-score,.team-tile) {
+  background: var(--surface);
+  border: 1px solid var(--line);
+  border-left:4px solid var(--player-color);
+  box-shadow:none; border-radius:10px;
+}
+.timeline-app[data-stage] .player-score.active {
+  background: color-mix(in srgb,var(--player-color) 7%,var(--night));
+  border-color: var(--player-color);
+  border-left-color: var(--player-color);
+  box-shadow: inset 0 0 0 1px var(--player-color);
+}
+.timeline-app[data-stage] .player-score::after { opacity: 0; }
+.timeline-app[data-stage] .player-progress span { background:var(--player-color); }
+.timeline-app[data-stage] :is(.turn-chip,.warmup-intro) {
+  background: color-mix(in srgb,var(--player-color) 8%,var(--night));
+  border-color: var(--player-color); border-radius: 10px;
+}
+.timeline-app[data-stage] .team-tile-number,.timeline-app[data-stage] .color-sample {
+  color:#08191f; border-color: var(--player-color);
+}
+.timeline-app[data-stage] .color-option {
+  background: var(--surface); color: var(--foreground); border-color: var(--control-border);
+}
+.timeline-app[data-stage] .color-option[aria-pressed="true"] {
+  color: var(--player-color); border-color: var(--player-color);
+  background: color-mix(in srgb,var(--player-color) 7%,var(--night));
+}
+.timeline-app[data-stage] .timeline-shell .timeline-panel {
+  background: radial-gradient(ellipse at 50% 100%,color-mix(in srgb,var(--player-color) 5%,var(--night)),var(--surface) 75%);
+  border-color: color-mix(in srgb,var(--player-color) 64%,var(--line));
+  border-left: 3px solid var(--player-color);
+}
+.timeline-app[data-stage] .timeline-shell .time-card,
+.timeline-app[data-stage].in-game .warmup-timeline .time-card.opening-card-back {
+  background: var(--player-color);
+  color: #08191f;
+  border-color: color-mix(in srgb,var(--player-color) 60%,#fff);
+  border-radius: 10px;
+  box-shadow: none;
+}
+.timeline-app[data-stage] .time-card::before { opacity: .09; }
+.timeline-app[data-stage] .song-card > strong::after { border-top: 1px dashed currentColor; }
+.timeline-app[data-stage] .opening-card-title,.timeline-app[data-stage] .opening-card-question { color: #08191f; border-color:#08191f; }
+.timeline-app[data-stage].in-game .timeline-shell .timeline-panel .slot-button:not(:disabled) {
+  background: color-mix(in srgb,var(--player-color) 7%,var(--night));
+  color: var(--player-color);
+  border-color: var(--player-color);
+  box-shadow: var(--action-secondary-relief);
+  border-radius: 10px;
+}
+.timeline-app[data-stage].in-game .timeline-shell .timeline-panel .slot-button:not(:disabled) b {
+  background: var(--player-color); color:#08191f; box-shadow:none;
+  border: 1px solid var(--player-color);
+}
+.timeline-app[data-stage].in-game .timeline-shell .chosen-slot {
+  background: color-mix(in srgb,var(--player-color) 8%,var(--night));
+  color: var(--player-color); border-color: var(--player-color);
+}
+.timeline-app[data-stage] .other-timelines details { border-color: var(--player-color); }
+.timeline-app[data-stage] .gap-dot { background:var(--player-color); }
+.timeline-app[data-stage] :is(.player-strip,.timeline-scroll,.known-row) { scrollbar-color:#64818d transparent; }
+
+/* All modal, library and status surfaces share night-stage treatment. */
+.timeline-app[data-stage] :is(.game-dialog,.confirm-dialog) {
+  color: var(--foreground); background: var(--surface);
+  border-color: var(--control-border); border-radius: 16px;
+  box-shadow: 0 18px 56px #020d13b0;
+}
+.timeline-app[data-stage] :is(.game-dialog,.confirm-dialog)::backdrop { background:#020d13c9; }
+.timeline-app[data-stage] .game-dialog :is(.deck-create-flow > section,.import-stat-grid div) { background:var(--surface); }
+.timeline-app[data-stage] .pwa-banner {
+  background:#203746; color:#e0e9fb; border-color:#6d87a8;
+}
+.timeline-app[data-stage] .pwa-banner span { color:#c7d7e9; }
+.timeline-app[data-stage] :is(.offline-banner,.storage-conflict,.storage-warning) { background:#3e3022; color:#ffe0ab; border-color:#a97b48; }
+.timeline-app[data-stage] :is(.offline-banner,.storage-conflict) :is(span,p) { color:#ffe0ab; }
+.timeline-app[data-stage] .alert { color:#a8efbf; background:#18362d; border-color:#4c8b73; }
+.timeline-app[data-stage] .alert.error { color:#ffc1c8; background:#43252e; border-color:#b87387; }
+.timeline-app[data-stage] .status { color:var(--stage-a); }
+.timeline-app[data-stage] .subtle { color:var(--muted); }
+.timeline-app[data-stage] .text-button.danger:hover { color:#ffc1c8; }
+
+/* Night-stage refinement: calm surfaces and a small lit record glyph. */
+.timeline-app[data-stage] .mini-record {
+  background: repeating-radial-gradient(circle,var(--night) 0 4px,color-mix(in srgb,var(--stage-a) 25%,var(--night)) 5px 6px,var(--night) 7px 10px);
+  border-color: color-mix(in srgb,var(--stage-a) 70%,var(--line));
+}
+.timeline-app[data-stage] .wizard-heading h1 { letter-spacing: -.055em; }
+.timeline-app[data-stage] .deck-disc { background: repeating-radial-gradient(circle,#0b1c25 0 3px,#344b55 4px 5px,#172c36 6px 9px); border-color:var(--control-border); }
+.timeline-app[data-stage] .deck-disc i { background:var(--stage-button); border-color:var(--stage-a); }
+.timeline-app[data-stage] .team-roster-heading .text-button:not(:disabled) { background:var(--surface-muted); }
+.timeline-app[data-stage] .wizard-deck.selected:not(:disabled) { box-shadow: inset 0 0 0 1px var(--stage-a), inset 0 2px 4px #020d1375; }
+.timeline-app[data-stage] .wizard-deck:not(.selected):not(:disabled) { box-shadow:var(--action-secondary-relief); }
+.timeline-app[data-stage] .time-card::before { opacity:.13; }

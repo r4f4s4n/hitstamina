@@ -37,6 +37,10 @@ test('every curated colour meets AA contrast on dark surfaces and as card backgr
       assert.ok(contrast(c.ink,paper)>=4.5,c.id+' on paper');
     }
     assert.ok(contrast(c.color,'#242328')>=4.5,c.id+' on card');
+    for (const surface of ['#08191f','#142b34',blend(c.color,'#08191f',.08),blend(c.color,'#08191f',.10)]) {
+      assert.ok(contrast(c.color,surface)>=4.5,c.id+' / night '+surface);
+    }
+    assert.ok(contrast(c.color,'#08191f')>=4.5,c.id+' on night card');
     assert.equal(playerTheme(c.id)['--player-ink'], c.ink);
     assert.equal(playerTheme(c.id)['--player-color'], c.color);
   }
@@ -65,4 +69,13 @@ test('team colour accents are visually separated, including previous near-neighb
   assert.deepEqual(PLAYER_COLORS.map((c) => c.id), [
     'gold', 'sky', 'coral', 'violet', 'mint', 'copper', 'rose', 'turquoise', 'silver', 'lime',
   ]);
+});
+
+test('night stage accents have readable controls and text against the shared background',()=>{
+  for (const accent of ['#cdbaff','#7ce4d3','#efaaff','#ffc398','#a4c6ff']) {
+    assert.ok(contrast(accent,'#08191f')>=4.5);
+    assert.ok(contrast(accent,'#142b34')>=4.5);
+    assert.ok(contrast(accent,'#1c3741')>=4.5);
+  }
+  assert.ok(contrast('#b0c6ce','#142b34')>=4.5);
 });
