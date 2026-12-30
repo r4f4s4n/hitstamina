@@ -1,9 +1,9 @@
 import {test} from 'node:test';
 import assert from 'node:assert/strict';
 import {generacionDeck,hostTrack,freshState,startGame,finishCurrentRound,deckProgress,readState,legacyDeck,hitsDeck} from '../src/game.js';
-test('Generación 1966 has unique tracks, mostly 1970–1999, and valid DJ targets',()=>{
+test('Generación 66 has unique tracks, mostly 1970–1999, and valid DJ targets',()=>{
  const tracks=generacionDeck.tracks;
- assert.equal(generacionDeck.name,'Generación 1966');
+ assert.equal(generacionDeck.name,'Generación 66');
  assert.equal(new Set(tracks.map(t=>t.id)).size,tracks.length);
  assert.ok(tracks.length>=300);
  assert.ok(tracks.filter(t=>t.year>=1970&&t.year<=1999).length/tracks.length>.70);

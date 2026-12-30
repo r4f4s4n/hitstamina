@@ -18,4 +18,4 @@ export function catalogTrack([year,title,artist], prefix='legacy'){
     url:null,yearStatus:'editorial'};
 }
 export const legacyTracks=legacyRows.map(row=>catalogTrack(row));
-export const legacyDeck={id:'legacy',name:'HitsterBrainz Legacy',tracks:legacyTracks};
+export const legacyDeck={id:'legacy',name:'Legacy',tracks:legacyTracks};

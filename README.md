@@ -21,7 +21,7 @@ Juego musical cronológico de uso personal y no comercial. No reproduce, descarg
 
 - Legacy: 378 cartas.
 - Hits: 259 cartas.
-- Generación 1966: 334 cartas, pensadas para público español nacido alrededor de 1966.
+- Generación 66: 334 cartas, pensadas para público español nacido alrededor de 1966.
 - Total: 637 identificadores distintos, 971 entradas entre mazos. Los tres se conservan; historiales independientes.
 - Todos los identificadores tienen un enlace asociado a YouTube Music obtenido de metadatos de resultados públicos de artistas/discográficas. Los enlaces y sus fuentes se documentan en `src/data/youtube-links.js` y `src/data/youtube-link-sources.json`. La disponibilidad y el inicio automático en el dispositivo no se han certificado.
 - Se ha corregido una atribución anterior: «No te fallaré», Los Lunes Que Quedan, con referencia al álbum publicado en 2000 ([MusicBrainz](https://musicbrainz.org/release/3b0bdf81-20e7-4998-ab41-dfb4ebbf2a7d/disc/1), [edición del álbum](https://www.ultimahora.es/noticias/cultura/2000/06/13/908119/los-lunes-que-quedan-presento-el-sabado-en-palma-su-ultimo-disco.html)); se mantiene su ID anterior para no perder historial.

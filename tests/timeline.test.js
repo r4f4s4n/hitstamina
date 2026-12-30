@@ -258,6 +258,7 @@ test('personal import, direct-only draw, history reset and stored link survive',
 
 test('all official catalogue cards have a safe direct YouTube Music association and stable IDs', () => {
   const s = freshV3();
+  assert.deepEqual(s.decks.map((d) => [d.id, d.name]), [['legacy', 'Legacy'], ['hits', 'Hits'], ['generacion1966', 'Generación 66']]);
   assert.deepEqual(
     s.decks.map((d) => d.tracks.length),
     [378, 259, 334],
