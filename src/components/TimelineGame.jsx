@@ -21,6 +21,7 @@ import { playerTheme } from '../playerColors.js';
 import { teamLabel } from '../teamNames.js';
 import QRCode from 'qrcode';
 import ConfirmDialog from './ConfirmDialog.jsx';
+import GameDialog from './GameDialog.jsx';
 
 const yearOf = (deck, id) => byId(deck, id)?.year;
 const gapLabel = (deck, cards, i) =>
@@ -109,19 +110,14 @@ function MusicQR({ url, direct }) {
   );
 }
 function Playback({ track, onUse, blocked, warmup = false }) {
-  const [show, setShow] = useState(false),
-    [copied, setCopied] = useState('');
+  const qrDialog = useRef(null);
+  const [show, setShow] = useState(false), [copied, setCopied] = useState('');
   const link = playbackLink(track);
   return (
     <section className="music-panel" aria-label="Canción secreta">
       <div className="music-heading">
-        <div className="mini-record" aria-hidden="true">
-          ?
-        </div>
-        <div>
-          <span className="eyebrow">{warmup ? "CARTA 0" : "CANCIÓN SECRETA"}</span>
-          <h2>{warmup ? "¿Qué canción es?" : "¿De qué época es?"}</h2>
-        </div>
+        <div className="mini-record" aria-hidden="true">?</div>
+        <h2>{warmup ? '¿Qué canción es?' : 'Canción secreta'}</h2>
       </div>
       <div className="music-controls">
         <a
@@ -141,29 +137,17 @@ function Playback({ track, onUse, blocked, warmup = false }) {
           {link.direct ? 'Abrir canción' : 'Abrir canción · buscar'}
           <span aria-hidden="true">↗</span>
         </a>
-        <button
-          className="secondary"
-          disabled={blocked}
-          aria-expanded={show && !blocked}
-          onClick={() => {
-            if (show || onUse()) setShow(!show);
-          }}
-        >
-          {show ? 'Ocultar QR' : 'Código QR'}
-        </button>
+        <button className="secondary" disabled={blocked} aria-haspopup="dialog" onClick={() => {
+          if (onUse()) {
+            setShow(true);
+            setCopied('');
+            qrDialog.current?.showModal();
+          }
+        }}>Código QR</button>
       </div>
-      <p className="hint">
-        {link.direct
-          ? 'Abre el enlace de la pista en YouTube Music.'
-          : 'Sin enlace directo asociado: abre una búsqueda de la pista en YouTube Music.'}{' '}
-        Procura que quien adivina no vea la pantalla. Puede ser necesario pulsar Play.
-      </p>
-      {show && !blocked && <MusicQR url={link.url} direct={link.direct} />}
-      <button
-        type="button"
-        className="text-button"
-        disabled={blocked}
-        onClick={async () => {
+      <GameDialog dialogRef={qrDialog} title="Código QR" onClose={() => setShow(false)}>
+        {show && !blocked && <MusicQR url={link.url} direct={link.direct} />}
+        <button className="secondary wide" disabled={blocked} onClick={async () => {
           if (!onUse()) return;
           try {
             await navigator.clipboard.writeText(link.url);
@@ -171,26 +155,31 @@ function Playback({ track, onUse, blocked, warmup = false }) {
           } catch {
             setCopied('No se pudo copiar. Usa el botón o el QR.');
           }
-        }}
-      >
-        Copiar enlace
-      </button>
-      <p role="status" className="status">
-        {copied}
-      </p>
+        }}>Copiar enlace</button>
+        <p role="status" className="status">{copied}</p>
+      </GameDialog>
     </section>
   );
 }
-function PlayerStrip({ match, deck }) {
+function PlayerStrip({ match }) {
+  const strip = useRef(null);
+  useEffect(() => {
+    const row = strip.current;
+    const active = row?.querySelector('.active');
+    if (!active) return;
+    if (active.offsetLeft < row.scrollLeft) row.scrollLeft = active.offsetLeft;
+    else if (active.offsetLeft + active.offsetWidth > row.scrollLeft + row.clientWidth)
+      row.scrollLeft = active.offsetLeft + active.offsetWidth - row.clientWidth;
+  }, [match.turn]);
   return (
-    <div className="player-strip" aria-label="Marcador">
+    <div ref={strip} className="player-strip" aria-label="Marcador">
       {match.players.map((p, i) => (
         <div
           key={p.id}
           className={'player-score ' + (match.turn === i ? 'active' : '')}
           style={playerTheme(p.color, i)}
         >
-          <span className="player-name">
+          <span className="player-name" title={teamLabel(p.name)}>
             {teamLabel(p.name)}
             {match.turn === i && match.phase !== 'finished' && <small> · turno</small>}
           </span>
@@ -198,7 +187,7 @@ function PlayerStrip({ match, deck }) {
             {visibleCardCount(match, p, i)}
             <small>/{match.goal}</small>
           </strong>
-          <span className="player-tokens">◆ {p.tokens} fichas</span>
+          <span className="player-tokens">◆ {p.tokens} {p.tokens === 1 ? 'ficha' : 'fichas'}</span>
           <div
             className="player-progress"
             role="progressbar"
@@ -244,17 +233,18 @@ function ChallengePanel({ match, deck, update, blocked }) {
   const slots = Array.from({ length: activePlayer(match).cards.length + 1 }, (_, i) => i).filter(
     (i) => i !== match.slot && !match.challenges.some((c) => c.slot === i),
   );
+  const challengeDialog = useRef(null);
   const [who, setWho] = useState(''),
     [slot, setSlot] = useState('');
   const player = rivals.find((p) => p.id === who) || rivals[0];
   const position = slots.includes(Number(slot)) && slot !== '' ? Number(slot) : slots[0];
   return (
-    <section className="panel challenge-panel">
-      <h2>¿Alguien desafía?</h2>
-      <p>
-        Otro equipo puede gastar una ficha y proponer otro hueco. Los desafíos se resuelven cuando se
-        revela la carta.
-      </p>
+    <>
+      <button className="secondary" aria-haspopup="dialog" disabled={blocked || (!rivals.length || !slots.length) && !match.challenges.length} onClick={() => challengeDialog.current?.showModal()}>
+        Desafiar{match.challenges.length ? ` (${match.challenges.length})` : ''}
+      </button>
+      <GameDialog dialogRef={challengeDialog} title="Desafiar · 1 ficha">
+      <p className="hint">Propón otro hueco en la línea temporal del equipo en turno.</p>
       {match.challenges.length > 0 && (
         <ul className="challenge-list">
           {match.challenges.map((c) => (
@@ -290,7 +280,7 @@ function ChallengePanel({ match, deck, update, blocked }) {
           <button
             className="secondary"
             disabled={blocked}
-            onClick={() => update((s) => addChallenge(s, player.id, position))}
+            onClick={() => { if (update((s) => addChallenge(s, player.id, position))) challengeDialog.current?.close(); }}
           >
             Desafiar · 1 ficha
           </button>
@@ -298,7 +288,8 @@ function ChallengePanel({ match, deck, update, blocked }) {
       ) : (
         <p className="hint">No hay más desafíos disponibles.</p>
       )}
-    </section>
+      </GameDialog>
+    </>
   );
 }
 function Knowledge({ match, track, update, blocked }) {
@@ -314,16 +305,20 @@ function Knowledge({ match, track, update, blocked }) {
   );
   return (
     <section className="panel reveal-panel">
-      <span className="eyebrow">LA RESPUESTA</span>
-      <div className="answer-year">{track.year}</div>
-      <small>{track.yearStatus === 'editorial' ? 'AÑO DE REFERENCIA' : 'AÑO DE LA CANCIÓN'}</small>
-      <h2 id="screen-heading" tabIndex={-1}>
-        {track.title}
-      </h2>
-      <p>{track.artist}</p>
+      <div className="game-answer">
+        <div className="game-answer-year">
+          <div className="answer-year">{track.year}</div>
+          <small>{track.yearStatus === 'editorial' ? 'AÑO DE REFERENCIA' : 'AÑO DE LA CANCIÓN'}</small>
+        </div>
+        <div className="game-answer-copy">
+          <span className="eyebrow">LA RESPUESTA</span>
+          <h2 id="screen-heading" tabIndex={-1}>{track.title}</h2>
+          <p>{track.artist}</p>
+        </div>
+      </div>
       {people.length > 0 && (
         <div className="knowledge">
-          <p>Marca las respuestas que se dijeron antes de revelar la carta.</p>
+          <p>Confirma los aciertos anteriores a la revelación.</p>
           {people.map((p) => (
             <fieldset key={p.id}>
               <legend>
@@ -399,6 +394,50 @@ function BuyCard({ match, update, blocked }) {
     </details>
   );
 }
+function GameToolbar({ match, deck, update, blocked, onFinish }) {
+  const options = useRef(null);
+  const rivals = useRef(null);
+  const ownTimeline = useRef(null);
+  const player = activePlayer(match);
+  const warmup = isWarmup(match);
+  const placing = match.phase === 'place';
+  const unavailable = placing || (match.phase === 'warmup' && match.pile.length > 0);
+  return (
+    <div className="game-toolbar" aria-label="Acciones de partida">
+      {placing && !match.coop && player.tokens > 0 && (
+        <button className="secondary" disabled={blocked} onClick={() => {
+          if (window.confirm('¿Gastar una ficha y sacar otra canción?')) update((s) => skipCard(s));
+        }}>Saltar · 1 ficha</button>
+      )}
+      {['reveal', 'result'].includes(match.phase) && (
+        <button className="secondary reveal-timeline" aria-haspopup="dialog" onClick={() => ownTimeline.current?.showModal()}>Tu línea</button>
+      )}
+      {!warmup && !match.coop && (
+        <button className="secondary" aria-haspopup="dialog" onClick={() => rivals.current?.showModal()}>Otras líneas</button>
+      )}
+      <button className="secondary" aria-haspopup="dialog" onClick={() => options.current?.showModal()}>Opciones</button>
+      <GameDialog dialogRef={ownTimeline} title="Tu línea temporal">
+        {['reveal', 'result'].includes(match.phase) && <Timeline deck={deck} player={player} match={match} blocked={blocked} />}
+      </GameDialog>
+      <GameDialog dialogRef={rivals} title="Otras líneas temporales">
+        {!warmup && <OtherTimelines match={match} deck={deck} />}
+      </GameDialog>
+      <GameDialog dialogRef={options} title="Opciones de partida">
+        {placing && <BuyCard match={match} update={update} blocked={blocked} />}
+        {unavailable && <button className="secondary wide" disabled={blocked} onClick={() => {
+          if (window.confirm('¿La canción no está disponible? Se cambiará sin gastar fichas.')) {
+            if (update(warmup ? replaceWarmupCard : (s) => skipCard(s, true))) options.current?.close();
+          }
+        }}>Pista no disponible</button>}
+        <button className="secondary danger wide" disabled={blocked} onClick={() => {
+          options.current?.close();
+          onFinish();
+        }}>Finalizar partida</button>
+      </GameDialog>
+    </div>
+  );
+}
+
 function WarmupRound({ match, deck, update, blocked, finishControl }) {
   const player = activePlayer(match);
   const track = byId(deck, activeSongId(match));
@@ -420,25 +459,23 @@ function WarmupRound({ match, deck, update, blocked, finishControl }) {
         <>
           <section className="panel warmup-intro">
             <h2>Gana tu segunda ficha</h2>
-            <p>Escuchad vuestra primera canción y decid el artista y el título. Da igual el año: esta carta será vuestra acertéis o no.</p>
+            <p>Acertad artista y título para ganar otra ficha. La carta será vuestra en cualquier caso.</p>
           </section>
           <Playback key={track.id} track={track} blocked={blocked} warmup onUse={() => update(markUsed)} />
           <button className="primary large wide" disabled={blocked} onClick={() => update(revealWarmup)}>
             Revelar carta 0
           </button>
-          {match.pile.length > 0 && (
-            <button className="text-button wide" disabled={blocked} onClick={() => {
-              if (window.confirm('¿La canción no está disponible? Se cambiará sin gastar fichas.'))
-                update(replaceWarmupCard);
-            }}>Pista no disponible</button>
-          )}
         </>
       ) : (
         <section className="panel reveal-panel warmup-answer">
-          <span className="eyebrow">VUESTRA PRIMERA CARTA</span>
-          <div className="answer-year">{track.year}</div>
-          <h2 id="screen-heading" tabIndex={-1}>{track.title}</h2>
-          <p>{track.artist}</p>
+          <div className="game-answer">
+            <div className="game-answer-year"><div className="answer-year">{track.year}</div></div>
+            <div className="game-answer-copy">
+              <span className="eyebrow">VUESTRA PRIMERA CARTA</span>
+              <h2 id="screen-heading" tabIndex={-1}>{track.title}</h2>
+              <p>{track.artist}</p>
+            </div>
+          </div>
           <p>¿Habéis acertado el artista y el título antes de revelar?</p>
           <div className="warmup-actions">
             <button className="primary large wide" disabled={blocked} onClick={() => update((s) => resolveWarmup(s, true))}>
@@ -470,15 +507,7 @@ export default function TimelineGame({ state, update, blocked, onLibrary, onSetu
   }, [m.phase, m.round, m.turn, m.current, activeSongId(m)]);
   const finishControl = (
     <>
-      <div className="finish-action">
-        <button
-          className="text-button"
-          disabled={blocked}
-          onClick={() => dialog.current?.showModal()}
-        >
-          Finalizar partida
-        </button>
-      </div>
+      <GameToolbar match={m} deck={deck} update={update} blocked={blocked} onFinish={() => dialog.current?.showModal()} />
       <ConfirmDialog
         dialogRef={dialog}
         title="¿Dar por terminada la partida?"
@@ -523,7 +552,7 @@ export default function TimelineGame({ state, update, blocked, onLibrary, onSetu
     );
   }
   return (
-    <main className="shell timeline-shell" id="main-content" tabIndex={-1} style={playerTheme(player.color, m.turn)}>
+    <main className={'shell timeline-shell phase-' + m.phase} id="main-content" tabIndex={-1} style={playerTheme(player.color, m.turn)}>
       <div className="match-heading">
         <div>
           <span className="eyebrow">
@@ -571,65 +600,20 @@ export default function TimelineGame({ state, update, blocked, onLibrary, onSetu
           blocked={blocked}
           onPlace={(slot) => update((s) => lockSlot(s, slot))}
         />
-        {m.phase === 'place' && (
-          <p className="hint">
-            Escucha y sitúa la carta en orden cronológico. No necesitas saber el año exacto
-            {player.mode === 'expert' ? ' hasta responder el modo Experto' : ''}.
-          </p>
-        )}
       </section>
-      {m.phase === 'place' && (
-        <div className="round-secondary">
-          <BuyCard match={m} update={update} blocked={blocked} />
-          {!m.coop && player.tokens > 0 && (
-            <button
-              className="secondary"
-              disabled={blocked}
-              onClick={() => {
-                if (window.confirm('¿Gastar una ficha y sacar otra canción?'))
-                  update((s) => skipCard(s));
-              }}
-            >
-              Saltar · 1 ficha
-            </button>
-          )}
-          <button
-            className="text-button"
-            disabled={blocked}
-            onClick={() => {
-              if (window.confirm('¿La canción no está disponible? Se cambiará sin gastar fichas.'))
-                update((s) => skipCard(s, true));
-            }}
-          >
-            Pista no disponible
-          </button>
-        </div>
-      )}
       {m.phase === 'challenge' && (
         <>
-          {!m.coop && m.players.some((p) => p.id !== player.id && p.tokens > 0) && (
-            <ChallengePanel match={m} deck={deck} update={update} blocked={blocked} />
-          )}
-          <p className="hint">
+          <p className="hint challenge-hint">
             {player.mode === 'pro' || player.mode === 'expert'
-              ? 'Decid el artista y el título' +
-                (player.mode === 'expert' ? ' y el año exacto' : '') +
-                ' antes de revelar.'
-              : m.tokens && !m.coop
-                ? 'Si sabes artista y título, dilo para ganar una ficha.'
-                : ''}
+              ? 'Decid artista y título' + (player.mode === 'expert' ? ' y año exacto' : '') + ' antes de revelar.'
+              : m.tokens && !m.coop ? 'Artista y título acertados: +1 ficha.' : ''}
           </p>
           <div className="round-actions">
-            <button className="primary large" disabled={blocked} onClick={() => update(revealCard)}>
-              Revelar carta
-            </button>
-            <button
-              className="secondary large"
-              disabled={blocked || m.challenges.length > 0}
-              onClick={() => update(undoSlot)}
-            >
-              Cambiar posición
-            </button>
+            <button className="primary" disabled={blocked} onClick={() => update(revealCard)}>Revelar carta</button>
+            <button className="secondary" disabled={blocked || m.challenges.length > 0} onClick={() => update(undoSlot)}>Cambiar posición</button>
+            {!m.coop && (m.challenges.length > 0 || m.players.some((p) => p.id !== player.id && p.tokens > 0)) && (
+              <ChallengePanel match={m} deck={deck} update={update} blocked={blocked} />
+            )}
           </div>
         </>
       )}
@@ -657,7 +641,6 @@ export default function TimelineGame({ state, update, blocked, onLibrary, onSetu
           </button>
         </section>
       )}
-      <OtherTimelines match={m} deck={deck} />
       {finishControl}
     </main>
   );

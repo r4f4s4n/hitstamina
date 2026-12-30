@@ -28,6 +28,10 @@ Juego musical cronológico de uso personal y no comercial. No reproduce, descarg
 - Las fechas de los mazos incorporados son referencias editoriales de las publicaciones originales, no una certificación exhaustiva de todas las ediciones.
 - Importa CSV (`title,artist,year,youtubeUrl`) o JSON con `tracks`, o grabaciones MusicBrainz con relaciones explícitas. Se admiten canciones sin enlace directo, pero la opción «Solo canciones con enlace directo» es predeterminada. Las que no tengan año no participan en el juego. La biblioteca permite corregir enlaces y gestionar mazos propios.
 
+## Pantalla de partida
+
+La vista de turno está compactada para móvil: marcador, reproducción y línea temporal, con el QR, copia de enlace, otras líneas, desafíos y acciones secundarias en ventanas emergentes. Las líneas largas se recorren horizontalmente; en pantallas especialmente bajas también se puede consultar la línea desde la vista de revelación o resultado.
+
 ## Persistencia y actualización
 
 El juego guarda mazos, enlaces, historial y partida en localStorage (`hitsterbrainz.v3`). Si detecta datos 2.0, migra mazos personales e historial conservando los IDs; la partida de preguntas antigua no se continúa en el nuevo juego. El registro 2.0 queda intacto para recuperación y la rama `v2` permanece como referencia estable.

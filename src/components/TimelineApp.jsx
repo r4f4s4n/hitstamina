@@ -3,13 +3,12 @@ import { useV3State } from '../useV3State.js';
 import { startMatch } from '../timeline.js';
 import { downloadFile } from '../browser.js';
 import { exportV3 } from '../v3state.js';
-import DisplayToggle from './DisplayToggle.jsx';
 import PwaStatus from './PwaStatus.jsx';
 import TimelineSetup, { initialTeamDraft } from './TimelineSetup.jsx';
 import TimelineGame from './TimelineGame.jsx';
 import TimelineLibrary from './TimelineLibrary.jsx';
 
-export default function TimelineApp({ largeText, onToggleText }) {
+export default function TimelineApp() {
   const { state, update, storageError, conflict, syncRevision, reloadLatest } = useV3State();
   const [view, setView] = useState(() => (state.match ? 'game' : 'setup'));
   const [draft, setDraft] = useState(initialTeamDraft);
@@ -61,7 +60,7 @@ export default function TimelineApp({ largeText, onToggleText }) {
     }
   }
   return (
-    <div className={'app timeline-app' + (largeText ? ' reading-mode' : '')}>
+    <div className={'app timeline-app' + (view === 'game' && state.match ? ' in-game' : '')}>
       <a className="skip-link" href="#main-content">
         Saltar al contenido
       </a>
@@ -72,7 +71,6 @@ export default function TimelineApp({ largeText, onToggleText }) {
             <sup>3.0.0</sup>
           </button>
           <div className="top-controls">
-            <DisplayToggle largeText={largeText} onToggle={onToggleText} />
             <button
               className="secondary nav-btn"
               onClick={() => (view === 'library' ? backFromLibrary() : openLibrary())}
@@ -140,7 +138,7 @@ export default function TimelineApp({ largeText, onToggleText }) {
           blocked={conflict}
         />
       )}
-      {install && (
+      {install && view === 'setup' && (
         <button
           className="secondary install-pwa"
           onClick={async () => {
@@ -155,12 +153,6 @@ export default function TimelineApp({ largeText, onToggleText }) {
           Instalar app
         </button>
       )}
-      <footer>
-        <span>HITSTERBRAINZ 3.0.0</span>
-        <span>
-          Reproducción externa en YouTube Music · Proyecto independiente · Sin audio alojado
-        </span>
-      </footer>
     </div>
   );
 }

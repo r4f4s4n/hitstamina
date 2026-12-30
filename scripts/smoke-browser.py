@@ -15,6 +15,15 @@ def saved(page):
 def check_layout(page):
     assert page.evaluate("document.documentElement.scrollWidth <= innerWidth"), "Horizontal overflow"
 
+def check_turn_layout(page):
+    check_layout(page)
+    info=page.evaluate("""()=>({
+      height:document.documentElement.scrollHeight, viewport:innerHeight,
+      sections:[...document.querySelectorAll('.timeline-shell > *')].filter(e=>e.getBoundingClientRect().height>0).map(e=>[e.className,Math.round(e.getBoundingClientRect().height)])
+    })""")
+    assert info['height']<=info['viewport']+1,info
+    assert page.get_by_role('button',name='Opciones',exact=True).bounding_box()['y']+44<=info['viewport']+1,info
+
 def run_game(context,url,tracks,axe_path=None,qr_path=None):
     page=context.new_page()
     errors=[]
@@ -24,7 +33,8 @@ def run_game(context,url,tracks,axe_path=None,qr_path=None):
     context.route("https://**/*",lambda route: route.abort())
     page.goto(url)
     expect(page.get_by_role('heading',name="La música tiene historia.")).to_be_visible()
-    if page.viewport_size["width"]==320:page.get_by_role('button',name='Aa Texto grande').click()
+    expect(page.get_by_role('button',name='Aa Texto grande')).to_have_count(0)
+    expect(page.locator('footer')).to_have_count(0)
     def axe():
         if not axe_path:return
         page.add_script_tag(path=axe_path)
@@ -86,7 +96,7 @@ def run_game(context,url,tracks,axe_path=None,qr_path=None):
         expect(page.get_by_role('link',name='Abrir canción',exact=True)).to_have_attribute('href',deck[seed]['youtubeUrl'])
         expect(page.locator('.timeline-panel')).to_have_count(0)
         expect(page.get_by_role('progressbar').nth(index)).to_have_attribute('aria-valuenow','0')
-        check_layout(page);axe()
+        check_turn_layout(page);axe()
         if index==0:
             page.get_by_role('button',name='Código QR').click()
             qr0=page.get_by_alt_text('Código QR de YouTube Music')
@@ -95,9 +105,10 @@ def run_game(context,url,tracks,axe_path=None,qr_path=None):
                 page.add_script_tag(path=qr_path)
                 decoded=qr0.evaluate("img=>{const c=document.createElement('canvas');c.width=img.naturalWidth;c.height=img.naturalHeight;const ctx=c.getContext('2d');ctx.drawImage(img,0,0);const im=ctx.getImageData(0,0,c.width,c.height);return jsQR(im.data,c.width,c.height)?.data}")
                 assert decoded==deck[seed]['youtubeUrl']
+            page.get_by_role('dialog',name='Código QR').get_by_role('button',name='Cerrar').click()
         page.get_by_role('button',name='Revelar carta 0').click()
         expect(page.get_by_role('heading',name=deck[seed]['title'],exact=True)).to_be_visible()
-        check_layout(page);axe()
+        check_turn_layout(page);axe()
         if index==0:
             # Reload at the decision point: the answer and token count persist.
             page.reload()
@@ -115,7 +126,17 @@ def run_game(context,url,tracks,axe_path=None,qr_path=None):
             if page.locator(selector).count():
                 assert page.locator(selector).first.evaluate('(el)=>getComputedStyle(el).color')==rgb,selector
         assert rgb in page.locator('.timeline-panel .time-card').first.evaluate('(el)=>getComputedStyle(el).backgroundImage')
-    check_turn_color(m)
+    check_turn_color(m);check_turn_layout(page)
+    page.get_by_role('button',name='Otras líneas').click()
+    others=page.get_by_role('dialog',name='Otras líneas temporales')
+    expect(others).to_be_visible()
+    others.locator('summary').first.click()
+    expect(others.locator('.time-card').first).to_be_visible()
+    others.get_by_role('button',name='Cerrar').click()
+    page.get_by_role('button',name='Opciones',exact=True).click()
+    options=page.get_by_role('dialog',name='Opciones de partida')
+    expect(options.get_by_role('button',name='Pista no disponible')).to_be_visible()
+    options.get_by_role('button',name='Cerrar').click()
     expect(page.get_by_role('link',name='Abrir canción',exact=True)).to_have_attribute('href',deck[m['current']]['youtubeUrl'])
     page.get_by_role('button',name='Código QR').click()
     qr=page.get_by_alt_text('Código QR de YouTube Music')
@@ -124,6 +145,7 @@ def run_game(context,url,tracks,axe_path=None,qr_path=None):
         page.add_script_tag(path=qr_path)
         actual=qr.evaluate("""img=>{const c=document.createElement('canvas');c.width=img.naturalWidth;c.height=img.naturalHeight;const ctx=c.getContext('2d');ctx.drawImage(img,0,0);const im=ctx.getImageData(0,0,c.width,c.height);return jsQR(im.data,c.width,c.height)?.data}""")
         assert actual==deck[m['current']]['youtubeUrl'],actual
+    page.get_by_role('dialog',name='Código QR').get_by_role('button',name='Cerrar').click()
     assert m['current'] in saved(page)['history'][m['deckId']]
     check_layout(page);axe()
     # Correct placement including equality; verify winner and score.
@@ -131,23 +153,35 @@ def run_game(context,url,tracks,axe_path=None,qr_path=None):
     year=deck[m['current']]['year'];seed=deck[p['cards'][0]]['year']
     index=0 if year<=seed else 1
     page.locator('.slot-button').nth(index).click()
-    expect(page.get_by_role('button',name='Revelar carta')).to_be_visible()
+    expect(page.get_by_role('button',name='Revelar carta',exact=True)).to_be_visible()
+    check_turn_layout(page);axe()
+    page.get_by_role('button',name='Desafiar',exact=True).click()
+    challenge=page.get_by_role('dialog',name='Desafiar · 1 ficha')
+    expect(challenge).to_be_visible()
     axe()
+    challenge.get_by_role('button',name='Desafiar · 1 ficha',exact=True).click()
+    expect(challenge).not_to_be_visible()
+    assert len(saved(page)['match']['challenges'])==1
+    expect(page.get_by_role('button',name='Cambiar posición')).to_be_disabled()
+    check_turn_layout(page)
+
     page.get_by_role('button',name='Revelar carta').click()
     expect(page.get_by_role('heading',name=deck[m['current']]['title'],exact=True)).to_be_visible()
     page.get_by_label('Artista y título acertados').check()
-    axe()
+    check_turn_layout(page);axe()
     page.get_by_role('button',name='Comprobar colocación').click()
     done=saved(page);assert done['match']['result']['wonBy']==p['id']
     assert len(done['match']['players'][m['turn']]['cards'])==2
     assert done['match']['players'][m['turn']]['tokens']==p['tokens']+1
+    check_turn_layout(page)
     page.get_by_role('button',name='Siguiente turno').click()
     next_state=saved(page);assert next_state['match']['turn']==(m['turn']+1)%2
     assert next_state['match']['current']!=m['current']
-    check_turn_color(next_state['match']);axe()
+    check_turn_color(next_state['match']);check_turn_layout(page);axe()
     # Cross-tab, no stale write. The browser reloads its persisted state.
     stale=context.new_page();stale.goto(url)
     page.get_by_role('button',name='Código QR').click()
+    page.get_by_role('dialog',name='Código QR').get_by_role('button',name='Cerrar').click()
     expect(stale.get_by_text('Otra ventana cambió los datos')).to_be_visible()
     expect(stale.get_by_role('button',name='Código QR')).to_be_disabled()
     stale.once('dialog',lambda d:d.accept())
@@ -179,12 +213,14 @@ def run_game(context,url,tracks,axe_path=None,qr_path=None):
     backup.get_by_role('button',name='Restaurar copia',exact=True).click()
     assert saved(page)['match']['current']==next_state['match']['current']
     page.get_by_role('button',name='Juego',exact=True).click()
-    page.get_by_role('button',name='Finalizar partida',exact=True).click()
+    page.get_by_role('button',name='Opciones',exact=True).click()
+    page.get_by_role('dialog',name='Opciones de partida').get_by_role('button',name='Finalizar partida',exact=True).click()
     modal=page.get_by_role('dialog',name='¿Dar por terminada la partida?')
     expect(modal).to_be_visible()
     page.keyboard.press('Escape')
     expect(modal).not_to_be_visible()
-    page.get_by_role('button',name='Finalizar partida',exact=True).click()
+    page.get_by_role('button',name='Opciones',exact=True).click()
+    page.get_by_role('dialog',name='Opciones de partida').get_by_role('button',name='Finalizar partida',exact=True).click()
     modal.get_by_role('button',name='Finalizar partida').click()
     expect(page.get_by_role('heading',name='Partida finalizada')).to_be_visible()
     page.get_by_role('button',name='Nueva partida').click()
