@@ -20,6 +20,11 @@
 - Buscador de títulos, artistas o años (ignora tildes), filtros por década y estado, paginación de 30 canciones y estado vacío.
 - Componente de catálogo independiente; no modifica el orden de partida ni el historial.
 
+## 02:00 — partidas de duración configurable
+- Sesiones de 10, 20, 50 canciones o todo el mazo (comportamiento original por defecto). El límite se adapta a las canciones pendientes.
+- El resumen distingue entre fin de partida y mazo agotado, permite jugar otra sesión y muestra canciones pendientes.
+- No se consumen canciones que no se hayan usado. Se conserva el formato de estado y copia de seguridad.
+
 ## Pendientes para rondas posteriores
 - Separar componentes de App y unificar utilidades; revisar tamaño y sincronización de persistencia.
 - Mejorar accesibilidad de confirmaciones, navegación y anuncios de estado; revisar organización de formularios de biblioteca.

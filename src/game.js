@@ -128,9 +128,10 @@ export function shuffle(items, random = Math.random) {
   return values;
 }
 
-export function newGame(deck, random = Math.random, used = []) {
+export function newGame(deck, random = Math.random, used = [], limit = Infinity) {
+  if (limit !== Infinity && (!Number.isSafeInteger(limit) || limit < 1)) throw new Error('Duración de partida inválida.');
   const consumed = new Set(used);
-  const order = shuffle([...new Set(deck.tracks.map(t => t.id))].filter(id => !consumed.has(id)), random);
+  const order = shuffle([...new Set(deck.tracks.map(t => t.id))].filter(id => !consumed.has(id)), random).slice(0,limit);
   if (!order.length) throw new Error('No quedan canciones pendientes en este mazo.');
   return { deckId: deck.id, order, index: 0, revealed: false, results: [] };
 }
@@ -162,8 +163,8 @@ export function recordCurrentTrack(state) {
   if(old.includes(id))return state;
   return {...state,history:{...state.history,[game.deckId]:[...old,id]}};
 }
-export function startGame(state,deck,random=Math.random) {
-  return {...state,selectedId:deck.id,game:newGame(deck,random,usedTracks(state,deck.id))};
+export function startGame(state,deck,random=Math.random,limit=Infinity) {
+  return {...state,selectedId:deck.id,game:newGame(deck,random,usedTracks(state,deck.id),limit)};
 }
 export function revealCurrentRound(state) {
   return {...recordCurrentTrack(state),game:revealRound(state.game)};

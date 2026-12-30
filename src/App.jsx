@@ -2,6 +2,7 @@ import { useEffect, useMemo, useRef, useState } from 'react';
 import QRCode from 'qrcode';
 import BackupPanel from './components/BackupPanel.jsx';
 import TrackBrowser from './components/TrackBrowser.jsx';
+import RoundLength from './components/RoundLength.jsx';
 import { readState, freshState, STORAGE_KEY, startGame, recordCurrentTrack, revealCurrentRound, finishCurrentRound, resetDeckHistory, deckProgress, usedTracks, normalizeTrack, importTracks, csvTemplate, hostTrack } from './game.js';
 
 const isBuiltIn=id=>['demo','legacy','hits','generacion1966'].includes(id);
@@ -36,7 +37,7 @@ function QR({ url, host=false }) {
   return <div className="qr-box">{img ? <img src={img} width="224" height="224" alt="Código QR para preparar esta canción" /> : <p>{error?'No se pudo generar el QR. Copia el enlace.':'Preparando QR…'}</p>}<p>{host?'Escanéalo con el móvil de quien pone la música. Allí verá el texto de búsqueda en Qobuz.':'Escanéalo desde el móvil que reproducirá la canción. No mires la pantalla de Qobuz si estás jugando.'}</p></div>;
 }
 
-function Library({ state, update, onBack, onStart }) {
+function Library({ state, update, onBack, onStart, roundLength, setRoundLength }) {
   const deck = state.decks.find(d=>d.id===state.selectedId) || state.decks[0];
   const progress=deckProgress(state,deck);
   const playedIds=useMemo(()=>new Set(usedTracks(state,deck.id)),[state.history,deck.id]);
@@ -84,6 +85,7 @@ function Library({ state, update, onBack, onStart }) {
       const stats=deckProgress(state,d);
       return <button key={d.id} type="button" className={`deck ${d.id===deck.id?'selected':''}`} aria-pressed={d.id===deck.id} onClick={()=>select(d.id)}><span className="deck-card-content"><strong>{d.name}</strong><small>{d.id==='demo'?'Solo demostración':d.id==='generacion1966'?'España, clásicos de tu generación':isBuiltIn(d.id)?'Modo DJ':'Mazo personal'}</small><span className="deck-card-progress"><span>{stats.remaining} de {stats.total} pendientes</span><span className="deck-mini-bar" aria-hidden="true"><span style={{width:`${stats.total?100*stats.used/stats.total:0}%`}}/></span></span></span><span className="radio-dot" aria-hidden="true"/></button>
     })}</div>
+      <RoundLength value={roundLength} onChange={setRoundLength} remaining={progress.remaining}/>
       <div className="row wrap"><button className="primary" disabled={!progress.remaining} onClick={()=>onStart(deck)}>Jugar este mazo <Icon name="next"/></button><button className="secondary" aria-expanded={showTracks} aria-controls={showTracks?'track-browser':undefined} onClick={()=>setShowTracks(!showTracks)}>{showTracks?'Ocultar canciones':'Ver canciones'}</button>{!isBuiltIn(deck.id)&&<button className="text-button danger" onClick={deleteDeck}>Eliminar mazo</button>}</div>
       <div className="deck-history"><div><strong>{progress.remaining} pendientes</strong><small>{progress.used} de {progress.total} utilizadas</small></div><button className="secondary" disabled={!progress.used} onClick={resetUsed}>Reiniciar canciones reproducidas</button></div>
       {!progress.remaining&&<p className="hint">{progress.total?'Has usado todas las canciones. Reinicia el historial de este mazo para volver a jugar.':'Añade canciones a este mazo para jugar.'}</p>}
@@ -107,6 +109,7 @@ function Library({ state, update, onBack, onStart }) {
 function Game(){
   const [state,setState]=useState(()=>{try{return readState(window.localStorage);}catch{return freshState();}});
   const [view,setView]=useState('game');
+  const [roundLength,setRoundLength]=useState(()=>[10,20,50].includes(state.game?.order.length)?String(state.game.order.length):'all');
   const [qr,setQr]=useState(false);
   const [status,setStatus]=useState('');
   const [storageError,setStorageError]=useState(false);
@@ -127,7 +130,7 @@ function Game(){
   const counts=useMemo(()=>({correct:game?.results.filter(r=>r.outcome==='correct').length||0,incorrect:game?.results.filter(r=>r.outcome==='incorrect').length||0,skipped:game?.results.filter(r=>r.outcome==='skipped').length||0}),[game]);
   useEffect(()=>{try{localStorage.setItem(STORAGE_KEY,JSON.stringify(state));setStorageError(false);}catch{setStorageError(true);}},[state]);
   useEffect(()=>{setQr(false);setStatus('');},[track?.id,view]);
-  function start(deck){if(!deckProgress(state,deck).remaining){setView('library');return;}if(game&&game.index<game.order.length&&!window.confirm('¿Empezar una partida nueva? Se reinicia la puntuación, pero se conservan las canciones utilizadas.'))return;setState(s=>startGame(s,deck));setView('game');}
+  function start(deck){if(!deckProgress(state,deck).remaining){setView('library');return;}if(game&&game.index<game.order.length&&!window.confirm('¿Empezar una partida nueva? Se reinicia la puntuación, pero se conservan las canciones utilizadas.'))return;setState(s=>startGame(s,deck,Math.random,roundLength==='all'?Infinity:Number(roundLength)));setView('game');}
   function end(outcome){setState(s=>finishCurrentRound(s,outcome));}
   function consume(){setState(recordCurrentTrack);}
   async function copy(){consume();try{await navigator.clipboard.writeText((track.url||hostUrl(track.id)));setStatus('Enlace copiado.');}catch{setStatus('No se pudo copiar. Mantén pulsado el botón de reproducción o preparación para compartir el enlace.');}}
@@ -136,7 +139,7 @@ function Game(){
   return <div className="app">
     <header className="topbar"><div className="top-inner"><button className="brand" onClick={()=>setView('game')} aria-label="HitsterBrainz inicio"><img src={import.meta.env.BASE_URL+"favicon.svg"} alt=""/><span>hitsterbrainz<span className="brand-dot">.</span></span><sup>2.0.0</sup></button><button className="secondary nav-btn" onClick={()=>setView(view==='library'?'game':'library')}><Icon name="menu" size={18}/>{view==='library'?'Partida':'Mis mazos'}</button></div></header>
     {storageError&&<p className="storage-warning" role="alert">No se puede guardar en este navegador. Exporta tus mazos antes de cerrar.</p>}
-    {view==='library'?<Library state={state} update={setState} onBack={()=>setView('game')} onStart={start}/>:<main className={`shell game-shell ${!game?'home-shell':''}`}>
+    {view==='library'?<Library state={state} update={setState} onBack={()=>setView('game')} onStart={start} roundLength={roundLength} setRoundLength={setRoundLength}/>:<main className={`shell game-shell ${!game?'home-shell':''}`}>
       {!game?<><section className="welcome welcome-layout">
         <div className="welcome-copy">
           <span className="eyebrow"><span className="live-dot"/> EL JUEGO DE TU MÚSICA</span>
@@ -149,7 +152,8 @@ function Game(){
           <h2>{selected.name}</h2>
           <div className="deck-preview-count"><strong>{deckProgress(state,selected).remaining}</strong><span>de {selected.tracks.length}<br/>canciones pendientes</span></div>
           <div className="deck-preview-bar" role="progressbar" aria-label="Canciones utilizadas" aria-valuemin={0} aria-valuemax={selected.tracks.length||1} aria-valuenow={deckProgress(state,selected).used}><span style={{width:`${selected.tracks.length?deckProgress(state,selected).used/selected.tracks.length*100:0}%`}}/></div>
-          {!deckProgress(state,selected).remaining&&<p className="hint">Mazo agotado. Reinicia su historial en Mis mazos.</p>}
+          {!deckProgress(state,selected).remaining&&<p className="hint">{selected.tracks.length?'Mazo agotado. Reinicia su historial en Mis mazos.':'Añade canciones a este mazo desde Mis mazos.'}</p>}
+          <RoundLength value={roundLength} onChange={setRoundLength} remaining={deckProgress(state,selected).remaining}/>
           <div className="welcome-actions"><button className="primary large" onClick={()=>start(selected)} disabled={!deckProgress(state,selected).remaining}>Empezar partida <Icon name="next"/></button><button className="secondary large" onClick={()=>setView('library')}>Cambiar de mazo</button></div>
           {!installed&&installPrompt&&<button className="text-button install-link" onClick={installApp}>Instalar app en este dispositivo</button>}
         </section>
@@ -161,7 +165,11 @@ function Game(){
           <div><span className="step-icon"><Icon name="next"/></span><strong>2. Escucha</strong><span>Reproduce la canción en Qobuz y adivina.</span></div>
           <div><span className="step-icon"><Icon name="eye"/></span><strong>3. Revela</strong><span>Descubre la respuesta y suma un acierto.</span></div>
         </div>
-      </section></>:completed?<section className="panel complete"><span className="eyebrow">FIN DE PARTIDA</span><div className="big-score">{counts.correct}<span>/{game.order.length}</span></div><h1>¡Mazo completado!</h1><p>{counts.incorrect} falladas · {counts.skipped} saltadas · {game.order.length} rondas.</p><div className="row wrap centered"><button className="primary large" onClick={()=>setView('library')}>Revisar mazos e historial</button></div></section>:track?<>
+      </section></>:completed?<section className="panel complete"><span className="eyebrow">FIN DE PARTIDA</span><div className="big-score">{counts.correct}<span>/{game.order.length}</span></div><h1>{deckProgress(state,activeDeck).remaining?'¡Partida completada!':'¡Mazo completado!'}</h1><p>{counts.incorrect} falladas · {counts.skipped} saltadas · {game.order.length} rondas.</p>
+      <div className="complete-next"><strong>{activeDeck.name}</strong><p>{deckProgress(state,activeDeck).remaining} canciones pendientes. Las pistas utilizadas quedan guardadas.</p>
+        {deckProgress(state,activeDeck).remaining>0&&<><RoundLength value={roundLength} onChange={setRoundLength} remaining={deckProgress(state,activeDeck).remaining}/><button className="primary large" onClick={()=>start(activeDeck)}>Otra partida <Icon name="next"/></button></>}
+        <button className="secondary large" onClick={()=>setView('library')}>Revisar mazos e historial</button>
+      </div></section>:track?<>
       <div className="round-meta"><div><span className="eyebrow">RONDA {String(game.index+1).padStart(2,'0')} / {String(game.order.length).padStart(2,'0')}</span><h2>{activeDeck.name}</h2></div><div className="score-pill"><span>ACIERTOS</span><strong>{counts.correct}</strong></div></div><div className="progress-track" role="progressbar" aria-label="Rondas completadas" aria-valuemin={0} aria-valuemax={game.order.length} aria-valuenow={game.index}><span style={{width:`${game.index/game.order.length*100}%`}}/></div>
       <section className={`round-card ${game.revealed?'revealed':''}`}>
         <div className="card-label"><span className="live-dot"/> {game.revealed?'RESPUESTA':'CANCIÓN SECRETA'}</div>
