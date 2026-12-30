@@ -1,8 +1,6 @@
 import { useEffect, useState } from 'react';
-import { hostTrack } from './game.js';
 import { LARGE_TEXT_KEY, readLargeText, saveLargeText } from './display.js';
-import Host from './components/Host.jsx';
-import GameScreen from './components/GameScreen.jsx';
+import TimelineApp from './components/TimelineApp.jsx';
 
 export default function App() {
   const [largeText, setLargeText] = useState(() => {
@@ -26,10 +24,5 @@ export default function App() {
     } catch {}
     setLargeText(next);
   }
-  const host = new URLSearchParams(window.location.search).get('host');
-  return host ? (
-    <Host track={hostTrack(host)} largeText={largeText} onToggleText={toggle} />
-  ) : (
-    <GameScreen largeText={largeText} onToggleText={toggle} />
-  );
+  return <TimelineApp largeText={largeText} onToggleText={toggle} />;
 }

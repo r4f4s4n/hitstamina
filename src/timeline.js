@@ -1,0 +1,243 @@
+import { shuffle } from './game.js';
+import { playbackLink } from './youtube.js';
+
+export const MODES = { original: 'Original', pro: 'Pro', expert: 'Experto', coop: 'Cooperativo' };
+export const playable = (track) => Number.isInteger(track.year) && track.year >= 1000;
+export const pending = (state, deck) => {
+  const used = new Set(state.history?.[deck.id] || []);
+  return deck.tracks.filter((t) => playable(t) && !used.has(t.id));
+};
+export const deckFor = (state) => state.decks.find((d) => d.id === state.match?.deckId);
+export const byId = (deck, id) => deck?.tracks.find((t) => t.id === id);
+export const activePlayer = (match) => match.players[match.turn];
+export const validSlot = (cards, slot, track, deck) => {
+  if (!Number.isInteger(slot) || slot < 0 || slot > cards.length || !playable(track)) return false;
+  const left = slot ? byId(deck, cards[slot - 1])?.year : -Infinity;
+  const right = slot < cards.length ? byId(deck, cards[slot])?.year : Infinity;
+  return left <= track.year && track.year <= right;
+};
+const ordered = (cards, track, deck) => {
+  const i = cards.findIndex((id) => byId(deck, id).year > track.year);
+  return i < 0 ? [...cards, track.id] : [...cards.slice(0, i), track.id, ...cards.slice(i)];
+};
+export function markUsed(state, id = state.match?.current) {
+  const deck = deckFor(state);
+  if (!id || !byId(deck, id) || state.history[deck.id]?.includes(id)) return state;
+  return {
+    ...state,
+    history: { ...state.history, [deck.id]: [...(state.history[deck.id] || []), id] },
+  };
+}
+const tokensFor = (mode, enabled) =>
+  mode === 'coop' ? 5 : mode === 'expert' ? 3 : mode === 'pro' ? 5 : enabled ? 2 : 0;
+export function startMatch(state, deck, config, random = Math.random) {
+  const coop = config.coop === true;
+  const input = coop ? [{ name: 'Equipo', mode: 'coop' }] : config.players;
+  if (!Array.isArray(input) || input.length < (coop ? 1 : 2) || input.length > 10)
+    throw Error('Elige entre 2 y 10 jugadores o equipos.');
+  const goal = Number(config.goal || 10);
+  if (!Number.isInteger(goal) || goal < 3 || goal > 15) throw Error('Objetivo no válido.');
+  const ids = shuffle(
+    pending(state, deck)
+      .filter((t) => !config.directOnly || playbackLink(t).direct)
+      .map((t) => t.id),
+    random,
+  );
+  if (ids.length < input.length + goal - 1)
+    throw Error('No quedan suficientes canciones con año para iniciar esta partida.');
+  const players = input.map((p, i) => {
+    const mode = coop
+      ? 'coop'
+      : ['original', 'pro', 'expert'].includes(p.mode)
+        ? p.mode
+        : 'original';
+    return {
+      id: 'p' + i,
+      name:
+        String(p.name || 'Jugador ' + (i + 1))
+          .trim()
+          .slice(0, 40) || 'Jugador ' + (i + 1),
+      mode,
+      tokens: tokensFor(mode, config.tokens !== false),
+      cards: [ids[i]],
+    };
+  });
+  const turn = players.reduce(
+    (best, p, i) =>
+      byId(deck, p.cards[0]).year < byId(deck, players[best].cards[0]).year ? i : best,
+    0,
+  );
+  const match = {
+    deckId: deck.id,
+    players,
+    turn,
+    goal,
+    coop,
+    tokens: config.tokens !== false,
+    pile: ids.slice(players.length + 1),
+    current: ids[players.length],
+    phase: 'place',
+    slot: null,
+    challenges: [],
+    result: null,
+    winner: null,
+    reason: null,
+    round: 1,
+  };
+  let next = { ...state, selectedId: deck.id, match };
+  for (const p of players) next = markUsed(next, p.cards[0]);
+  return next;
+}
+export function lockSlot(state, slot) {
+  const m = state.match;
+  if (
+    m?.phase !== 'place' ||
+    !Number.isInteger(slot) ||
+    slot < 0 ||
+    slot > activePlayer(m).cards.length
+  )
+    return state;
+  return { ...state, match: { ...m, slot, phase: 'challenge' } };
+}
+export function undoSlot(state) {
+  const m = state.match;
+  if (m?.phase !== 'challenge' || m.challenges.length) return state;
+  return { ...state, match: { ...m, slot: null, phase: 'place' } };
+}
+export function addChallenge(state, playerId, slot) {
+  const m = state.match;
+  if (
+    m?.phase !== 'challenge' ||
+    m.coop ||
+    playerId === activePlayer(m).id ||
+    slot === m.slot ||
+    !Number.isInteger(slot) ||
+    slot < 0 ||
+    slot > activePlayer(m).cards.length ||
+    m.challenges.some((c) => c.playerId === playerId || c.slot === slot)
+  )
+    return state;
+  const p = m.players.find((p) => p.id === playerId);
+  if (!p || p.tokens < 1) return state;
+  return {
+    ...state,
+    match: {
+      ...m,
+      players: m.players.map((x) => (x.id === playerId ? { ...x, tokens: x.tokens - 1 } : x)),
+      challenges: [...m.challenges, { playerId, slot }],
+    },
+  };
+}
+export function revealCard(state) {
+  const m = state.match;
+  if (m?.phase !== 'challenge') return state;
+  const used = markUsed(state);
+  return { ...used, match: { ...m, phase: 'reveal' } };
+}
+const knowledgeOk = (mode, k) =>
+  mode === 'original' ||
+  mode === 'coop' ||
+  (k?.identity === true && (mode !== 'expert' || k?.year === true));
+const finish = (m, winner, reason) => ({ ...m, phase: 'finished', winner, reason });
+const winnerOf = (m) => m.players.find((p) => p.cards.length >= m.goal);
+export function resolveCard(state, knowledge = {}) {
+  const m = state.match,
+    deck = deckFor(state);
+  if (m?.phase !== 'reveal' || !deck) return state;
+  const track = byId(deck, m.current),
+    player = activePlayer(m);
+  const correctSlot = validSlot(player.cards, m.slot, track, deck);
+  const playerWon = correctSlot && knowledgeOk(player.mode, knowledge[player.id]);
+  const stealer = playerWon
+    ? null
+    : m.challenges.find(
+        (c) =>
+          validSlot(player.cards, c.slot, track, deck) &&
+          knowledgeOk(m.players.find((p) => p.id === c.playerId).mode, knowledge[c.playerId]),
+      );
+  const wonBy = playerWon ? player.id : stealer?.playerId || null;
+  let players = m.players.map((p) => {
+    const token =
+      p.id === player.id && p.mode === 'original' && m.tokens && knowledge[p.id]?.identity === true
+        ? Math.min(5, p.tokens + 1)
+        : p.tokens;
+    return {
+      ...p,
+      tokens: m.coop && !wonBy ? Math.max(0, token - 1) : token,
+      cards: p.id === wonBy ? ordered(p.cards, track, deck) : p.cards,
+    };
+  });
+  let next = {
+    ...m,
+    players,
+    phase: 'result',
+    result: { wonBy, correctSlot, playerWon, trackId: track.id },
+  };
+  const winner = winnerOf(next);
+  if (winner) next = finish(next, winner.id, 'goal');
+  else if (m.coop && !players[0].tokens) next = finish(next, null, 'tokens');
+  return { ...state, match: next };
+}
+function drawNext(state, nextTurn) {
+  const m = state.match;
+  if (!m.pile.length) return { ...state, match: finish(m, null, 'exhausted') };
+  return {
+    ...state,
+    match: {
+      ...m,
+      turn: nextTurn,
+      current: m.pile[0],
+      pile: m.pile.slice(1),
+      phase: 'place',
+      slot: null,
+      challenges: [],
+      result: null,
+      round: m.round + 1,
+    },
+  };
+}
+export function nextTurn(state) {
+  const m = state.match;
+  if (m?.phase !== 'result') return state;
+  return drawNext(state, (m.turn + 1) % m.players.length);
+}
+// Skipping with a token replaces the card during the same turn. A technical
+// failure can be reported separately and never charges a token.
+export function skipCard(state, technical = false) {
+  const m = state.match,
+    p = m && activePlayer(m);
+  if (m?.phase !== 'place' || (!technical && (m.coop || p.tokens < 1))) return state;
+  let next = markUsed(state);
+  if (!technical)
+    next = {
+      ...next,
+      match: {
+        ...m,
+        players: m.players.map((x) => (x.id === p.id ? { ...x, tokens: x.tokens - 1 } : x)),
+      },
+    };
+  return drawNext(next, m.turn);
+}
+export function buyCard(state, playerId) {
+  const m = state.match,
+    deck = deckFor(state),
+    p = m?.players.find((x) => x.id === playerId);
+  if (m?.phase !== 'place' || m.coop || !p || p.tokens < 3 || !m.pile.length) return state;
+  const track = byId(deck, m.pile[0]);
+  let next = markUsed(state, track.id);
+  const players = m.players.map((x) =>
+    x.id === p.id ? { ...x, tokens: x.tokens - 3, cards: ordered(x.cards, track, deck) } : x,
+  );
+  const updated = { ...m, players, pile: m.pile.slice(1) };
+  const winner = winnerOf(updated);
+  return { ...next, match: winner ? finish(updated, winner.id, 'goal') : updated };
+}
+export function endMatch(state) {
+  const m = state.match;
+  return !m || m.phase === 'finished' ? state : { ...state, match: finish(m, null, 'ended') };
+}
+export function clearHistory(state, id) {
+  const history = { ...state.history };
+  delete history[id];
+  return { ...state, history, match: state.match?.deckId === id ? null : state.match };
+}

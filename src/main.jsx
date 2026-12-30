@@ -8,3 +8,4 @@ import {registerServiceWorker} from './pwa.js';
 registerServiceWorker();
 
 import './layout.css';
+import './timeline.css';

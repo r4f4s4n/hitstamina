@@ -1,0 +1,164 @@
+import { useEffect, useRef, useState } from 'react';
+import { useV3State } from '../useV3State.js';
+import { startMatch } from '../timeline.js';
+import { downloadFile } from '../browser.js';
+import { exportV3 } from '../v3state.js';
+import DisplayToggle from './DisplayToggle.jsx';
+import PwaStatus from './PwaStatus.jsx';
+import TimelineSetup from './TimelineSetup.jsx';
+import TimelineGame from './TimelineGame.jsx';
+import TimelineLibrary from './TimelineLibrary.jsx';
+
+export default function TimelineApp({ largeText, onToggleText }) {
+  const { state, update, storageError, conflict, syncRevision, reloadLatest } = useV3State();
+  const [view, setView] = useState(() => (state.match ? 'game' : 'setup'));
+  const [install, setInstall] = useState(null);
+  const [libraryBack, setLibraryBack] = useState('setup');
+  useEffect(() => {
+    const before = (e) => {
+      e.preventDefault();
+      setInstall(e);
+    };
+    const after = () => setInstall(null);
+    window.addEventListener('beforeinstallprompt', before);
+    window.addEventListener('appinstalled', after);
+    return () => {
+      window.removeEventListener('beforeinstallprompt', before);
+      window.removeEventListener('appinstalled', after);
+    };
+  }, []);
+  const lastView = useRef(view);
+  useEffect(() => {
+    if (lastView.current !== view) {
+      lastView.current = view;
+      window.scrollTo({ top: 0, behavior: 'instant' });
+      document.getElementById('screen-heading')?.focus({ preventScroll: true });
+    }
+  }, [view]);
+  function home() {
+    setView(state.match ? 'game' : 'setup');
+  }
+  function openLibrary() {
+    setLibraryBack(view);
+    setView('library');
+  }
+  function backFromLibrary() {
+    setView(libraryBack === 'game' && state.match ? 'game' : 'setup');
+  }
+  function start(deck, config) {
+    if (
+      state.match &&
+      state.match.phase !== 'finished' &&
+      !window.confirm(
+        '¿Empezar una partida nueva? Se conservará el historial, pero se sustituirá la partida actual.',
+      )
+    )
+      return;
+    if (update((s) => startMatch(s, deck, config))) setView('game');
+  }
+  return (
+    <div className={'app timeline-app' + (largeText ? ' reading-mode' : '')}>
+      <a className="skip-link" href="#main-content">
+        Saltar al contenido
+      </a>
+      <header className="topbar">
+        <div className="top-inner">
+          <button className="brand" aria-label="HitsterBrainz. 3.0.0, inicio" onClick={home}>
+            <img src={import.meta.env.BASE_URL + 'favicon.svg'} alt="" />
+            <span>
+              hitsterbrainz<span className="brand-dot">.</span>
+            </span>
+            <sup>3.0.0</sup>
+          </button>
+          <div className="top-controls">
+            <DisplayToggle largeText={largeText} onToggle={onToggleText} />
+            <button
+              className="secondary nav-btn"
+              onClick={() => (view === 'library' ? backFromLibrary() : openLibrary())}
+            >
+              {view === 'library' ? 'Juego' : 'Mis mazos'}
+            </button>
+          </div>
+        </div>
+      </header>
+      <PwaStatus />
+      {conflict && (
+        <section className="pwa-banner storage-conflict">
+          <div role="alert">
+            <strong>Otra ventana cambió los datos</strong>
+            <span>Para proteger tus cartas, carga los datos guardados antes de continuar.</span>
+          </div>
+          <div className="conflict-actions">
+            <button
+              className="secondary"
+              onClick={() => downloadFile('hitsterbrainz-copia-ventana.json', exportV3(state))}
+            >
+              Copia de esta ventana
+            </button>
+            <button
+              className="primary"
+              onClick={() => {
+                if (window.confirm('¿Cargar los últimos datos guardados?') && reloadLatest())
+                  setView('game');
+              }}
+            >
+              Cargar datos guardados
+            </button>
+          </div>
+        </section>
+      )}
+      {storageError && (
+        <p role="alert" className="storage-warning">
+          No se puede guardar. Descarga una copia antes de cerrar.
+        </p>
+      )}
+      {view === 'library' ? (
+        <TimelineLibrary
+          key={syncRevision}
+          state={state}
+          update={update}
+          blocked={conflict}
+          onBack={backFromLibrary}
+        />
+      ) : view === 'game' && state.match ? (
+        <TimelineGame
+          key={syncRevision + ':' + state.match.deckId}
+          state={state}
+          update={update}
+          blocked={conflict}
+          onLibrary={openLibrary}
+          onSetup={() => setView('setup')}
+        />
+      ) : (
+        <TimelineSetup
+          state={state}
+          update={update}
+          onStart={start}
+          onLibrary={openLibrary}
+          blocked={conflict}
+        />
+      )}
+      {install && (
+        <button
+          className="secondary install-pwa"
+          onClick={async () => {
+            try {
+              await install.prompt();
+              await install.userChoice;
+            } finally {
+              setInstall(null);
+            }
+          }}
+        >
+          Instalar app
+        </button>
+      )}
+      <footer>
+        <span>HITSTERBRAINZ 3.0.0</span>
+        <span>
+          Reproducción externa en YouTube Music · Proyecto independiente · Sin audio alojado
+        </span>
+      </footer>
+    </div>
+  );
+}
