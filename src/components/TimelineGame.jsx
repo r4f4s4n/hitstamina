@@ -30,11 +30,11 @@ const gapLabel = (deck, cards, i) =>
     : i === cards.length
       ? `Después de ${yearOf(deck, cards.at(-1))}`
       : `Entre ${yearOf(deck, cards[i - 1])} y ${yearOf(deck, cards[i])}`;
-function KnownCard({ track }) {
+function KnownCard({ track, opening = false }) {
   return (
     <article className="time-card">
       <strong>{track.year}</strong>
-      <span>{track.title}</span>
+      {opening ? <h2 className="opening-card-title" id="screen-heading" tabIndex={-1}>{track.title}</h2> : <span>{track.title}</span>}
       <small>{track.artist}</small>
     </article>
   );
@@ -438,6 +438,35 @@ function GameToolbar({ match, deck, update, blocked, onFinish }) {
   );
 }
 
+// The seed is reserved in state but must never expose its metadata before
+// revealing. Show its place in the team's line without any placement slots.
+function WarmupTimeline({ track, revealing }) {
+  return (
+    <section className="timeline-panel warmup-timeline" aria-label="Tu línea temporal">
+      <div className="timeline-title">
+        <h2>Tu línea temporal</h2>
+        <small>Primera carta</small>
+      </div>
+      <div className="opening-track">
+        {revealing ? <KnownCard track={track} opening /> : (
+          <article className="time-card opening-card-back" aria-label="Carta 0 boca abajo">
+            <span className="opening-card-label">CARTA 0</span>
+            <strong className="opening-card-question" aria-hidden="true">?</strong>
+            <small>Tu primera carta</small>
+          </article>
+        )}
+      </div>
+      <div className="opening-caption">
+        {revealing ? (
+          <><strong>¿Habéis acertado artista y título antes de revelar?</strong><p>La carta se añade a vuestra línea en ambos casos.</p></>
+        ) : (
+          <><strong>Gana tu segunda ficha</strong><p>Acertad artista y título. Esta carta será vuestra en cualquier caso.</p></>
+        )}
+      </div>
+    </section>
+  );
+}
+
 function WarmupRound({ match, deck, update, blocked, finishControl }) {
   const player = activePlayer(match);
   const track = byId(deck, activeSongId(match));
@@ -455,28 +484,10 @@ function WarmupRound({ match, deck, update, blocked, finishControl }) {
         <div className="turn-chip"><strong>◆ {player.tokens}</strong><span>ficha</span></div>
       </div>
       <PlayerStrip match={match} deck={deck} />
-      {!revealing ? (
-        <>
-          <section className="panel warmup-intro">
-            <h2>Gana tu segunda ficha</h2>
-            <p>Acertad artista y título para ganar otra ficha. La carta será vuestra en cualquier caso.</p>
-          </section>
-          <Playback key={track.id} track={track} blocked={blocked} warmup onUse={() => update(markUsed)} />
-          <button className="primary large wide" disabled={blocked} onClick={() => update(revealWarmup)}>
-            Revelar carta 0
-          </button>
-        </>
-      ) : (
-        <section className="panel reveal-panel warmup-answer">
-          <div className="game-answer">
-            <div className="game-answer-year"><div className="answer-year">{track.year}</div></div>
-            <div className="game-answer-copy">
-              <span className="eyebrow">VUESTRA PRIMERA CARTA</span>
-              <h2 id="screen-heading" tabIndex={-1}>{track.title}</h2>
-              <p>{track.artist}</p>
-            </div>
-          </div>
-          <p>¿Habéis acertado el artista y el título antes de revelar?</p>
+      {!revealing && <Playback key={track.id} track={track} blocked={blocked} warmup onUse={() => update(markUsed)} />}
+      <WarmupTimeline track={track} revealing={revealing} />
+      {revealing ? (
+        <div className="warmup-confirmations">
           <div className="warmup-actions">
             <button className="primary large wide" disabled={blocked} onClick={() => update((s) => resolveWarmup(s, true))}>
               ¡Sí! +1 ficha
@@ -485,10 +496,16 @@ function WarmupRound({ match, deck, update, blocked, finishControl }) {
               No, solo la carta
             </button>
           </div>
-          <p className="hint">La carta se añade a vuestra línea temporal en ambos casos.</p>
-        </section>
+          {finishControl}
+        </div>
+      ) : (
+        <div className="warmup-controls">
+          <button className="primary large wide" disabled={blocked} onClick={() => update(revealWarmup)}>
+            Revelar carta 0
+          </button>
+          {finishControl}
+        </div>
       )}
-      {finishControl}
     </main>
   );
 }

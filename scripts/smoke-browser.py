@@ -137,7 +137,16 @@ def run_game(context,url,tracks,axe_path=None,qr_path=None):
         warm=saved(page)['match']; seed=warm['players'][index]['cards'][0]
         expect(page.get_by_text(f"Hits · CARTA 0 · {index+1}/2",exact=True)).to_be_visible()
         expect(page.get_by_role('link',name='Abrir canción',exact=True)).to_have_attribute('href',deck[seed]['youtubeUrl'])
-        expect(page.locator('.timeline-panel')).to_have_count(0)
+        expect(page.locator('.warmup-timeline')).to_be_visible()
+        expect(page.locator('.opening-card-back')).to_be_visible()
+        expect(page.locator('.opening-card-back')).to_have_text('CARTA 0?Tu primera carta')
+        assert deck[seed]['title'] not in page.locator('.warmup-timeline').inner_text()
+        expect(page.locator('.warmup-timeline .slot-button')).to_have_count(0)
+        expect(page.locator('.warmup-timeline .opening-card-title')).to_have_count(0)
+        if page.viewport_size['height']>=720:
+            assert page.locator('.warmup-timeline').bounding_box()['height']>=180
+            control=page.locator('.warmup-controls').bounding_box()
+            assert page.viewport_size['height']-(control['y']+control['height'])<=25,control
         expect(page.get_by_role('progressbar').nth(index)).to_have_attribute('aria-valuenow','0')
         check_turn_layout(page);axe()
         if index==0:
@@ -151,6 +160,10 @@ def run_game(context,url,tracks,axe_path=None,qr_path=None):
             page.get_by_role('dialog',name='Código QR').get_by_role('button',name='Cerrar').click()
         page.get_by_role('button',name='Revelar carta 0').click()
         expect(page.get_by_role('heading',name=deck[seed]['title'],exact=True)).to_be_visible()
+        expect(page.locator('.warmup-timeline .time-card strong')).to_have_text(str(deck[seed]['year']))
+        expect(page.locator('.warmup-timeline .time-card small')).to_have_text(deck[seed]['artist'])
+        expect(page.locator('.opening-card-back')).to_have_count(0)
+        expect(page.get_by_role('progressbar').nth(index)).to_have_attribute('aria-valuenow','0')
         check_turn_layout(page);axe()
         if index==0:
             # Reload at the decision point: the answer and token count persist.

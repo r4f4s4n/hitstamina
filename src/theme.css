@@ -420,14 +420,14 @@
   .timeline-app.in-game .game-toolbar .reveal-timeline { display: inline-flex; }
 }
 @media (max-width: 700px) and (min-height: 720px) {
-  .timeline-app.in-game .phase-place .timeline-panel { padding: 12px; }
-  .timeline-app.in-game .phase-place .timeline-title { margin-bottom: 8px; }
-  .timeline-app.in-game .phase-place .timeline-title h2 { font-size: 19px; }
-  .timeline-app.in-game .phase-place .time-card { min-height: 122px; width: 140px; padding: 10px; }
-  .timeline-app.in-game .phase-place .time-card strong { font-size: 32px; }
-  .timeline-app.in-game .phase-place .time-card span { font-size: 14px; }
-  .timeline-app.in-game .phase-place .time-card small { font-size: 12px; }
-  .timeline-app.in-game .phase-place .slot-button { min-width: 52px; min-height: 78px; }
+  .timeline-app.in-game :is(.phase-place,.warmup-shell) .timeline-panel { padding: 12px; }
+  .timeline-app.in-game :is(.phase-place,.warmup-shell) .timeline-title { margin-bottom: 8px; }
+  .timeline-app.in-game :is(.phase-place,.warmup-shell) .timeline-title h2 { font-size: 19px; }
+  .timeline-app.in-game :is(.phase-place,.warmup-shell) .time-card { min-height: 122px; width: 140px; padding: 10px; }
+  .timeline-app.in-game :is(.phase-place,.warmup-shell) .time-card strong { font-size: 32px; }
+  .timeline-app.in-game :is(.phase-place,.warmup-shell) .time-card span { font-size: 14px; }
+  .timeline-app.in-game :is(.phase-place,.warmup-shell) .time-card small { font-size: 12px; }
+  .timeline-app.in-game :is(.phase-place,.warmup-shell) .slot-button { min-width: 52px; min-height: 78px; }
 }
 
 /* Use the screen height rather than choosing permanently small cards.
@@ -440,54 +440,54 @@
   .timeline-app.in-game .player-tokens { font-size: 12px; }
 }
 @media (max-width: 700px) and (min-height: 720px) {
-  .timeline-app.in-game .phase-place {
+  .timeline-app.in-game :is(.phase-place,.warmup-shell) {
     display: flex; flex-direction: column; gap: clamp(8px, 1.3dvh, 12px);
     padding: 13px 12px 14px;
   }
-  .timeline-app.in-game .phase-place > .match-heading,
-  .timeline-app.in-game .phase-place > .player-strip,
-  .timeline-app.in-game .phase-place > .music-panel,
-  .timeline-app.in-game .phase-place > .timeline-panel,
-  .timeline-app.in-game .phase-place > .game-toolbar { margin: 0; flex-shrink: 0; }
-  .timeline-app.in-game .phase-place .match-heading h1 { font-size: clamp(25px, 6.7vw, 35px); }
-  .timeline-app.in-game .phase-place .player-strip { padding-bottom: 4px; gap: 8px; }
-  .timeline-app.in-game .phase-place .player-score {
+  .timeline-app.in-game :is(.phase-place,.warmup-shell) > .match-heading,
+  .timeline-app.in-game :is(.phase-place,.warmup-shell) > .player-strip,
+  .timeline-app.in-game :is(.phase-place,.warmup-shell) > .music-panel,
+  .timeline-app.in-game :is(.phase-place,.warmup-shell) > .timeline-panel,
+  .timeline-app.in-game :is(.phase-place,.warmup-shell) > .game-toolbar { margin: 0; flex-shrink: 0; }
+  .timeline-app.in-game :is(.phase-place,.warmup-shell) .match-heading h1 { font-size: clamp(25px, 6.7vw, 35px); }
+  .timeline-app.in-game :is(.phase-place,.warmup-shell) .player-strip { padding-bottom: 4px; gap: 8px; }
+  .timeline-app.in-game :is(.phase-place,.warmup-shell) .player-score {
     min-height: clamp(112px, 16dvh, 148px);
     grid-template-columns: minmax(0, 1fr);
     grid-template-rows: minmax(min-content, 1fr) auto auto auto;
     align-content: stretch; align-items: start; gap: 5px;
     padding: 11px 12px; border-radius: 14px;
   }
-  .timeline-app.in-game .phase-place .player-name {
+  .timeline-app.in-game :is(.phase-place,.warmup-shell) .player-name {
     font-size: clamp(15px, 4vw, 18px); line-height: 1.18;
   }
-  .timeline-app.in-game .phase-place .player-name small { font-size: 12px; }
-  .timeline-app.in-game .phase-place .player-score strong { font-size: 28px; }
-  .timeline-app.in-game .phase-place .player-score strong small { font-size: 14px; }
-  .timeline-app.in-game .phase-place .player-tokens { font-size: 13px; }
-  .timeline-app.in-game .phase-place .player-progress { height: 4px; }
-  .timeline-app.in-game .phase-place .music-panel { padding: 12px; }
-  .timeline-app.in-game .phase-place .music-heading h2 { font-size: 19px; }
-  .timeline-app.in-game .phase-place .mini-record { width: 35px; height: 35px; flex-basis: 35px; font-size: 19px; }
-  .timeline-app.in-game .phase-place .music-controls a,
-  .timeline-app.in-game .phase-place .music-controls button { min-height: 50px; font-size: 14px; }
-  .timeline-app.in-game .phase-place > .timeline-panel {
+  .timeline-app.in-game :is(.phase-place,.warmup-shell) .player-name small { font-size: 12px; }
+  .timeline-app.in-game :is(.phase-place,.warmup-shell) .player-score strong { font-size: 28px; }
+  .timeline-app.in-game :is(.phase-place,.warmup-shell) .player-score strong small { font-size: 14px; }
+  .timeline-app.in-game :is(.phase-place,.warmup-shell) .player-tokens { font-size: 13px; }
+  .timeline-app.in-game :is(.phase-place,.warmup-shell) .player-progress { height: 4px; }
+  .timeline-app.in-game :is(.phase-place,.warmup-shell) .music-panel { padding: 12px; }
+  .timeline-app.in-game :is(.phase-place,.warmup-shell) .music-heading h2 { font-size: 19px; }
+  .timeline-app.in-game :is(.phase-place,.warmup-shell) .mini-record { width: 35px; height: 35px; flex-basis: 35px; font-size: 19px; }
+  .timeline-app.in-game :is(.phase-place,.warmup-shell) .music-controls a,
+  .timeline-app.in-game :is(.phase-place,.warmup-shell) .music-controls button { min-height: 50px; font-size: 14px; }
+  .timeline-app.in-game :is(.phase-place,.warmup-shell) > .timeline-panel {
     flex: 1 0 auto; min-height: 180px; display: flex; flex-direction: column;
   }
-  .timeline-app.in-game .phase-place .timeline-scroll {
+  .timeline-app.in-game :is(.phase-place,.warmup-shell) .timeline-scroll {
     flex: 1; display: flex; align-items: center; min-width: 0;
   }
-  .timeline-app.in-game .phase-place .timeline-row { flex: none; justify-content: center; }
-  .timeline-app.in-game .phase-place .time-card {
+  .timeline-app.in-game :is(.phase-place,.warmup-shell) .timeline-row { flex: none; justify-content: center; }
+  .timeline-app.in-game :is(.phase-place,.warmup-shell) .time-card {
     width: clamp(126px, 37vw, 158px);
     min-height: clamp(132px, 18dvh, 158px);
     padding: 11px; gap: 5px;
   }
-  .timeline-app.in-game .phase-place .time-card strong { font-size: clamp(32px, 8.5vw, 37px); }
-  .timeline-app.in-game .phase-place .time-card span { font-size: 14px; }
-  .timeline-app.in-game .phase-place .time-card small { font-size: 12px; }
-  .timeline-app.in-game .phase-place .slot-button { min-width: 54px; min-height: 84px; }
-  .timeline-app.in-game .phase-place .game-toolbar > button { min-height: 49px; font-size: 14px; }
+  .timeline-app.in-game :is(.phase-place,.warmup-shell) .time-card strong { font-size: clamp(32px, 8.5vw, 37px); }
+  .timeline-app.in-game :is(.phase-place,.warmup-shell) .time-card span { font-size: 14px; }
+  .timeline-app.in-game :is(.phase-place,.warmup-shell) .time-card small { font-size: 12px; }
+  .timeline-app.in-game :is(.phase-place,.warmup-shell) .slot-button { min-width: 54px; min-height: 84px; }
+  .timeline-app.in-game :is(.phase-place,.warmup-shell) .game-toolbar > button { min-height: 49px; font-size: 14px; }
 }
 
 /* The start flow is two self-contained views. Only the roster/catalogue
@@ -626,3 +626,62 @@
 .timeline-app .import-stat-grid div { background: #242015; border: 1px solid #665c45; border-radius: 10px; padding: 8px 4px; display: grid; text-align: center; gap: 4px; }
 .timeline-app .import-stat-grid strong { font-size: 22px; color: var(--accent); line-height: 1; }
 .timeline-app .import-stat-grid small { font-size: 11px; }
+
+/* Carta 0 has a genuine timeline, with an unrevealed seed at its centre.
+   The card is not a placement target: it is awarded regardless of the answer. */
+.timeline-app.in-game .warmup-shell { display: flex; flex-direction: column; gap: 7px; }
+.timeline-app.in-game .warmup-shell > .match-heading,
+.timeline-app.in-game .warmup-shell > .player-strip,
+.timeline-app.in-game .warmup-shell > .music-panel,
+.timeline-app.in-game .warmup-shell > .timeline-panel { margin: 0; flex-shrink: 0; }
+.timeline-app.in-game .warmup-shell > .warmup-timeline {
+  flex: 1 0 auto; min-height: 146px; display: flex; flex-direction: column; gap: 5px;
+}
+.timeline-app.in-game .opening-track {
+  flex: 1 0 auto; min-width: 0; display: flex; align-items: center; justify-content: center;
+  position: relative; padding: 5px 0;
+}
+.timeline-app.in-game .opening-track::before {
+  content: ''; position: absolute; left: 12%; right: 12%; top: 50%; height: 2px;
+  background: linear-gradient(90deg,transparent,var(--player-color),transparent);
+  opacity: .46; pointer-events: none;
+}
+.timeline-app.in-game .warmup-timeline .time-card {
+  position: relative; width: clamp(140px,44vw,205px); min-height: 104px; padding: 10px;
+}
+.timeline-app.in-game .warmup-timeline .time-card:not(.opening-card-back) { max-height: clamp(125px,30dvh,235px); overflow-y: auto; }
+.timeline-app.in-game .warmup-timeline .time-card.opening-card-back {
+  align-items: center; justify-content: space-between; text-align: center;
+  gap: 5px; background: linear-gradient(145deg,var(--player-light),var(--player-color) 56%,var(--player-shade));
+}
+.timeline-app.in-game .opening-card-label { letter-spacing: 1.4px; font-size: 11px; }
+.timeline-app.in-game .opening-card-question {
+  border-radius: 50%; border: 2px solid #19150f; color: #19150f;
+  display: grid; place-items: center; width: 40px; height: 40px; font-size: 30px;
+}
+.timeline-app.in-game .opening-card-title {
+  color: #18120e; margin: 0; font-size: 15px; line-height: 1.18; letter-spacing: 0; overflow-wrap: anywhere;
+}
+.timeline-app.in-game .opening-caption { text-align: center; color: var(--muted); font-size: 12px; line-height: 1.3; }
+.timeline-app.in-game .opening-caption strong { color: var(--player-color); display: block; font-size: 14px; margin-bottom: 3px; }
+.timeline-app.in-game .opening-caption p { margin: 0; }
+.timeline-app.in-game .warmup-controls, .timeline-app.in-game .warmup-confirmations { flex-shrink: 0; display: grid; gap: 6px; }
+.timeline-app.in-game .warmup-controls { grid-template-columns: minmax(0,1.65fr) minmax(0,1fr); align-items: stretch; }
+.timeline-app.in-game .warmup-controls > button,
+.timeline-app.in-game .warmup-confirmations .warmup-actions > button { margin: 0; min-height: 44px; padding: 7px 8px; font-size: 13px; line-height: 1.15; border-radius: 10px; }
+.timeline-app.in-game .warmup-controls .game-toolbar,
+.timeline-app.in-game .warmup-confirmations .game-toolbar { margin: 0; }
+.timeline-app.in-game .warmup-confirmations .warmup-actions { margin: 0; }
+@media (min-height: 720px) {
+  .timeline-app.in-game .warmup-shell { gap: clamp(8px,1.3dvh,12px); }
+  .timeline-app.in-game .warmup-shell > .warmup-timeline { min-height: 180px; }
+  .timeline-app.in-game .warmup-timeline .time-card { min-height: clamp(132px,19dvh,190px); padding: 12px; }
+  .timeline-app.in-game .opening-card-question { width: 58px; height: 58px; font-size: 40px; }
+  .timeline-app.in-game .opening-card-label { font-size: 12px; }
+  .timeline-app.in-game .opening-caption { font-size: 13px; }
+  .timeline-app.in-game .opening-caption strong { font-size: 16px; }
+  .timeline-app.in-game .opening-card-title { font-size: 17px; }
+  .timeline-app.in-game .warmup-controls > button,
+  .timeline-app.in-game .warmup-confirmations .warmup-actions > button,
+  .timeline-app.in-game .warmup-shell .game-toolbar > button { min-height: 49px; font-size: 14px; }
+}
