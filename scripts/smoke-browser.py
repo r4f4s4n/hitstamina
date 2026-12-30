@@ -86,7 +86,8 @@ def run_game(context,url,tracks,axe_path=None,qr_path=None):
     assert [p['color'] for p in m['players']]==['violet','mint']
     assert [p['name'] for p in m['players']]==[long_name,'Los Mejores']
     expect(page.locator('.match-heading h1')).to_have_text('Equipo '+m['players'][m['turn']]['name']+'.')
-    expect(page.locator('.player-name').nth(0)).to_contain_text('Equipo '+long_name)
+    expect(page.locator('.player-name').nth(0)).to_contain_text(long_name)
+    assert all(not name.startswith('Equipo ') for name in page.locator('.player-name').all_text_contents())
     assert m['phase']=='warmup' and m['turn']==0
     assert [p['tokens'] for p in m['players']]==[1,1]
     normal_id=m['current']
@@ -127,6 +128,10 @@ def run_game(context,url,tracks,axe_path=None,qr_path=None):
                 assert page.locator(selector).first.evaluate('(el)=>getComputedStyle(el).color')==rgb,selector
         assert rgb in page.locator('.timeline-panel .time-card').first.evaluate('(el)=>getComputedStyle(el).backgroundImage')
     check_turn_color(m);check_turn_layout(page)
+    if 720<=page.viewport_size['height'] and page.viewport_size['width']<=700:
+        assert page.locator('.player-score').first.bounding_box()['height']>=110
+        toolbar=page.locator('.game-toolbar').bounding_box()
+        assert page.viewport_size['height']-(toolbar['y']+toolbar['height'])<=25,toolbar
     page.get_by_role('button',name='Otras líneas').click()
     others=page.get_by_role('dialog',name='Otras líneas temporales')
     expect(others).to_be_visible()
@@ -258,7 +263,7 @@ def main():
         url=f'http://127.0.0.1:{server.server_port}/hitsterfy/'
         try:
             with sync_playwright() as pw:
-                for width,height in [(320,640),(390,844),(1280,900)]:
+                for width,height in [(320,640),(390,844),(412,846),(1280,900)]:
                     browser=pw.chromium.launch(headless=True,executable_path=args.browser_executable,args=args.browser_arg)
                     try:
                         context=browser.new_context(viewport={'width':width,'height':height})

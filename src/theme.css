@@ -429,3 +429,63 @@
   .timeline-app.in-game .phase-place .time-card small { font-size: 12px; }
   .timeline-app.in-game .phase-place .slot-button { min-width: 52px; min-height: 78px; }
 }
+
+/* Use the screen height rather than choosing permanently small cards.
+   The placement turn can expand freely; decision/reveal screens keep extra
+   room for their additional controls. */
+@media (max-width: 700px) and (min-height: 790px) {
+  .timeline-app.in-game .player-score { padding: 9px 10px; }
+  .timeline-app.in-game .player-name { font-size: 15px; }
+  .timeline-app.in-game .player-score strong { font-size: 24px; }
+  .timeline-app.in-game .player-tokens { font-size: 12px; }
+}
+@media (max-width: 700px) and (min-height: 720px) {
+  .timeline-app.in-game .phase-place {
+    display: flex; flex-direction: column; gap: clamp(8px, 1.3dvh, 12px);
+    padding: 13px 12px 14px;
+  }
+  .timeline-app.in-game .phase-place > .match-heading,
+  .timeline-app.in-game .phase-place > .player-strip,
+  .timeline-app.in-game .phase-place > .music-panel,
+  .timeline-app.in-game .phase-place > .timeline-panel,
+  .timeline-app.in-game .phase-place > .game-toolbar { margin: 0; flex-shrink: 0; }
+  .timeline-app.in-game .phase-place .match-heading h1 { font-size: clamp(25px, 6.7vw, 35px); }
+  .timeline-app.in-game .phase-place .player-strip { padding-bottom: 4px; gap: 8px; }
+  .timeline-app.in-game .phase-place .player-score {
+    min-height: clamp(112px, 16dvh, 148px);
+    grid-template-columns: minmax(0, 1fr);
+    grid-template-rows: minmax(min-content, 1fr) auto auto auto;
+    align-content: stretch; align-items: start; gap: 5px;
+    padding: 11px 12px; border-radius: 14px;
+  }
+  .timeline-app.in-game .phase-place .player-name {
+    font-size: clamp(15px, 4vw, 18px); line-height: 1.18;
+  }
+  .timeline-app.in-game .phase-place .player-name small { font-size: 12px; }
+  .timeline-app.in-game .phase-place .player-score strong { font-size: 28px; }
+  .timeline-app.in-game .phase-place .player-score strong small { font-size: 14px; }
+  .timeline-app.in-game .phase-place .player-tokens { font-size: 13px; }
+  .timeline-app.in-game .phase-place .player-progress { height: 4px; }
+  .timeline-app.in-game .phase-place .music-panel { padding: 12px; }
+  .timeline-app.in-game .phase-place .music-heading h2 { font-size: 19px; }
+  .timeline-app.in-game .phase-place .mini-record { width: 35px; height: 35px; flex-basis: 35px; font-size: 19px; }
+  .timeline-app.in-game .phase-place .music-controls a,
+  .timeline-app.in-game .phase-place .music-controls button { min-height: 50px; font-size: 14px; }
+  .timeline-app.in-game .phase-place > .timeline-panel {
+    flex: 1 0 auto; min-height: 180px; display: flex; flex-direction: column;
+  }
+  .timeline-app.in-game .phase-place .timeline-scroll {
+    flex: 1; display: flex; align-items: center; min-width: 0;
+  }
+  .timeline-app.in-game .phase-place .timeline-row { flex: none; justify-content: center; }
+  .timeline-app.in-game .phase-place .time-card {
+    width: clamp(126px, 37vw, 158px);
+    min-height: clamp(132px, 18dvh, 158px);
+    padding: 11px; gap: 5px;
+  }
+  .timeline-app.in-game .phase-place .time-card strong { font-size: clamp(32px, 8.5vw, 37px); }
+  .timeline-app.in-game .phase-place .time-card span { font-size: 14px; }
+  .timeline-app.in-game .phase-place .time-card small { font-size: 12px; }
+  .timeline-app.in-game .phase-place .slot-button { min-width: 54px; min-height: 84px; }
+  .timeline-app.in-game .phase-place .game-toolbar > button { min-height: 49px; font-size: 14px; }
+}

@@ -18,7 +18,7 @@ import {
 } from '../timeline.js';
 import { playbackLink } from '../youtube.js';
 import { playerTheme } from '../playerColors.js';
-import { teamLabel } from '../teamNames.js';
+import { teamLabel, teamShortLabel } from '../teamNames.js';
 import QRCode from 'qrcode';
 import ConfirmDialog from './ConfirmDialog.jsx';
 import GameDialog from './GameDialog.jsx';
@@ -179,8 +179,8 @@ function PlayerStrip({ match }) {
           className={'player-score ' + (match.turn === i ? 'active' : '')}
           style={playerTheme(p.color, i)}
         >
-          <span className="player-name" title={teamLabel(p.name)}>
-            {teamLabel(p.name)}
+          <span className="player-name" title={teamShortLabel(p.name)}>
+            {teamShortLabel(p.name)}
             {match.turn === i && match.phase !== 'finished' && <small> · turno</small>}
           </span>
           <strong>

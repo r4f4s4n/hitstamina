@@ -46,8 +46,10 @@ export const TEAM_NAMES = Object.freeze([
 export const cleanTeamName = (name) => String(name ?? '').trim().replace(/^equipo(?:\s+|$)/i, '').trim().slice(0, 40);
 export const teamNameKey = (name) => cleanTeamName(name).normalize('NFC').replace(/\s+/g, ' ').toLocaleLowerCase('es');
 // Backwards-compatible display of existing matches without altering their saved names.
+const displayName = (name) => cleanTeamName(name).replace(/^jugador\s+(\d+)$/i, '$1');
+export const teamShortLabel = (name) => displayName(name) || 'Equipo';
 export const teamLabel = (name) => {
-  const clean = cleanTeamName(name).replace(/^jugador\s+(\d+)$/i, '$1');
+  const clean = displayName(name);
   return clean ? `Equipo ${clean}` : 'Equipo';
 };
 export const availableTeamNames = (used = []) => {

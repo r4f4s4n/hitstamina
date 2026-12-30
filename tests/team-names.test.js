@@ -1,6 +1,6 @@
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
-import { TEAM_NAMES, availableTeamNames, randomTeamName, teamLabel, resolveTeamNames } from '../src/teamNames.js';
+import { TEAM_NAMES, availableTeamNames, randomTeamName, teamLabel, teamShortLabel, resolveTeamNames } from '../src/teamNames.js';
 import { freshV3, snapshot, normalizeV3, exportV3, importV3 } from '../src/v3state.js';
 import { startMatch } from '../src/timeline.js';
 
@@ -19,6 +19,9 @@ test('all 41 supplied names are distinct and available; draws use remaining name
 test('team display prefix is applied once, including legacy names', () => {
   assert.equal(teamLabel('King Gizzard & The Quiz Wizard'), 'Equipo King Gizzard & The Quiz Wizard');
   assert.equal(teamLabel('Equipo Pata Negra'), 'Equipo Pata Negra');
+  assert.equal(teamShortLabel('Equipo Pata Negra'), 'Pata Negra');
+  assert.equal(teamShortLabel('Jugador 2'), '2');
+  assert.equal(teamShortLabel('Las Yurenas del Espacio'), 'Las Yurenas del Espacio');
   assert.equal(teamLabel('Jugador 2'), 'Equipo 2');
   assert.equal(teamLabel('Equipo'), 'Equipo');
 });
