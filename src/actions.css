@@ -1,0 +1,143 @@
+/* Action hierarchy: information is matte, buttons feel like physical
+   festival wristband controls. All elevation is paint-only: no new
+   spacing, height or hit-target changes in the single-screen game. */
+.timeline-app {
+  --action-edge: #10172c;
+  --action-primary-relief: inset 0 1px 0 #ffffffa6, inset 0 -3px 0 #17213a47, 0 3px 0 #0e142b, 0 5px 10px #0e142b75;
+  --action-secondary-relief: inset 0 1px 0 #ffffff26, inset 0 -2px 0 #10172c66, 0 2px 0 #10172c9e;
+  --action-pressed: inset 0 2px 4px #0e142b7a;
+}
+
+/* Static surfaces have no raised edge. Keep team colour, paper-ticket
+   textures, and existing borders as information, not button styling. */
+.timeline-app :is(.panel,.music-panel,.timeline-panel,.player-score,.turn-chip,.warmup-intro,.match-result,.match-finished,.wizard-config) {
+  box-shadow: none;
+}
+.timeline-app .time-card { box-shadow: none; }
+.timeline-app .mini-record { box-shadow: none; }
+.timeline-app .player-score.active { box-shadow: inset 0 0 0 1px color-mix(in srgb,var(--player-color) 20%,transparent); }
+
+/* Primary: bright stage colour, a crisp lip and visible bottom edge.
+   Covers play, reveal, advance, start, create/import and save actions. */
+.timeline-app :is(button.primary,a.yt-open):not(:disabled):not([aria-disabled="true"]) {
+  box-shadow: var(--action-primary-relief);
+  font-weight: 850;
+  border-color: color-mix(in srgb,var(--accent) 48%,#fff5eb);
+}
+.timeline-app .music-controls .yt-open:not([aria-disabled="true"]) {
+  font-weight: 900;
+}
+.timeline-app .music-controls .yt-open > span:first-child {
+  font-size: 1.15em;
+  line-height: 1;
+}
+
+/* Supporting controls stay clearly pressable, but don't compete with the
+   filled CTA. The nav and game toolbar have the shallowest elevation. */
+.timeline-app :is(button.secondary,button.small,.library-jumps a):not(:disabled) {
+  box-shadow: var(--action-secondary-relief);
+  border-color: var(--control-border);
+}
+.timeline-app .top-controls .secondary:not(:disabled),
+.timeline-app .game-toolbar .secondary:not(:disabled),
+.timeline-app .dialog-close:not(:disabled) {
+  background: color-mix(in srgb,var(--control-surface) 70%,var(--field-surface));
+  box-shadow: inset 0 1px 0 #ffffff1f, 0 2px 0 var(--action-edge);
+}
+.timeline-app .game-toolbar .secondary:not(:disabled) {
+  font-weight: 720;
+}
+.timeline-app .text-button:not(:disabled) { box-shadow: none; }
+.timeline-app .team-roster-heading .text-button:not(:disabled) {
+  background: color-mix(in srgb,var(--control-surface) 66%,var(--field-surface));
+  border: 1px solid var(--control-border);
+  border-radius: 8px;
+  box-shadow: var(--action-secondary-relief);
+}
+.timeline-app .danger:not(:disabled) {
+  color: #ffb5ab;
+}
+.timeline-app :is(button,a)[aria-disabled="true"],
+.timeline-app button:disabled {
+  box-shadow: none;
+}
+
+/* Cards that actually are buttons: the deck selectors get a raised
+   edge, but the selected state has an inset edge. Roster rows stay
+   visually informational; only their clear "Editar" affordance is raised. */
+.timeline-app :is(.wizard-deck,.stage-library-deck):not(:disabled) {
+  box-shadow: var(--action-secondary-relief);
+}
+.timeline-app :is(.wizard-deck,.stage-library-deck).selected:not(:disabled) {
+  box-shadow: inset 0 0 0 1px var(--stage-a), inset 0 2px 5px #11192f75;
+}
+.timeline-app .team-tile { box-shadow: none; }
+.timeline-app .team-edit-label {
+  display: inline-flex; align-items: center;
+  background: var(--control-surface);
+  color: #fff4e5; border: 1px solid var(--control-border);
+  box-shadow: var(--action-secondary-relief);
+  border-radius: 6px; padding: 3px 6px;
+}
+
+/* A selected mode is a selected switch, not the next step. */
+.timeline-app .mode-choices button[aria-pressed="true"]:not(:disabled) {
+  color: var(--accent);
+  background: color-mix(in srgb,var(--accent) 12%,var(--field-surface));
+  border-color: var(--accent);
+  box-shadow: inset 0 0 0 1px var(--accent),var(--action-pressed);
+  font-weight: 800;
+}
+.timeline-app .mode-choices button[aria-pressed="false"]:not(:disabled) {
+  box-shadow: var(--action-secondary-relief);
+}
+
+/* Timeline placement is the primary interaction once music is heard.
+   The tactile + chip and solid outline make it unmistakably a button;
+   the "?" in a chosen, non-clickable position stays recessed. */
+.timeline-app.in-game .timeline-shell .timeline-panel .slot-button:not(:disabled) {
+  background: color-mix(in srgb,var(--player-color) 10%,#171e36);
+  color: var(--player-color);
+  border: 1px solid var(--player-color);
+  box-shadow: inset 0 1px 0 #ffffff22,inset 0 -3px 0 #0d142f88,0 3px 0 #10172c;
+}
+.timeline-app.in-game .timeline-shell .timeline-panel .slot-button:not(:disabled) b {
+  display: inline-grid; place-items: center;
+  background: var(--player-color);
+  color: #171c32;
+  width: 1.35em; height: 1.35em;
+  border-radius: 50%; line-height: 1;
+  box-shadow: inset 0 1px 0 #ffffff40,0 1px 2px #0d142f88;
+}
+.timeline-app.in-game .timeline-shell .chosen-slot {
+  box-shadow: var(--action-pressed);
+}
+
+/* Reveal becomes the prominent next step when the position is locked;
+   play is still available for another listen, but now has less emphasis. */
+.timeline-app.in-game .phase-challenge .music-controls .yt-open:not([aria-disabled="true"]) {
+  background: var(--control-surface);
+  color: #fff4e5;
+  border-color: var(--accent);
+  box-shadow: var(--action-secondary-relief);
+  font-weight: 800;
+}
+/* Two objective answers to the initial-card question: give equal weight
+   to yes and no, rather than nudging the scorer toward the bonus. */
+.timeline-app.in-game .warmup-actions :is(.primary,.secondary):not(:disabled) {
+  color: var(--stage-ink);
+  background: var(--stage-button);
+  border-color: color-mix(in srgb,var(--accent) 48%,#fff5eb);
+  box-shadow: var(--action-primary-relief);
+  font-weight: 850;
+}
+
+/* Simulated pressure without changing the box geometry or scrolling.
+   Do not animate when reduced motion is requested. */
+.timeline-app :is(button.primary,button.secondary,button.small,button.deck,a.yt-open,button.slot-button):active:not(:disabled):not([aria-disabled="true"]),
+.timeline-app .team-edit:active .team-edit-label {
+  box-shadow: var(--action-pressed) !important;
+}
+@media (prefers-reduced-motion: reduce) {
+  .timeline-app :is(button,a) { transition: none; }
+}

@@ -72,6 +72,11 @@ def run_game(context,url,tracks,axe_path=None,qr_path=None):
         rect=page.get_by_role('button',name=action).bounding_box()
         assert rect['y']>=0 and rect['y']+rect['height']<=page.viewport_size['height']+1,rect
     wizard_fits('Configurar equipos');axe()
+    def shadow(locator):
+        return locator.evaluate('(el)=>getComputedStyle(el).boxShadow')
+    def assert_raised(locator):
+        assert shadow(locator)!='none',locator.inner_text()
+    assert_raised(page.get_by_role('button',name='Configurar equipos'))
     assert page.locator('.wizard-decks').evaluate('(e)=>e.scrollHeight<=e.clientHeight+1')
     page.get_by_role('button',name='Cómo se juega').click()
     rules=page.get_by_role('dialog',name='Cómo se juega')
@@ -154,7 +159,10 @@ def run_game(context,url,tracks,axe_path=None,qr_path=None):
     assert all(not name.startswith('Equipo ') for name in page.locator('.player-name').all_text_contents())
     page.get_by_role('button',name='HitsterBrainz. 3.0.0, inicio').click()
     wizard_fits('Configurar equipos')
-    page.get_by_role('button',name='Continuar partida guardada').click()
+    resume=page.get_by_role('button',name='Continuar partida guardada')
+    assert 'primary' in resume.get_attribute('class')
+    assert 'secondary' in page.get_by_role('button',name='Configurar equipos').get_attribute('class')
+    resume.click()
     assert saved(page)['match']==m
     assert m['phase']=='warmup' and m['turn']==0
     assert [p['tokens'] for p in m['players']]==[1,1]
@@ -177,6 +185,12 @@ def run_game(context,url,tracks,axe_path=None,qr_path=None):
             assert page.viewport_size['height']-(control['y']+control['height'])<=25,control
         expect(page.get_by_role('progressbar').nth(index)).to_have_attribute('aria-valuenow','0')
         check_turn_layout(page);axe()
+        play=page.get_by_role('link',name='Abrir canción',exact=True)
+        qr_button=page.get_by_role('button',name='Código QR')
+        assert_raised(play);assert_raised(qr_button)
+        assert shadow(play)!=shadow(qr_button)
+        assert shadow(page.locator('.music-panel'))=='none'
+        assert shadow(page.locator('.warmup-timeline'))=='none'
         if index==0:
             page.get_by_role('button',name='Código QR').click()
             qr0=page.get_by_alt_text('Código QR de YouTube Music')
@@ -196,6 +210,7 @@ def run_game(context,url,tracks,axe_path=None,qr_path=None):
         expect(page.locator('.opening-card-back')).to_have_count(0)
         expect(page.get_by_role('progressbar').nth(index)).to_have_attribute('aria-valuenow','0')
         check_turn_layout(page);axe()
+        assert shadow(page.get_by_role('button',name='¡Sí! +1 ficha')) == shadow(page.get_by_role('button',name='No, solo la carta'))
         if index==0:
             # Reload at the decision point: the answer and token count persist.
             page.reload()
@@ -214,6 +229,11 @@ def run_game(context,url,tracks,axe_path=None,qr_path=None):
                 assert page.locator(selector).first.evaluate('(el)=>getComputedStyle(el).color')==rgb,selector
         assert rgb in page.locator('.timeline-panel .time-card').first.evaluate('(el)=>getComputedStyle(el).backgroundImage')
     check_turn_color(m);check_turn_layout(page)
+    slot=page.locator('.slot-button').first
+    assert_raised(slot)
+    assert slot.evaluate('(el)=>getComputedStyle(el).borderTopStyle')=='solid'
+    assert shadow(page.locator('.time-card').first)=='none'
+    assert shadow(page.locator('.player-score:not(.active)').first)=='none'
     if 720<=page.viewport_size['height'] and page.viewport_size['width']<=700:
         assert page.locator('.player-score').first.bounding_box()['height']>=110
         toolbar=page.locator('.game-toolbar').bounding_box()
@@ -244,7 +264,10 @@ def run_game(context,url,tracks,axe_path=None,qr_path=None):
     year=deck[m['current']]['year'];seed=deck[p['cards'][0]]['year']
     index=0 if year<=seed else 1
     page.locator('.slot-button').nth(index).click()
-    expect(page.get_by_role('button',name='Revelar carta',exact=True)).to_be_visible()
+    reveal=page.get_by_role('button',name='Revelar carta',exact=True)
+    expect(reveal).to_be_visible()
+    assert_raised(reveal)
+    assert shadow(page.get_by_role('link',name='Abrir canción',exact=True))!=shadow(reveal)
     check_turn_layout(page);axe()
     page.get_by_role('button',name='Desafiar',exact=True).click()
     challenge=page.get_by_role('dialog',name='Desafiar · 1 ficha')

@@ -10,6 +10,7 @@ const descriptions = {
 
 export default function TimelineHome({ state, onSelect, onNext, onResume, blocked }) {
   const selected = state.decks.find((d) => d.id === state.selectedId) || state.decks[0];
+  const canResume = Boolean(state.match && state.match.phase !== 'finished');
   return (
     <main className="shell wizard-shell home-step" id="main-content" tabIndex={-1}>
       <div className="wizard-heading">
@@ -38,8 +39,8 @@ export default function TimelineHome({ state, onSelect, onNext, onResume, blocke
         })}
       </div>
       <div className="wizard-actions">
-        {state.match?.phase !== 'finished' && state.match && <button className="secondary wide" onClick={onResume}>Continuar partida guardada</button>}
-        <button className="primary large wide" disabled={blocked} onClick={onNext}>Configurar equipos →</button>
+        {canResume && <button className="primary wide" onClick={onResume}>Continuar partida guardada</button>}
+        <button className={(canResume ? 'secondary' : 'primary') + ' large wide'} disabled={blocked} onClick={onNext}>Configurar equipos →</button>
       </div>
     </main>
   );
