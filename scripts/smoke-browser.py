@@ -223,11 +223,11 @@ def run_game(context,url,tracks,axe_path=None,qr_path=None):
     assert all(len(p['cards'])==1 for p in m['players'])
     assert normal_id not in saved(page)['history'][m['deckId']]
     def check_turn_color(match):
-        rgb={'violet':'rgb(183, 130, 245)','mint':'rgb(39, 204, 120)','coral':'rgb(255, 109, 115)'}[match['players'][match['turn']]['color']]
+        swatch,ink={'violet':('rgb(183, 130, 245)','rgb(101, 60, 148)'), 'mint':('rgb(39, 204, 120)','rgb(23, 92, 55)'), 'coral':('rgb(255, 109, 115)','rgb(160, 45, 60)')}[match['players'][match['turn']]['color']]
         for selector in ('.match-heading h1','.timeline-panel .timeline-title h2','.timeline-panel .slot-button'):
             if page.locator(selector).count():
-                assert page.locator(selector).first.evaluate('(el)=>getComputedStyle(el).color')==rgb,selector
-        assert rgb in page.locator('.timeline-panel .time-card').first.evaluate('(el)=>getComputedStyle(el).backgroundImage')
+                assert page.locator(selector).first.evaluate('(el)=>getComputedStyle(el).color')==ink,selector
+        assert page.locator('.timeline-panel .time-card').first.evaluate('(el)=>getComputedStyle(el).backgroundColor')==swatch
     check_turn_color(m);check_turn_layout(page)
     slot=page.locator('.slot-button').first
     assert_raised(slot)
@@ -465,14 +465,14 @@ def run_stage_identity(context, url, axe_path=None):
     root=page.locator('.timeline-app')
     expect(root).to_have_attribute('data-stage','festival')
     stage_specs=[
-        ('Legacy','legacy','#a4eadb'),
-        ('Hits','hits','#ffaae1'),
-        ('Generación 66','generation','#ffd0a1'),
+        ('Legacy','legacy','#26489e'),
+        ('Hits','hits','#a12658'),
+        ('Generación 66','generation','#9a412b'),
     ]
     def assert_stage(stage,accent):
         expect(root).to_have_attribute('data-stage',stage)
         assert root.evaluate("el=>getComputedStyle(el).getPropertyValue('--accent').trim()")==accent
-        assert root.locator('.topbar').evaluate("el=>getComputedStyle(el,'::after').backgroundImage").startswith('linear-gradient')
+        assert root.locator('.topbar').evaluate("el=>getComputedStyle(el,'::after').backgroundColor")=='rgb('+', '.join(str(int(accent[i:i+2],16)) for i in [1,3,5])+')'
     prints=set()
     for index,(name,stage,accent) in enumerate(stage_specs):
         tile=page.locator('.wizard-deck').filter(has_text=name)

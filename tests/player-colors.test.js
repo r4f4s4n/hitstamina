@@ -33,6 +33,11 @@ test('every curated colour meets AA contrast on dark surfaces and as card backgr
     for (const swatch of [c.color, c.light, c.shade]) {
       assert.ok(contrast(swatch, '#171c32') >= 4.5, c.id);
     }
+    for (const paper of ['#f6f3eb','#fffdf7', blend(c.color,'#fffdf7',.1)]) {
+      assert.ok(contrast(c.ink,paper)>=4.5,c.id+' on paper');
+    }
+    assert.ok(contrast(c.color,'#242328')>=4.5,c.id+' on card');
+    assert.equal(playerTheme(c.id)['--player-ink'], c.ink);
     assert.equal(playerTheme(c.id)['--player-color'], c.color);
   }
   assert.equal(playerTheme('url(evil)', 1)['--player-color'], PLAYER_COLORS[1].color);

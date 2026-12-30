@@ -1,17 +1,17 @@
-// Fixed, high-contrast palette matched to the dark H!tstr identity.
+// Fixed palette: vivid card swatches plus accessible ink for light paper.
 // Keep IDs stable for existing games and backups; new colours use more saturated, separated hues.
 // Store only palette IDs, never arbitrary CSS values from imported backups.
 export const PLAYER_COLORS = Object.freeze([
-  { id: 'gold', label: 'Dorado', color: '#ffda38', light: '#fff68a', shade: '#ffc400' },
-  { id: 'sky', label: 'Azul real', color: '#6496ff', light: '#9ab8ff', shade: '#5886ef' },
-  { id: 'coral', label: 'Rojo', color: '#ff6d73', light: '#ffa5a1', shade: '#ef636b' },
-  { id: 'violet', label: 'Morado', color: '#b782f5', light: '#d3afff', shade: '#a47ae8' },
-  { id: 'mint', label: 'Verde', color: '#27cc78', light: '#85e9a6', shade: '#25b96b' },
-  { id: 'copper', label: 'Naranja', color: '#ff9a42', light: '#ffc281', shade: '#f18c31' },
-  { id: 'rose', label: 'Fucsia', color: '#ff78ca', light: '#fdaee3', shade: '#e96ab8' },
-  { id: 'turquoise', label: 'Cian', color: '#39d6ee', light: '#8deaff', shade: '#21bfdc' },
-  { id: 'silver', label: 'Plata', color: '#d7d4ca', light: '#f5f0e2', shade: '#b6b2a8' },
-  { id: 'lime', label: 'Lima', color: '#a8e83a', light: '#d4fa83', shade: '#99d22c' },
+  { id: 'gold', ink: '#755209', label: 'Dorado', color: '#ffda38', light: '#fff68a', shade: '#ffc400' },
+  { id: 'sky', ink: '#244c9d', label: 'Azul real', color: '#6496ff', light: '#9ab8ff', shade: '#5886ef' },
+  { id: 'coral', ink: '#a02d3c', label: 'Rojo', color: '#ff6d73', light: '#ffa5a1', shade: '#ef636b' },
+  { id: 'violet', ink: '#653c94', label: 'Morado', color: '#b782f5', light: '#d3afff', shade: '#a47ae8' },
+  { id: 'mint', ink: '#175c37', label: 'Verde', color: '#27cc78', light: '#85e9a6', shade: '#25b96b' },
+  { id: 'copper', ink: '#8c420b', label: 'Naranja', color: '#ff9a42', light: '#ffc281', shade: '#f18c31' },
+  { id: 'rose', ink: '#8d2968', label: 'Fucsia', color: '#ff78ca', light: '#fdaee3', shade: '#e96ab8' },
+  { id: 'turquoise', ink: '#116173', label: 'Cian', color: '#39d6ee', light: '#8deaff', shade: '#21bfdc' },
+  { id: 'silver', ink: '#55575f', label: 'Plata', color: '#d7d4ca', light: '#f5f0e2', shade: '#b6b2a8' },
+  { id: 'lime', ink: '#466014', label: 'Lima', color: '#a8e83a', light: '#d4fa83', shade: '#99d22c' },
 ].map(Object.freeze));
 
 export function playerColor(id, fallbackIndex = 0) {
@@ -19,8 +19,8 @@ export function playerColor(id, fallbackIndex = 0) {
 }
 
 export function playerTheme(id, fallbackIndex = 0) {
-  const { color, light, shade } = playerColor(id, fallbackIndex);
-  return { '--player-color': color, '--player-light': light, '--player-shade': shade };
+  const { color, light, shade, ink } = playerColor(id, fallbackIndex);
+  return { '--player-color': color, '--player-light': light, '--player-shade': shade, '--player-ink': ink };
 }
 
 // Reserve valid explicit selections first, then recover missing, old or

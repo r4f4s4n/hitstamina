@@ -17,3 +17,5 @@ import './festival.css';
 import './stages.css';
 
 import './actions.css';
+
+import './editorial.css';
