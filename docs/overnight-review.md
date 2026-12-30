@@ -60,8 +60,13 @@
 - Tipografía más grande en instrucciones, respuestas, filtros y botones; controles reorganizados en pantallas estrechas para evitar recortes.
 - La preferencia visual se guarda separada del historial y no cambia la partida.
 
+## 06:00 — organización de mazos personales
+- Crear un mazo vacío con nombre propio y renombrar mazos personales sin modificar IDs, historial ni partida activa. Los oficiales siguen protegidos.
+- Importación separada en un componente con validación y mensajes locales; crear un mazo compartido por los dos flujos. El formulario manual permite añadir una pista de demostración a un mazo personal.
+- Tres pruebas unitarias nuevas para identidad, persistencia, copia y validación. Pruebas de navegador en 320, 390 y 1280 px; corregida también la etiqueta visible del control Aa.
+
 ## Pendientes para rondas posteriores
-- Separar formularios si aporta claridad.
-- Mejorar accesibilidad de confirmaciones; revisar organización de formularios de biblioteca.
+- Revisar que añadir o corregir una canción no cierre una partida válida; avisar antes de eliminar una pista que forme parte de la partida.
+- Mejorar accesibilidad de confirmaciones; separar formulario manual si aporta claridad.
 - Las pistas sin enlace directo siguen usando búsqueda manual en Qobuz, a la espera de la API.
 - Revisar rendimiento y persistencia; conservar una copia de la versión estable y no cambiar datos sin pruebas.

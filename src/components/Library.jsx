@@ -1,4 +1,7 @@
-import { useMemo, useRef, useState } from 'react';
+import { useMemo, useState } from 'react';
+import DeckNameEditor from './DeckNameEditor.jsx';
+import ImportDeckPanel from './ImportDeckPanel.jsx';
+import { addPersonalDeck, renamePersonalDeck } from '../decks.js';
 import BackupPanel from './BackupPanel.jsx';
 import TrackBrowser from './TrackBrowser.jsx';
 import RoundLength from './RoundLength.jsx';
@@ -7,8 +10,6 @@ import {
   deckProgress,
   usedTracks,
   normalizeTrack,
-  importTracks,
-  csvTemplate,
   resetDeckHistory,
   isBuiltInDeck,
 } from '../game.js';
@@ -20,80 +21,43 @@ export default function Library({ state, update, onBack, onStart, roundLength, s
   const deck = state.decks.find((d) => d.id === state.selectedId) || state.decks[0];
   const progress = deckProgress(state, deck);
   const playedIds = useMemo(() => new Set(usedTracks(state, deck.id)), [state.history, deck.id]);
-  const [name, setName] = useState('');
-  const [input, setInput] = useState('');
   const [form, setForm] = useState(emptyForm);
   const [message, setMessage] = useState('');
   const [error, setError] = useState('');
-  const [preview, setPreview] = useState(null);
   const [editing, setEditing] = useState(null);
   const [showTracks, setShowTracks] = useState(false);
-  const fileRef = useRef();
   const clearAlerts = () => {
     setMessage('');
     setError('');
   };
+  function resetEditor() {
+    clearAlerts();
+    setEditing(null);
+    setForm(emptyForm);
+    setShowTracks(false);
+  }
   function select(id) {
     if (!update((s) => ({ ...s, selectedId: id }))) return;
-    clearAlerts();
-    setEditing(null);
-    setForm(emptyForm);
-    setShowTracks(false);
+    resetEditor();
   }
-  function importPreview(raw = input) {
-    clearAlerts();
-    try {
-      setPreview(importTracks(raw));
-      if (!name.trim() && raw.trim().startsWith('{')) {
-        try {
-          const data = JSON.parse(raw);
-          if (typeof data.name === 'string') setName(data.name.slice(0, 70));
-        } catch {}
-      }
-    } catch (e) {
-      setPreview(null);
-      setError(e.message);
-    }
+  function createDeck(id, name, tracks = []) {
+    if (!update((s) => addPersonalDeck(s, id, name, tracks))) return false;
+    resetEditor();
+    setMessage(`Mazo «${name.trim()}» creado. ${tracks.length ? 'Ya puedes jugar.' : 'Añade canciones para empezar.'}`);
+    return true;
   }
-  function saveImported() {
-    if (!preview) return;
-    const newDeck = {
-      id: createDeckId(),
-      name: name.trim() || 'Mi mazo Qobuz',
-      tracks: preview.tracks,
-    };
-    if (!update((s) => ({ ...s, decks: [...s.decks, newDeck], selectedId: newDeck.id }))) return;
-    setMessage(`Mazo creado con ${newDeck.tracks.length} canciones.`);
-    setPreview(null);
-    setInput('');
-    setName('');
-    setEditing(null);
-    setForm(emptyForm);
-    setShowTracks(false);
-  }
-  async function loadFile(e) {
-    const f = e.target.files?.[0];
-    e.target.value = '';
-    if (!f) return;
+  function renameDeck(name) {
+    if (!update((s) => renamePersonalDeck(s, deck.id, name))) return false;
     clearAlerts();
-    if (f.size > 2_000_000) {
-      setError('El archivo supera 2 MB.');
-      return;
-    }
-    try {
-      const text = await f.text();
-      setInput(text);
-      importPreview(text);
-    } catch {
-      setError('No se pudo leer el archivo.');
-    }
+    setMessage(`Mazo renombrado a «${name.trim()}».`);
+    return true;
   }
   function saveManual(e) {
     e.preventDefault();
     clearAlerts();
     try {
       const t = normalizeTrack(form);
-      if (deck.tracks.some((x) => x.id === t.id && x.id !== editing))
+      if (!isBuiltInDeck(deck.id) && deck.tracks.some((x) => x.id === t.id && x.id !== editing))
         throw new Error('Esta pista ya existe en el mazo.');
       const target = isBuiltInDeck(deck.id)
         ? { id: createDeckId(), name: 'Mi mazo Qobuz', tracks: [t] }
@@ -234,6 +198,7 @@ export default function Library({ state, update, onBack, onStart, roundLength, s
             );
           })}
         </div>
+        <DeckNameEditor key={deck.id} deck={deck} onCreate={createDeck} onRename={renameDeck} />
         <RoundLength value={roundLength} onChange={setRoundLength} remaining={progress.remaining} />
         <div className="row wrap">
           <button className="primary" disabled={!progress.remaining} onClick={() => onStart(deck)}>
@@ -295,83 +260,7 @@ export default function Library({ state, update, onBack, onStart, roundLength, s
             : 'Exportar este mazo (JSON)'}
         </button>
       </section>
-      <section className="panel" id="import-deck" tabIndex={-1}>
-        <span className="eyebrow">IMPORTAR</span>
-        <h2>Tus playlists, sin API</h2>
-        <p>
-          Sube o pega un CSV o JSON con título, artista, año y enlaces de pista Qobuz. Acepta
-          exportaciones de Soundiiz que incluyan URL o identificador de pista y plataforma Qobuz. El
-          año puede estar vacío. También admite JSON de grabaciones de MusicBrainz con sus
-          relaciones URL; solo se conservan las que tienen un enlace directo de streaming de Qobuz.
-        </p>
-        <label>
-          Nombre del nuevo mazo
-          <input
-            value={name}
-            onChange={(e) => setName(e.target.value)}
-            placeholder="Ej. Hits de los 90"
-            maxLength={70}
-          />
-        </label>
-        <label>
-          Lista de canciones
-          <textarea
-            value={input}
-            onChange={(e) => {
-              setInput(e.target.value);
-              setPreview(null);
-            }}
-            placeholder="title,artist,year,url"
-            rows={5}
-          />
-        </label>
-        <div className="row wrap">
-          <input
-            ref={fileRef}
-            type="file"
-            accept=".csv,.json,.txt,text/csv,application/json"
-            onChange={loadFile}
-            hidden
-          />
-          <button className="secondary" onClick={() => fileRef.current.click()}>
-            Elegir archivo
-          </button>
-          <button className="primary" onClick={() => importPreview()}>
-            Validar lista
-          </button>
-          <button
-            className="text-button"
-            onClick={() =>
-              downloadFile('hitsterbrainz-plantilla.csv', csvTemplate, 'text/csv;charset=utf-8')
-            }
-          >
-            Plantilla CSV
-          </button>
-        </div>
-        {preview && (
-          <div className="preview">
-            <strong>{preview.tracks.length} pistas válidas</strong>
-            {preview.errors.length > 0 && (
-              <>
-                <p>{preview.errors.length} filas no válidas o repetidas; no se incluirán.</p>
-                <ul>
-                  {preview.errors.slice(0, 8).map((e, i) => (
-                    <li key={i}>{e}</li>
-                  ))}
-                </ul>
-                {preview.errors.length > 8 && <p>Y {preview.errors.length - 8} más.</p>}
-              </>
-            )}
-            <button className="primary" onClick={saveImported}>
-              Crear mazo
-            </button>
-          </div>
-        )}
-        <p className="hint">
-          Los enlaces de playlists completas aún no se pueden importar automáticamente: estamos
-          esperando autorización de Qobuz. No pedimos tus claves.
-        </p>
-      </section>
+      <ImportDeckPanel onCreate={createDeck} />
       <section className="panel" id="manual-form" tabIndex={-1}>
         <span className="eyebrow">AÑADIR A MANO</span>
         <h2>{editing ? 'Editar canción' : 'Una canción, un enlace'}</h2>
