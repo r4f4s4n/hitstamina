@@ -1,9 +1,8 @@
-import { freshState, normalizeTrack, normalizeSavedState, STORAGE_KEY } from './game.js';
+import { freshState, isBuiltInDeck, normalizeTrack, normalizeSavedState, STORAGE_KEY } from './game.js';
 
 export const BACKUP_FORMAT = 'hitsterbrainz-backup';
 export const BACKUP_VERSION = 1;
 export const MAX_BACKUP_BYTES = 5_000_000;
-const BUILT_IN_IDS = new Set(freshState().decks.map(deck => deck.id));
 const hasOwn = (object, key) => Object.prototype.hasOwnProperty.call(object, key);
 const isObject = value => Boolean(value) && typeof value === 'object' && !Array.isArray(value);
 const validString = (value, limit=250) => typeof value === 'string' && value.trim() !== '' && value.length <= limit;
@@ -19,8 +18,8 @@ function currentHistory(state){
 
 export function backupSummary(state) {
   return {
-    customDecks: state.decks.filter(d=>!BUILT_IN_IDS.has(d.id)).length,
-    customTracks: state.decks.filter(d=>!BUILT_IN_IDS.has(d.id)).reduce((count,d)=>count+d.tracks.length,0),
+    customDecks: state.decks.filter(d=>!isBuiltInDeck(d.id)).length,
+    customTracks: state.decks.filter(d=>!isBuiltInDeck(d.id)).reduce((count,d)=>count+d.tracks.length,0),
     usedTracks: Object.values(currentHistory(state)).reduce((count,list)=>count+list.length,0),
     activeGame: Boolean(state.game && state.game.index < state.game.order.length),
     rounds: state.game?.results.length ?? 0
@@ -36,7 +35,7 @@ export function exportBackup(state, date = new Date()) {
     exportedAt: date.toISOString(),
     state: {
       version: 2,
-      decks: state.decks.filter(deck=>!BUILT_IN_IDS.has(deck.id)),
+      decks: state.decks.filter(deck=>!isBuiltInDeck(deck.id)),
       selectedId: state.selectedId,
       history: currentHistory(state),
       game: state.game ?? null

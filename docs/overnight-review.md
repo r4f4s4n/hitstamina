@@ -25,8 +25,13 @@
 - El resumen distingue entre fin de partida y mazo agotado, permite jugar otra sesión y muestra canciones pendientes.
 - No se consumen canciones que no se hayan usado. Se conserva el formato de estado y copia de seguridad.
 
+## 02:30 — división de componentes y utilidades
+- App queda como punto de entrada: pantalla DJ o juego. Pantallas independientes para inicio, ronda, resumen y biblioteca; componentes compartidos de QR e iconos.
+- Generación de enlaces DJ, descarga de archivos e IDs de mazos centralizadas. Identificación de mazos oficiales en una sola fuente.
+- Sin cambios en reglas de juego ni formatos persistentes; se reduce duplicación de cálculos de progreso.
+
 ## Pendientes para rondas posteriores
-- Separar componentes de App y unificar utilidades; revisar tamaño y sincronización de persistencia.
+- Revisar tamaño y sincronización de persistencia; separar formularios si aporta claridad.
 - Mejorar accesibilidad de confirmaciones, navegación y anuncios de estado; revisar organización de formularios de biblioteca.
 - Revisar flujo DJ y QR en móvil; las pistas sin enlace directo siguen usando búsqueda manual en Qobuz, a la espera de la API.
 - Revisar rendimiento/offline y actualizaciones de servicio; conservar una copia de la versión estable y no cambiar datos sin pruebas.

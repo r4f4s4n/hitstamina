@@ -176,7 +176,10 @@ export function resetDeckHistory(state,deckId) {
   const {[deckId]:removed,...history}=state.history||{};
   return {...state,history,game:state.game?.deckId===deckId?null:state.game};
 }
-export const freshState = () => ({ version: 2, decks: [legacyDeck, hitsDeck, generacionDeck, demoDeck], selectedId: hitsDeck.id, game: null, history:{} });
+const builtInDecks = [legacyDeck, hitsDeck, generacionDeck, demoDeck];
+const builtInIds = new Set(builtInDecks.map(deck=>deck.id));
+export const isBuiltInDeck = id => builtInIds.has(id);
+export const freshState = () => ({ version: 2, decks: [...builtInDecks], selectedId: hitsDeck.id, game: null, history:{} });
 const isRecord = value => Boolean(value) && typeof value === 'object' && !Array.isArray(value);
 const outcomes = new Set(['correct','incorrect','skipped']);
 const reservedIds = new Set(['__proto__','constructor','prototype']);
