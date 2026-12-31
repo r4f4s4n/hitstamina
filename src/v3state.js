@@ -7,7 +7,7 @@ import {
   csvRows,
 } from './game.js';
 import { youtubeTrackUrl } from './youtube.js';
-import { playable } from './timeline.js';
+import { playable, matchReferencesTrack } from './timeline.js';
 import { assignPlayerColors } from './playerColors.js';
 import { parseBackup as parseV2Backup } from './backup.js';
 import { youtubeLinks } from './data/youtube-links.js';
@@ -190,18 +190,18 @@ export function setLink(state, deckId, trackId, raw) {
     })),
   };
 }
+export function yearChangeClosesMatch(state, deckId, trackId, year) {
+  const original = state.decks.find((d) => d.id === deckId)?.tracks.find((t) => t.id === trackId);
+  return matchReferencesTrack(state.match, deckId, trackId) && original?.year !== year;
+}
 export function editCustomTrack(state, deckId, trackId, input, { allowClose = false } = {}) {
   const deck = state.decks.find((d) => d.id === deckId),
     original = deck?.tracks.find((t) => t.id === trackId);
   if (!original || isOfficial(deckId)) throw Error('No se puede editar esta canción');
   const track = normalizedTrack({ ...original, ...input, id: trackId }, uuid);
   const match = state.match;
-  const referenced =
-    match?.deckId === deckId &&
-    (match.current === trackId ||
-      match.pile.includes(trackId) ||
-      match.players.some((p) => p.cards.includes(trackId)));
-  if (referenced && track.year !== original.year && !allowClose)
+  const closesMatch = yearChangeClosesMatch(state, deckId, trackId, track.year);
+  if (closesMatch && !allowClose)
     throw Error('Este cambio de año requiere cerrar la partida guardada');
   if (
     deck.tracks.some(
@@ -221,7 +221,7 @@ export function editCustomTrack(state, deckId, trackId, input, { allowClose = fa
         t.id !== trackId ? t : d.id === deckId ? track : { ...t, youtubeUrl: track.youtubeUrl },
       ),
     })),
-    match: referenced && track.year !== original.year ? null : match,
+    match: closesMatch ? null : match,
   };
 }
 function recoverMatch(m, decks, history) {

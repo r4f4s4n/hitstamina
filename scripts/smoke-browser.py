@@ -474,6 +474,33 @@ def run_game(context,url,tracks,server,axe_path=None,qr_path=None):
     expect(page.locator('.deck.selected')).to_contain_text('Mazo IA de prueba')
     after=saved(page)
     assert after['match']==new
+    # Custom-deck operations go through the same persistence boundary as gameplay.
+    custom_id=after['selectedId']
+    def own_deck():
+        return next(d for d in saved(page)['decks'] if d['id']==custom_id)
+    page.get_by_label('Renombrar mazo').fill('Mazo IA de prueba renombrado')
+    page.get_by_role('button',name='Guardar nombre').click()
+    assert own_deck()['name']=='Mazo IA de prueba renombrado'
+    manual=page.locator('#manual-v3')
+    manual.get_by_label('Título').fill('Pista nueva')
+    manual.get_by_label('Artista').fill('Grupo nuevo')
+    manual.get_by_label('Año').fill('2004')
+    manual.get_by_role('button',name='Añadir canción').click()
+    assert len(own_deck()['tracks'])==7
+    page.get_by_role('button',name='Ver canciones').click()
+    row=page.locator('.catalog-browser .track').filter(has_text='Pista nueva')
+    row.get_by_role('button',name='Editar canción').click()
+    manual.get_by_label('Título').fill('Pista corregida')
+    manual.get_by_role('button',name='Guardar edición').click()
+    row=page.locator('.catalog-browser .track').filter(has_text='Pista corregida')
+    expect(row).to_have_count(1)
+    page.once('dialog',lambda dialog:dialog.dismiss())
+    row.get_by_role('button',name='Quitar').click()
+    assert len(own_deck()['tracks'])==7
+    page.once('dialog',lambda dialog:dialog.accept())
+    row.get_by_role('button',name='Quitar').click()
+    assert len(own_deck()['tracks'])==6
+    assert saved(page)['match']==new
     page.get_by_role('button',name='Juego',exact=True).click()
     expect(page.locator('.match-heading h1')).to_have_text('Equipo Camela Sound System.')
     page.reload()

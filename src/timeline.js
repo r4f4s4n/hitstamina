@@ -11,6 +11,16 @@ export const pending = (state, deck) => {
 };
 export const deckFor = (state) => state.decks.find((d) => d.id === state.match?.deckId);
 export const byId = (deck, id) => deck?.tracks.find((t) => t.id === id);
+/** A match reserves its current song, undealt pile and every team's cards,
+ * including the hidden opening cards before the warmup reveals them. */
+export function matchReferencesTrack(match, deckId, trackId) {
+  return Boolean(
+    match?.deckId === deckId &&
+      (match.current === trackId ||
+        match.pile.includes(trackId) ||
+        match.players.some((player) => player.cards.includes(trackId))),
+  );
+}
 export const activePlayer = (match) => match.players[match.turn];
 export const isWarmup = (match) => ['warmup', 'warmupReveal'].includes(match?.phase);
 export const warmupEligible = (match, player) => match.tokens && !match.coop && player.mode === 'original';

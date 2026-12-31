@@ -1,6 +1,8 @@
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
-import { catalogPage, INITIAL_CATALOG_FILTERS, normalizeSearch } from '../src/components/library/catalogFilters.js';
+import { catalogPage, INITIAL_CATALOG_FILTERS } from '../src/components/library/catalogFilters.js';
+
+import { normalizeSearch } from '../src/searchText.js';
 
 const direct = 'https://music.youtube.com/watch?v=abcdefghijk';
 const tracks = [

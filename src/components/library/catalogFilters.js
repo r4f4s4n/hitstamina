@@ -1,15 +1,9 @@
 import { playable } from '../../timeline.js';
 import { playbackLink } from '../../youtube.js';
+import { normalizeSearch } from '../../searchText.js';
 
 export const CATALOG_PAGE_SIZE = 30;
 export const INITIAL_CATALOG_FILTERS = { query: '', filter: 'all', decade: 'all', page: 0 };
-
-export function normalizeSearch(value) {
-  return String(value)
-    .normalize('NFD')
-    .replace(/\p{Diacritic}/gu, '')
-    .toLowerCase();
-}
 
 /** Derive a visible page without mutating the deck or its history. */
 export function catalogPage(tracks, used, { query, filter, decade, page }) {

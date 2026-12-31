@@ -1,17 +1,18 @@
 import { useRef, useState } from 'react';
-import { pending, clearHistory } from '../timeline.js';
+import { pending, clearHistory, matchReferencesTrack } from '../timeline.js';
 import {
   isOfficial,
   createDeck,
   makeTrack,
   setLink,
   editCustomTrack,
+  yearChangeClosesMatch,
 } from '../v3state.js';
 import { playbackLink } from '../youtube.js';
 import { downloadFile } from '../browser.js';
 import DeckCreation from './DeckCreation.jsx';
 import { festivalStage } from '../festival.js';
-import { normalizeSearch } from './library/catalogFilters.js';
+import { appendCustomTrack, removeCustomTrack, renameCustomDeck, deleteCustomDeck } from '../libraryActions.js';
 import { useCatalogFilters } from './library/useCatalogFilters.js';
 import CatalogBrowser from './library/CatalogBrowser.jsx';
 import LibraryBackup from './library/LibraryBackup.jsx';
@@ -69,11 +70,7 @@ export default function TimelineLibrary({ state, update, blocked, onBack }) {
     if (!window.confirm(`¿Eliminar ${deck.name}, su historial y su partida guardada si existe?`))
       return;
     apply(
-      (s) => ({
-        ...clearHistory(s, deck.id),
-        decks: s.decks.filter((d) => d.id !== deck.id),
-        selectedId: 'hits',
-      }),
+      (s) => deleteCustomDeck(s, deck.id),
       'Mazo eliminado.',
     );
     setExpanded(false);
@@ -84,14 +81,7 @@ export default function TimelineLibrary({ state, update, blocked, onBack }) {
     try {
       const track = makeTrack(form);
       if (editingMeta) {
-        const old = deck.tracks.find((t) => t.id === editingMeta),
-          m = state.match;
-        const affected =
-          m?.deckId === deck.id &&
-          old?.year !== track.year &&
-          (m.current === editingMeta ||
-            m.pile.includes(editingMeta) ||
-            m.players.some((p) => p.cards.includes(editingMeta)));
+        const affected = yearChangeClosesMatch(state, deck.id, editingMeta, track.year);
         if (
           affected &&
           !window.confirm('¿Cambiar el año? Se cerrará la partida guardada de este mazo.')
@@ -99,7 +89,7 @@ export default function TimelineLibrary({ state, update, blocked, onBack }) {
           return;
         if (
           apply(
-            (s) => editCustomTrack(s, deck.id, editingMeta, form, { allowClose: !!affected }),
+            (s) => editCustomTrack(s, deck.id, editingMeta, form, { allowClose: affected }),
             'Canción actualizada.',
           )
         ) {
@@ -109,19 +99,8 @@ export default function TimelineLibrary({ state, update, blocked, onBack }) {
         return;
       }
       if (
-        deck.tracks.some(
-          (t) => normalizeSearch(t.title + ' ' + t.artist) === normalizeSearch(track.title + ' ' + track.artist),
-        )
-      )
-        throw Error('La canción ya existe');
-      if (
         apply(
-          (s) => ({
-            ...s,
-            decks: s.decks.map((d) =>
-              d.id === deck.id ? { ...d, tracks: [...d.tracks, track] } : d,
-            ),
-          }),
+          (s) => appendCustomTrack(s, deck.id, track),
           'Canción añadida.',
         )
       )
@@ -142,12 +121,7 @@ export default function TimelineLibrary({ state, update, blocked, onBack }) {
   }
 
   function removeSong(t) {
-    const m = state.match,
-      affected =
-        m?.deckId === deck.id &&
-        (m.current === t.id ||
-          m.pile.includes(t.id) ||
-          m.players.some((p) => p.cards.includes(t.id)));
+    const affected = matchReferencesTrack(state.match, deck.id, t.id);
     if (
       !window.confirm(
         `¿Quitar ${t.title}?${affected ? ' La partida guardada de este mazo se cerrará.' : ''}`,
@@ -155,17 +129,7 @@ export default function TimelineLibrary({ state, update, blocked, onBack }) {
     )
       return;
     apply(
-      (s) => ({
-        ...s,
-        match: affected ? null : s.match,
-        decks: s.decks.map((d) =>
-          d.id === deck.id ? { ...d, tracks: d.tracks.filter((x) => x.id !== t.id) } : d,
-        ),
-        history: {
-          ...s.history,
-          [deck.id]: (s.history[deck.id] || []).filter((id) => id !== t.id),
-        },
-      }),
+      (s) => removeCustomTrack(s, deck.id, t.id, { allowClose: affected }),
       'Canción eliminada.',
     );
   }
@@ -277,12 +241,7 @@ export default function TimelineLibrary({ state, update, blocked, onBack }) {
               onClick={() => {
                 if (
                   apply(
-                    (s) => ({
-                      ...s,
-                      decks: s.decks.map((d) =>
-                        d.id === deck.id ? { ...d, name: rename.trim() } : d,
-                      ),
-                    }),
+                    (s) => renameCustomDeck(s, deck.id, rename),
                     'Mazo renombrado.',
                   )
                 )

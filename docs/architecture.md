@@ -43,6 +43,7 @@ pruebas compatibles se conservan en `v3` para no romper migraciones.
 |---|---|---|
 | Dominio | `timeline.js` | Reglas de partida puras: posición de carta, fichas, turno, final |
 | Estado | `v3state.js` | Normalizar/exportar datos, importar mazos, migrar la versión antigua |
+| Edición de mazos | `libraryActions.js`, `searchText.js` | Acciones puras de edición y normalización de búsqueda |
 | Persistencia | `v3storage.js` | Guardar y recuperar sesión, proteger de escrituras de otra ventana |
 | React | `useV3State.js` | Adaptar persistencia al estado reactivo |
 | Shell web | `hooks/useAppShell.js`, `browser.js` | Viewport, instalación PWA, foco al navegar |
@@ -52,7 +53,7 @@ pruebas compatibles se conservan en `v3` para no romper migraciones.
 
 Los componentes bajo `components/game/` separan presentación y efectos locales de los cambios en el dominio: la reproducción externa recibe `onUse` para guardar antes de salir; la línea temporal recibe `onPlace` sin resolver reglas; el marcador lee los datos de partida. Sus clases CSS se mantienen. La carta 0 se renderiza en `WarmupRound`; el panel de desafíos y el de aciertos usan selectores puros en `roundOptions.js` para mostrar opciones, mientras `timeline.js` sigue validando y ejecutando cada acción. Los componentes de fase conservan el estado local de sus formularios, sin incorporarlo al estado persistente.
 
-En la biblioteca, los filtros tienen su propio hook y sobreviven al plegar el catálogo; el cambio explícito de mazo los reinicia. `catalogPage` deriva la página visible de los datos sin mutarlos y `LibraryBackup` conserva la copia candidata hasta confirmar el guardado. La biblioteca coordina acciones y mensajes, no la interpretación de la copia.
+En la biblioteca, los filtros tienen su propio hook y sobreviven al plegar el catálogo; el cambio explícito de mazo los reinicia. `catalogPage` deriva la página visible de los datos sin mutarlos y `LibraryBackup` conserva la copia candidata hasta confirmar el guardado. La biblioteca coordina confirmaciones, acciones y mensajes, no la interpretación de la copia. `libraryActions.js` ejecuta cambios inmutables de mazos propios; conserva sin alterar el contrato de persistencia. El predicado `matchReferencesTrack` centraliza las referencias de una partida (canción actual, pila y cartas reservadas de cada equipo, incluida la carta 0). Tanto la confirmación de la UI como la acción de dominio consultan ese criterio al quitar canciones o cambiar un año; si la partida se ve afectada, la acción exige consentimiento explícito.
 
 Flujo de una jugada: **evento de UI → acción del dominio → nueva instantánea
 de estado → persistencia síncrona → React muestra el resultado**. Por ejemplo,
