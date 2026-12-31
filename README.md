@@ -49,7 +49,7 @@ La app funciona offline tras la primera carga completa (excepto YouTube Music). 
 
 ## Desarrollo y QA
 
-Node.js 22+, React 19/Vite, qrcode. Sin backend, cuentas ni secretos. La lógica cronológica vive en `src/timeline.js`; persistencia v3 en `src/v3state.js` y `src/v3storage.js`. Los módulos y pruebas 2.0 se mantienen como compatibilidad de datos, no como modo jugable.
+Node.js 22+, React 19/Vite, qrcode. Sin backend, cuentas ni secretos. La lógica cronológica vive en `src/timeline.js`; persistencia v3 en `src/v3state.js` y `src/v3storage.js`. La lógica y pruebas 2.0 se mantienen para compatibilidad de datos; la interfaz antigua está en la rama `v2`, no en los componentes de la app actual.
 
 ```sh
 npm ci
@@ -89,5 +89,5 @@ un nivel RGB en un máximo del 0,01% de píxeles. Las diferencias reales se guar
 en `visual-diffs/` para revisarlas. Complementa, no sustituye, las pruebas de
 reglas y persistencia de `npm test` y la regresión funcional de Chromium.
 
-Consulta el [registro de refactorización](docs/refactor-2026-12-31.md) para ver
+Consulta la [arquitectura de la aplicación](docs/architecture.md) y el [registro de refactorización](docs/refactor-2026-12-31.md) para ver
 las decisiones, comprobaciones y tareas pendientes.

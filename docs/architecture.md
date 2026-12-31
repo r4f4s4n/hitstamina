@@ -1,0 +1,69 @@
+# Arquitectura · H!tstr (HitsterBrainz 3)
+
+La aplicación es una PWA estática de React/Vite. El navegador ejecuta toda la lógica
+del juego y guarda los datos localmente; no hay servidor, cuenta ni base de datos
+remota. El audio sigue en el servicio externo y los enlaces son metadatos,
+nunca archivos musicales gestionados por H!tstr.
+
+## Punto de entrada y pantallas
+
+```text
+src/main.jsx
+  App.jsx
+    components/TimelineApp.jsx  ← navegación, sesión, estado de pantalla
+      TimelineHome.jsx         ← selección del mazo y reanudar
+      TimelineSetup.jsx        ← equipos, colores, niveles, objetivo
+      TimelineGame.jsx         ← carta 0, turno, desafío, resultado
+      TimelineLibrary.jsx      ← gestionar mazos, enlaces, historial y copias
+        DeckCreation.jsx       ← importar mazo / prompt de IA
+      RulesDialog.jsx          ← ayuda
+      GameDialog.jsx / ConfirmDialog.jsx
+      PwaStatus.jsx            ← offline y actualización
+```
+
+La interfaz actual no depende de la interfaz de preguntas 2.0. El código de
+esa interfaz permanece disponible en la rama `v2`; sus módulos de datos y
+pruebas compatibles se conservan en `v3` para no romper migraciones.
+
+## Separación de responsabilidades
+
+| Capa | Archivos de referencia | Responsabilidad |
+|---|---|---|
+| Dominio | `timeline.js` | Reglas de partida puras: posición de carta, fichas, turno, final |
+| Estado | `v3state.js` | Normalizar/exportar datos, importar mazos, migrar la versión antigua |
+| Persistencia | `v3storage.js` | Guardar y recuperar sesión, proteger de escrituras de otra ventana |
+| React | `useV3State.js` | Adaptar persistencia al estado reactivo |
+| Catálogo y enlaces | `data/`, `youtube.js` | Metadatos de canciones, comprobar enlaces externos |
+| Identidad | `teamNames.js`, `playerColors.js`, `festival.js` | Nombres, paleta, estética por mazo y época |
+| PWA | `pwa.js`, `scripts/build-sw.mjs`, `scripts/sw-runtime.js` | Instalar, caché offline y actualización |
+
+Flujo de una jugada: **evento de UI → acción del dominio → nueva instantánea
+de estado → persistencia síncrona → React muestra el resultado**. Por ejemplo,
+tocar un hueco elige una posición; la regla es independiente de React y decide
+más adelante si la posición cronológica es válida. Guardar antes de abrir un
+enlace evita que Android suspenda la PWA antes de conservar el turno.
+
+## Pantalla pequeña primero
+
+El punto de montaje importa los estilos desde fundamentos hasta el acabado
+Escenario nocturno en un orden deliberado. Las capas actuales conservan reglas
+anteriores que se están consolidando de forma incremental, con regresión visual.
+La altura visible se adapta al viewport con `visualViewport` (y el viewport de
+layout donde corresponde). Las vistas principales no necesitan desplazamiento
+vertical de página. Las listas extensas, los diálogos y el eje cronológico
+tienen su propio desplazamiento, conservando las acciones esenciales a la vista.
+
+No usar tamaños rígidos como solución general: las pruebas cubren nombres
+largos, cuatro tamaños de pantalla y texto ampliado, además de todas las fases.
+
+## Verificación
+
+- `npm test`: reglas y datos, incluyendo compatibilidad con el formato antiguo.
+- `npm run build`: bundle y service worker reproducibles.
+- `scripts/smoke-browser.py`: interacción, persistencia, QR, flujo offline,
+  accesibilidad y geometría (sin descargar música).
+- `scripts/compare-visual.py`: comparar dos builds con capturas deterministas.
+- `v3` es fuente; `gh-pages` contiene solo la versión estática.
+
+La documentación de las decisiones y comprobaciones de cada ronda está en
+[refactor-2026-12-31.md](refactor-2026-12-31.md).
