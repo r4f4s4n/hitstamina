@@ -89,5 +89,13 @@ un nivel RGB en un máximo del 0,01% de píxeles. Las diferencias reales se guar
 en `visual-diffs/` para revisarlas. Complementa, no sustituye, las pruebas de
 reglas y persistencia de `npm test` y la regresión funcional de Chromium.
 
+Si cambia el service worker, comprueba también la actualización desde ese mismo
+build anterior, simulando un despliegue en el mismo origen y verificando que
+la partida e historial se conservan exactamente:
+
+```sh
+python scripts/check-pwa-upgrade.py ../hitsterbrainz-baseline dist
+```
+
 Consulta la [arquitectura de la aplicación](docs/architecture.md) y el [registro de refactorización](docs/refactor-2026-12-31.md) para ver
 las decisiones, comprobaciones y tareas pendientes.

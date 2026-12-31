@@ -34,7 +34,6 @@
 .timeline-app .top-inner { min-height: 65px; padding-block: 10px; }
 .timeline-app .setup-hero h1 { line-height: 1.01; }
 .timeline-app .setup-hero h1 em { color: var(--accent); }
-.timeline-app .setup-hero .live-dot { background: var(--accent); box-shadow: 0 0 13px #ff977f66; }
 .timeline-app .panel, .timeline-app .timeline-panel, .timeline-app .music-panel {
   background: linear-gradient(145deg, #28314e, #232943 72%);
   border-color: var(--line);
@@ -63,13 +62,8 @@
   background: #3d476a;
   border-color: #9daac8;
 }
-.timeline-app .display-toggle[aria-pressed=true] {
-  color: var(--accent);
-  background: #493852;
-  border-color: var(--accent);
-}
 .timeline-app .danger { color: #ffb5ab; }
-.timeline-app .panel label, .timeline-app .panel .round-length label { color: #f5e8dc; }
+.timeline-app .panel label { color: #f5e8dc; }
 .timeline-app input:not([type=checkbox]), .timeline-app textarea, .timeline-app select {
   color: #fff4e5;
   background: var(--field-surface);
@@ -83,12 +77,6 @@
 .timeline-app .library-jumps a { background: var(--surface-raised); color: var(--blue); border-color: var(--control-border); }
 .timeline-app .library-jumps a:hover { background: #3e486c; }
 .timeline-app .deck-mini-bar, .timeline-app .player-progress { background: #465272; }
-.timeline-app .deck-card-progress, .timeline-app .backup-summary dd { color: #fff4e5; }
-.timeline-app .backup-summary div, .timeline-app .deck-name-form, .timeline-app .round-length {
-  background: var(--field-surface);
-  border-color: var(--line);
-}
-.timeline-app .catalog-empty { border-color: var(--control-border); }
 .timeline-app .track-badge { background: #343c5a; color: #f5e8dc; }
 .timeline-app .track-badge.track-used { background: #244a55; color: #90e4df; }
 .timeline-app .turn-chip { background: #29314f; border-color: #697494; }
@@ -246,9 +234,6 @@
 .timeline-app .challenge-marker, .timeline-app .other-timelines summary { color: var(--player-color); }
 .timeline-app .other-timelines details { border-color: color-mix(in srgb, var(--player-color) 46%, #3f4968); }
 .timeline-app .match-finished h1 { color: var(--player-color); }
-.timeline-app .reading-mode .color-picker summary { font-size: 16px; }
-.timeline-app .reading-mode .color-picker summary small { font-size: 13px; }
-.timeline-app .reading-mode .color-option { font-size: 13px; }
 @media (max-width: 380px) {
   .timeline-app .color-grid { grid-template-columns: repeat(3,minmax(0,1fr)); }
   .timeline-app .player-setup { padding: 8px; }

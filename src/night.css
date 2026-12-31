@@ -80,8 +80,6 @@
   border-radius: 15px;
 }
 .timeline-app[data-stage] .panel :is(label,.round-length label),
-.timeline-app[data-stage] .deck-card-progress,
-.timeline-app[data-stage] .backup-summary dd,
 .timeline-app[data-stage] .team-edit,
 .timeline-app[data-stage] .color-picker summary,
 .timeline-app[data-stage] .rules-content,
@@ -296,7 +294,6 @@
 .timeline-app[data-stage] .alert { color:#a8efbf; background:#18362d; border-color:#4c8b73; }
 .timeline-app[data-stage] .alert.error { color:#ffc1c8; background:#43252e; border-color:#b87387; }
 .timeline-app[data-stage] .status { color:var(--stage-a); }
-.timeline-app[data-stage] .subtle { color:var(--muted); }
 .timeline-app[data-stage] .text-button.danger:hover { color:#ffc1c8; }
 
 /* Night-stage refinement: calm surfaces and a small lit record glyph. */

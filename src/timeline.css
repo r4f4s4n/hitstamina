@@ -92,11 +92,5 @@
 .timeline-library .track {flex-wrap:wrap;}
 .link-editor {width:100%;padding:10px;border:1px solid var(--line);border-radius:10px;}
 .install-pwa {margin:0 auto 15px;}
-.reading-mode .time-card {width:160px;min-height:150px;}
-.reading-mode .time-card strong {font-size:38px;}
-.reading-mode .time-card span {font-size:17px;}
-.reading-mode .time-card small {font-size:15px;}
-.reading-mode .slot-button {min-width:60px;}
-.reading-mode .slot-button small {font-size:14px;}
 @media(max-width:700px){.setup-grid {grid-template-columns:1fr;}.rules-grid{grid-template-columns:1fr;gap:3px}.rules-grid div{display:grid;grid-template-columns:35px 1fr;column-gap:8px}.rules-grid p{grid-column:2}.rules-grid strong{margin:0}.setup-hero{padding-top:8px}.timeline-panel{padding:12px}.time-card {width:124px;min-height:120px}.music-controls{grid-template-columns:1fr 1fr}.player-setup{grid-template-columns:1fr 1fr}.player-setup button{grid-column:1/-1;justify-self:start}.timeline-app .top-inner {padding-inline:12px;}}
 @media(max-width:380px){.music-controls{grid-template-columns:1fr}.mode-choices{grid-template-columns:1fr}.match-heading h1{font-size:32px}.timeline-app .brand sup{display:none}.setup-hero h1{font-size:41px}}

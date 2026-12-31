@@ -63,6 +63,7 @@ largos, cuatro tamaños de pantalla y texto ampliado, además de todas las fases
 - `scripts/smoke-browser.py`: interacción, persistencia, QR, flujo offline,
   accesibilidad y geometría (sin descargar música).
 - `scripts/compare-visual.py`: comparar dos builds con capturas deterministas.
+- `scripts/check-pwa-upgrade.py`: actualiza dos builds en el mismo origen y verifica identidad PWA, historial y partida sin cambios.
 - `v3` es fuente; `gh-pages` contiene solo la versión estática.
 
 La documentación de las decisiones y comprobaciones de cada ronda está en
