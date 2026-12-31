@@ -5,12 +5,13 @@ import {
   normalizeSavedState,
 } from './game.js';
 import { youtubeTrackUrl } from './youtube.js';
-import { matchReferencesTrack } from './timeline.js';
+import { matchReferencesTrack, pruneMatchPile } from './timeline.js';
 import { record, text } from './stateShape.js';
 import { normalizedTrack } from './trackImport.js';
 import { recoverMatch } from './matchRecovery.js';
 import { parseBackup as parseV2Backup } from './backup.js';
 import { youtubeLinks } from './data/youtube-links.js';
+import { globalKeys, historyForState, songIsUsed, rememberSong, normalizeGlobalHistory, validGlobalHistory, mergeDeckHistory } from './globalHistory.js';
 
 export { validateImport } from './trackImport.js';
 
@@ -36,7 +37,7 @@ const official = [legacyDeck, hitsDeck, generacionDeck].map((d) => ({
 }));
 export const isOfficial = (id) => official.some((d) => d.id === id);
 export function freshV3() {
-  return { version: 3, decks: official, selectedId: 'hits', history: {}, match: null, links: {} };
+  return { version: 3, decks: official, selectedId: 'hits', history: {}, globalHistory: [], match: null, links: {} };
 }
 const uuid = () =>
   globalThis.crypto?.randomUUID?.() ||
@@ -58,16 +59,21 @@ export function setLink(state, deckId, trackId, raw) {
   const links = { ...state.links };
   if (url) links[trackId] = url;
   else delete links[trackId];
-  return {
+  const original = d.tracks.find((t) => t.id === trackId);
+  const globalHistory = songIsUsed(globalKeys(state), original)
+    ? rememberSong(historyForState(state), { ...original, youtubeUrl: url || youtubeLinks[trackId] || null })
+    : historyForState(state);
+  return pruneMatchPile({
     ...state,
     links,
+    globalHistory,
     decks: state.decks.map((x) => ({
       ...x,
       tracks: x.tracks.map((t) =>
         t.id === trackId ? { ...t, youtubeUrl: url || youtubeLinks[t.id] || null } : t,
       ),
     })),
-  };
+  });
 }
 export function yearChangeClosesMatch(state, deckId, trackId, year) {
   const original = state.decks.find((d) => d.id === deckId)?.tracks.find((t) => t.id === trackId);
@@ -91,9 +97,13 @@ export function editCustomTrack(state, deckId, trackId, input, { allowClose = fa
   const links = { ...state.links };
   if (track.youtubeUrl) links[trackId] = track.youtubeUrl;
   else delete links[trackId];
-  return {
+  const globalHistory = songIsUsed(globalKeys(state), original)
+    ? rememberSong(historyForState(state), track)
+    : historyForState(state);
+  return pruneMatchPile({
     ...state,
     links,
+    globalHistory,
     decks: state.decks.map((d) => ({
       ...d,
       tracks: d.tracks.map((t) =>
@@ -101,7 +111,7 @@ export function editCustomTrack(state, deckId, trackId, input, { allowClose = fa
       ),
     })),
     match: closesMatch ? null : match,
-  };
+  });
 }
 export function normalizeV3(raw) {
   if (!record(raw) || raw.version !== 3) return freshV3();
@@ -156,7 +166,8 @@ export function normalizeV3(raw) {
     state.match = recovered.match;
     state.history[recovered.match.deckId] = recovered.usedIds;
   }
-  return state;
+  state.globalHistory = mergeDeckHistory(normalizeGlobalHistory(raw.globalHistory), state.decks, state.history);
+  return pruneMatchPile(state);
 }
 export function migrateV2(raw) {
   const prior = normalizeSavedState(raw);
@@ -175,6 +186,7 @@ export function snapshot(state) {
     decks: state.decks.filter((d) => !isOfficial(d.id)),
     selectedId: state.selectedId,
     history: state.history,
+    globalHistory: historyForState(state),
     links: state.links,
     match: state.match,
   };
@@ -201,6 +213,7 @@ export function importV3(raw) {
     obj.state?.version !== 3 ||
     !Array.isArray(obj.state.decks) ||
     !record(obj.state.history) ||
+    (obj.state.globalHistory !== undefined && !validGlobalHistory(obj.state.globalHistory)) ||
     !record(obj.state.links) ||
     !('match' in obj.state)
   )

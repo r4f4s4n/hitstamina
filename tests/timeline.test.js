@@ -48,7 +48,7 @@ function fixture(c = config, playWarmup = true) {
     album: '',
     url: null,
     mbid: null,
-    youtubeUrl: 'https://music.youtube.com/watch?v=abcdefghijk',
+    youtubeUrl: 'https://music.youtube.com/watch?v=' + String(i).padStart(11, '0'),
   }));
   const deck = { id: 'test', name: 'Prueba', tracks };
   const state = { ...freshV3(), decks: [...freshV3().decks, deck] };

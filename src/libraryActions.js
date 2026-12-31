@@ -1,4 +1,4 @@
-import { clearHistory, matchReferencesTrack } from './timeline.js';
+import { matchReferencesTrack } from './timeline.js';
 import { isOfficial } from './v3state.js';
 import { normalizeSearch } from './searchText.js';
 
@@ -25,7 +25,9 @@ export function renameCustomDeck(state, deckId, name) {
 export function deleteCustomDeck(state, deckId) {
   customDeck(state, deckId);
   return {
-    ...clearHistory(state, deckId),
+    ...state,
+    history: Object.fromEntries(Object.entries(state.history).filter(([id]) => id !== deckId)),
+    match: state.match?.deckId === deckId ? null : state.match,
     decks: state.decks.filter((deck) => deck.id !== deckId),
     selectedId: 'hits',
   };

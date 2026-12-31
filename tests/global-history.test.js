@@ -1,0 +1,143 @@
+import test from 'node:test';
+import assert from 'node:assert/strict';
+import { freshV3, normalizeV3, snapshot, exportV3, importV3, createDeck, editCustomTrack, setLink } from '../src/v3state.js';
+import { globalKeys, historyForState, songIsUsed, usedForDeck } from '../src/globalHistory.js';
+import { startMatch, markUsed, activeSongId, pending, clearHistory, skipCard } from '../src/timeline.js';
+import { deleteCustomDeck, removeCustomTrack } from '../src/libraryActions.js';
+import { createV3Session } from '../src/v3storage.js';
+
+const config = { coop: true, coopName: 'Prueba', goal: 3 };
+const fixed = () => .99999;
+const find = (state, id) => state.decks.find(d => d.id === id);
+const recording = (i, overrides = {}) => ({
+  id: 'song-'+i, title: 'Control '+i, artist: 'Grupo de prueba', year: 2000+i,
+  youtubeUrl: 'https://youtu.be/'+String(i).padStart(11,'0'), ...overrides
+});
+const play = (state, deck) => startMatch(state, deck, config, fixed);
+const has = (state, deck, id) => pending(state,deck).some(t=>t.id===id);
+
+test('the official catalog consumes shared recordings globally and never consumes the unplayed pile', () => {
+  let s = freshV3();
+  const hits = find(s,'hits'), legacy = find(s,'legacy'), gen = find(s,'generacion1966');
+  s = play(s,hits);
+  const seed = s.match.players[0].cards[0], untouched = s.match.pile.at(-1), current = activeSongId(s.match);
+  assert.equal(has(s,legacy,seed),false);
+  assert.equal(has(s,legacy,untouched),true);
+  s = markUsed(s);
+  assert.equal(has(s,legacy,current),false);
+  assert.equal(usedForDeck(s,legacy).size,2);
+  assert.equal(pending(s,hits).length,298);
+  assert.equal(pending(s,legacy).length,997);
+  assert.equal(pending(s,gen).length,gen.tracks.length-gen.tracks.filter(t=>[seed,current].includes(t.id)).length);
+  const next = play(s,legacy);
+  assert.ok([next.match.current,...next.match.pile,...next.match.players[0].cards].every(id=>![seed,current].includes(id)));
+  assert.equal(historyForState(next).length,3);
+  assert.equal(has(next,legacy,untouched),true);
+});
+
+test('different IDs, accents/punctuation, direct URLs and recording MBIDs identify shared tracks', () => {
+  const mbid = '00000000-0000-4000-8000-000000000001';
+  const original = recording(1,{title:'L.A. Woman',artist:'The Doors',mbid});
+  const variants = [
+    recording(2,{title:'LA Woman',artist:'THE DÓORS'}),
+    recording(3,{youtubeUrl:original.youtubeUrl}),
+    recording(4,{mbid}),
+    recording(5,{title:'L.A. Woman',artist:'Otro artista'}),
+  ];
+  let s = createDeck(freshV3(),'A',[original,recording(6),recording(7),recording(8)]);
+  const a = s.decks.at(-1);
+  s = play(s,a);
+  s = createDeck(s,'B',variants);
+  const b = s.decks.at(-1);
+  assert.deepEqual(pending(s,b).map(t=>t.id),['song-5']);
+  assert.deepEqual([...usedForDeck(s,b)], ['song-2','song-3','song-4']);
+});
+
+test('global history survives deleting songs and decks, restoring backup and reimporting a song', () => {
+  let s = createDeck(freshV3(),'A',[recording(1),recording(2),recording(3),recording(4)]);
+  const a = s.decks.at(-1);
+  s = play(s,a);
+  s = removeCustomTrack(s,a.id,'song-1',{allowClose:true});
+  s = deleteCustomDeck(s,a.id);
+  s = importV3(exportV3(s));
+  assert.equal(historyForState(s).length,1);
+  s = createDeck(s,'Reimportado',[recording(1,{id:'nuevo-id'}),recording(2)]);
+  assert.deepEqual(pending(s,s.decks.at(-1)).map(t=>t.id),['song-2']);
+  s = clearHistory(s);
+  assert.deepEqual(s.history,{});
+  assert.deepEqual(s.globalHistory,[]);
+  assert.equal(s.match,null);
+  assert.equal(pending(s,s.decks.at(-1)).length,2);
+  assert.equal(pending(s,find(s,'legacy')).length,999);
+});
+
+test('an old history map and backup migrate to one global history without double counting', () => {
+  const s = freshV3();
+  const hit = find(s,'hits').tracks[0];
+  const old = snapshot(s);
+  delete old.globalHistory;
+  old.history = { hits:[hit.id], legacy:[hit.id] };
+  const migrated = normalizeV3(old);
+  assert.equal(migrated.globalHistory.length,1);
+  assert.equal(has(migrated,find(migrated,'legacy'),hit.id),false);
+  assert.equal(has(migrated,find(migrated,'hits'),hit.id),false);
+  const encoded = JSON.stringify({format:'hitsterbrainz-backup',version:2,state:old});
+  assert.deepEqual(importV3(encoded),migrated);
+  assert.deepEqual(importV3(exportV3(migrated)),migrated);
+});
+
+test('global reset is explicit, clears every deck and the current match, and persists', () => {
+  let s = play(freshV3(),freshV3().decks[1]);
+  s = skipCard(s,true);
+  const data = new Map([['hitsterbrainz.v3',JSON.stringify(snapshot(s))]]);
+  const storage = { getItem:k=>data.get(k)??null,setItem:(k,v)=>data.set(k,v) };
+  const session = createV3Session(()=>storage);
+  assert.ok(session.getState().globalHistory.length > 0);
+  assert.equal(session.update(clearHistory).status,'saved');
+  const current = createV3Session(()=>storage).getState();
+  assert.equal(current.match,null);
+  assert.deepEqual(current.globalHistory,[]);
+  assert.deepEqual(current.decks.map(d=>pending(current,d).length),[999,300,368]);
+});
+
+test('corrections retain original and updated identity aliases; unsafe history backups are rejected', () => {
+  let s = createDeck(freshV3(),'A',[recording(1),recording(2),recording(3),recording(4)]);
+  const a=s.decks.at(-1);
+  s=play(s,a);
+  s=editCustomTrack(s,a.id,'song-1',{title:'Título corregido'});
+  s=setLink(s,a.id,'song-1','https://youtu.be/zzzzzzzzzzz');
+  s=deleteCustomDeck(s,a.id);
+  const old=recording(1,{id:'old'});
+  const renamed=recording(11,{title:'Título corregido'});
+  const relinked=recording(12,{youtubeUrl:'https://youtu.be/zzzzzzzzzzz'});
+  const keys=globalKeys(s);
+  assert.ok([old,renamed,relinked].every(t=>songIsUsed(keys,t)));
+  assert.equal(historyForState(s).length,1);
+  const bad=JSON.parse(exportV3(s));
+  bad.state.globalHistory.push(['invalid']);
+  assert.throws(()=>importV3(JSON.stringify(bad)),/incompatible/);
+});
+
+test('old saved match loses only future reservations that have already sounded in another deck', () => {
+  let s = play(freshV3(),freshV3().decks[1]);
+  const duplicate = s.match.pile[0], original = s.match.current;
+  const old = snapshot(s);
+  delete old.globalHistory;
+  old.history.legacy = [duplicate];
+  s = normalizeV3(old);
+  assert.equal(s.match.current,original);
+  assert.ok(!s.match.pile.includes(duplicate));
+  assert.equal(has(s,find(s,'hits'),duplicate),false);
+});
+
+test('editing a future reserved song to a consumed recording removes it from the current pile', () => {
+  let s=createDeck(freshV3(),'A',[recording(1),recording(2),recording(3),recording(4),recording(5)]);
+  const deck=s.decks.at(-1);
+  s=play(s,deck);
+  const seedId=s.match.players[0].cards[0], duplicate=s.match.pile[0];
+  const seed=deck.tracks.find(t=>t.id===seedId);
+  s=setLink(s,deck.id,duplicate,seed.youtubeUrl);
+  assert.ok(!s.match.pile.includes(duplicate));
+  assert.equal(usedForDeck(s,find(s,deck.id)).has(duplicate),true);
+  assert.equal(s.match.players[0].cards[0],seedId);
+});

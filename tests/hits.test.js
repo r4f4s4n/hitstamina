@@ -7,7 +7,7 @@ test('Hits is a distinct 300-song collection and its QR targets resolve',()=>{
  assert.ok(hitsDeck.tracks.some(t=>t.title==='Africa'&&t.artist==='Toto'));
  for(const t of hitsDeck.tracks)assert.equal(hostTrack(t.id)?.title,t.title);
 });
-test('Hits has independent history even for songs shared with Legacy',()=>{
+test('Legacy v2 migration source preserves original per-deck history',()=>{
  let s=startGame(freshState(),hitsDeck,()=>0);s=finishCurrentRound(s,'skipped');
  assert.equal(deckProgress(s,hitsDeck).remaining, hitsDeck.tracks.length - 1);
  assert.equal(deckProgress(s,legacyDeck).remaining,999);

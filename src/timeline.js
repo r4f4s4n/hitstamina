@@ -2,15 +2,28 @@ import { shuffle } from './game.js';
 import { playbackLink } from './youtube.js';
 import { assignPlayerColors } from './playerColors.js';
 import { resolveTeamNames } from './teamNames.js';
+import { globalKeys, historyForState, rememberSong, uniqueUnplayed, songAliases } from './globalHistory.js';
 
 export const MODES = { original: 'Original', pro: 'Pro', expert: 'Experto', coop: 'Cooperativo' };
 export const playable = (track) => Number.isInteger(track.year) && track.year >= 1000;
 export const pending = (state, deck) => {
-  const used = new Set(state.history?.[deck.id] || []);
-  return deck.tracks.filter((t) => playable(t) && !used.has(t.id) && playbackLink(t).direct);
+  return uniqueUnplayed(deck.tracks.filter((t) => playable(t) && playbackLink(t).direct), globalKeys(state));
 };
 export const deckFor = (state) => state.decks.find((d) => d.id === state.match?.deckId);
 export const byId = (deck, id) => deck?.tracks.find((t) => t.id === id);
+/** Keep the current turn intact; remove consumed/duplicate future reservations. */
+export function pruneMatchPile(state) {
+  const match = state.match, deck = deckFor(state);
+  if (!match || !deck) return state;
+  const indexed = new Map(deck.tracks.map((t) => [t.id, t]));
+  const keys = globalKeys(state);
+  const current = indexed.get(match.current);
+  if (current) for (const key of songAliases(current)) keys.add(key);
+  const pile = uniqueUnplayed(match.pile.map((id) => indexed.get(id))
+    .filter((t) => t && playable(t) && playbackLink(t).direct), keys).map((t) => t.id);
+  if (pile.length === match.pile.length) return state;
+  return { ...state, match: { ...match, pile } };
+}
 /** A match reserves its current song, undealt pile and every team's cards,
  * including the hidden opening cards before the warmup reveals them. */
 export function matchReferencesTrack(match, deckId, trackId) {
@@ -44,10 +57,16 @@ const ordered = (cards, track, deck) => {
 };
 export function markUsed(state, id = activeSongId(state.match)) {
   const deck = deckFor(state);
-  if (!id || !byId(deck, id) || state.history[deck.id]?.includes(id)) return state;
+  const track = byId(deck, id);
+  if (!track) return state;
+  const globalHistory = rememberSong(historyForState(state), track);
+  const usedHere = state.history[deck.id] || [];
+  if (usedHere.includes(id) && globalHistory === state.globalHistory) return state;
   return {
     ...state,
-    history: { ...state.history, [deck.id]: [...(state.history[deck.id] || []), id] },
+    globalHistory,
+    // Preserve provenance for legacy backup/recovery. The global list governs draws.
+    history: usedHere.includes(id) ? state.history : { ...state.history, [deck.id]: [...usedHere, id] },
   };
 }
 const tokensFor = (mode, enabled) =>
@@ -124,6 +143,7 @@ export function resolveWarmup(state, correct) {
     phase: next >= 0 ? 'warmup' : 'place' } };
 }
 export function replaceWarmupCard(state) {
+  state = pruneMatchPile(state);
   const m = state.match;
   if (m?.phase !== 'warmup' || !m.pile.length) return state;
   const id = m.pile[0];
@@ -222,6 +242,7 @@ export function resolveCard(state, knowledge = {}) {
   return { ...state, match: next };
 }
 function drawNext(state, nextTurn) {
+  state = pruneMatchPile(state);
   const m = state.match;
   if (!m.pile.length) return { ...state, match: finish(m, null, 'exhausted') };
   return {
@@ -262,6 +283,7 @@ export function skipCard(state, technical = false) {
   return drawNext(next, m.turn);
 }
 export function buyCard(state, playerId) {
+  state = pruneMatchPile(state);
   const m = state.match,
     deck = deckFor(state),
     p = m?.players.find((x) => x.id === playerId);
@@ -279,8 +301,6 @@ export function endMatch(state) {
   const m = state.match;
   return !m || m.phase === 'finished' ? state : { ...state, match: finish(m, null, 'ended') };
 }
-export function clearHistory(state, id) {
-  const history = { ...state.history };
-  delete history[id];
-  return { ...state, history, match: state.match?.deckId === id ? null : state.match };
+export function clearHistory(state) {
+  return { ...state, history: {}, globalHistory: [], match: null };
 }

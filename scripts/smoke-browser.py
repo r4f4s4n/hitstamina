@@ -407,6 +407,11 @@ def run_game(context,url,tracks,server,axe_path=None,qr_path=None):
     catalog.get_by_label('Buscar canción').fill('qa-no-such-song-98765')
     expect(catalog.locator('.track')).to_have_count(0)
     page.locator('.stage-library-deck').filter(has_text='Legacy').click()
+    used_count=len(saved(page)['globalHistory'])
+    expect(page.locator('.stage-library-deck').filter(has_text='Legacy')).to_contain_text(f'{999-used_count} pendientes')
+    page.get_by_role('button',name='Ver canciones').click()
+    catalog.get_by_label('Estado').select_option('used')
+    expect(catalog.locator('.track')).to_have_count(used_count)
     page.locator('.stage-library-deck').filter(has_text='Hits').click()
     page.get_by_role('button',name='Ver canciones').click()
     expect(catalog.get_by_label('Buscar canción')).to_have_value('')
@@ -420,12 +425,16 @@ def run_game(context,url,tracks,server,axe_path=None,qr_path=None):
     payload=json.loads(downloaded.value.path().read_text())
     assert payload['state']['match']['current']==next_state['match']['current']
     page.once('dialog',lambda d:d.accept())
-    page.get_by_role('button',name='Reiniciar historial').click()
+    page.get_by_role('button',name='Reiniciar historial global',exact=True).click()
     assert saved(page)['match'] is None
+    assert saved(page)['globalHistory']==[] and saved(page)['history']=={}
+    expect(page.locator('.stage-library-deck').filter(has_text='Legacy')).to_contain_text('999 pendientes')
+    expect(page.locator('.stage-library-deck').filter(has_text='Hits')).to_contain_text('300 pendientes')
     backup.locator('input[type=file]').set_input_files({'name':'test.json','mimeType':'application/json','buffer':json.dumps(payload).encode()})
     page.once('dialog',lambda d:d.accept())
     backup.get_by_role('button',name='Restaurar copia',exact=True).click()
     assert saved(page)['match']['current']==next_state['match']['current']
+    assert saved(page)['globalHistory']==payload['state']['globalHistory']
     page.get_by_role('button',name='Juego',exact=True).click()
     page.get_by_role('button',name='Opciones',exact=True).click()
     page.get_by_role('dialog',name='Opciones de partida').get_by_role('button',name='Finalizar partida',exact=True).click()
