@@ -16,7 +16,6 @@ jobs:
           node-version: '24'
           cache: npm
       - run: npm ci
-      - run: npm run check
       - uses: actions/setup-python@v5
         with:
           python-version: '3.12'
@@ -24,8 +23,5 @@ jobs:
           cache-dependency-path: requirements-qa.txt
       - run: python -m pip install -r requirements-qa.txt
       - run: python -m playwright install --with-deps chromium
-      - name: Mobile, game, accessibility and offline regression
-        run: >-
-          python -u scripts/smoke-browser.py
-          --axe-path node_modules/axe-core/axe.min.js
-          --qr-path node_modules/jsqr/dist/jsQR.js
+      - name: Unit, build, mobile, game, accessibility and offline regression
+        run: python -u scripts/qa.py

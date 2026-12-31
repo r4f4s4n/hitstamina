@@ -88,6 +88,7 @@ largos, cuatro tamaños de pantalla y texto ampliado, además de todas las fases
 
 ## Verificación
 
+- `python -u scripts/qa.py`: ejecutor común de QA local y CI. Con `--baseline` añade comparación visual y actualización PWA cuando procede.
 - `npm test`: reglas y datos, incluyendo compatibilidad con el formato antiguo.
 - `npm run build`: bundle y service worker reproducibles.
 - Dependencias de QA versionadas: Playwright/Pillow en `requirements-qa.txt`, axe-core/jsQR en el lockfile npm (solo desarrollo).

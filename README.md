@@ -31,7 +31,7 @@ Juego musical cronológico de uso personal y no comercial. No reproduce, descarg
 
 ## Identidad visual: festival de todas las épocas
 
-La marca H!tstr es una entrada de festival. La selección de mazos funciona como un cartel; las cartas ganadas son entradas con un estampado abstracto propio de su década y el color del equipo. Las cartas ocultas usan únicamente un estampado neutro, sin pistas del año. El diseño no utiliza carátulas ni fotografías de artistas. Los iconos se generan a partir de `public/favicon.svg` con `scripts/render-brand-icons.py`.
+La marca H!tstr es una entrada de festival. El tema Escenario nocturno usa azul petróleo y luces de escenario; cada mazo recibe una identidad de acento distinta, sin perder el color del equipo durante la partida. La selección de mazos funciona como un cartel; las cartas ganadas son entradas con un estampado abstracto propio de su década y el color del equipo. Las cartas ocultas usan únicamente un estampado neutro, sin pistas del año. El diseño no utiliza carátulas ni fotografías de artistas. Los iconos se generan a partir de `public/favicon.svg` con `scripts/render-brand-icons.py`.
 
 ## Navegación y pantalla de partida
 
@@ -58,29 +58,36 @@ npm run dev
 npm run preview
 ```
 
-Prueba opcional de navegador con perfiles aislados, sin solicitar audio ni abrir YouTube Music:
+La misma puerta de calidad que ejecuta GitHub Actions se puede correr localmente
+con perfiles de navegador aislados, sin solicitar audio ni abrir YouTube Music.
+Después de `npm ci`, instala las dependencias de QA (CI usa Node 24 y Python 3.12):
 
 ```sh
 python -m pip install -r requirements-qa.txt
 python -m playwright install chromium
-npm run check
-python -u scripts/smoke-browser.py --axe-path node_modules/axe-core/axe.min.js --qr-path node_modules/jsqr/dist/jsQR.js
+python -u scripts/qa.py
 ```
 
-Playwright y Pillow están versionados en `requirements-qa.txt`; axe-core y jsQR son dependencias de desarrollo fijas en `package-lock.json`. No forman parte del bundle de producción. Las dos rutas activan verificación de accesibilidad y decodificación del QR. GitHub Pages publica `dist` desde `gh-pages`; la fuente está en `v3`, el alojamiento es gratuito. Historial de mejoras 2.0: [registro técnico](https://github.com/r4f4s4n/hitsterfy/blob/v2/docs/overnight-review.md).
+Playwright y Pillow están versionados en `requirements-qa.txt`; axe-core y jsQR son dependencias de desarrollo fijas en `package-lock.json`. No forman parte del bundle de producción. El ejecutor activa ambas comprobaciones (accesibilidad y decodificación QR), y falla si cualquier prueba falla. GitHub Pages publica `dist` desde `gh-pages`; la fuente está en `v3`, el alojamiento es gratuito. Historial de mejoras 2.0: [registro técnico](https://github.com/r4f4s4n/hitsterfy/blob/v2/docs/overnight-review.md).
 
 ### Refactorizaciones sin cambios visuales
 
-Para comparar el resultado con una versión pública conocida, usa un checkout
-de sus archivos estáticos (rama `gh-pages`) como referencia y el nuevo `dist`:
+Para comparar el resultado con una versión pública conocida, conserva sus archivos
+estáticos como referencia antes de compilar. Utiliza nombres de carpetas nuevos
+para no mezclar archivos de versiones diferentes. Estos comandos sirven tanto en
+Bash como en PowerShell (ejecutar desde la raíz de la rama `v3`):
 
 ```sh
-python -m pip install -r requirements-qa.txt
-python -m playwright install chromium
-git clone --single-branch --branch gh-pages https://github.com/r4f4s4n/hitsterfy.git ../hitsterbrainz-baseline
-npm run check
-python scripts/compare-visual.py ../hitsterbrainz-baseline dist
+git clone --single-branch --branch gh-pages https://github.com/r4f4s4n/hitsterfy.git ../hitsterbrainz-baseline-repo
+git -C ../hitsterbrainz-baseline-repo archive --format=zip --output=../hitsterbrainz-baseline.zip HEAD
+python -m zipfile -e ../hitsterbrainz-baseline.zip ../hitsterbrainz-baseline
+python -u scripts/qa.py --baseline ../hitsterbrainz-baseline
 ```
+
+La referencia está fuera de `dist` para que la compilación no la sobrescriba.
+El ejecutor incluye la comparación visual y, cuando el service worker cambia,
+la actualización PWA; si no cambia, indica que no hay una actualización que
+simular.
 
 La comparación usa datos aleatorios reproducibles, cuatro tamaños de pantalla,
 los tres mazos e inspecciona el recorrido real del juego sin solicitar música.
@@ -96,6 +103,9 @@ la partida e historial se conservan exactamente:
 ```sh
 python scripts/check-pwa-upgrade.py ../hitsterbrainz-baseline dist
 ```
+
+Para aprender del proyecto o preparar una modificación, empieza por la
+[guía de contribución y diseño smartphone](CONTRIBUTING.md).
 
 Consulta la [arquitectura de la aplicación](docs/architecture.md), la [guía de estilos](docs/styles.md) y el [registro de refactorización](docs/refactor-2026-12-31.md) para ver
 las decisiones, comprobaciones y tareas pendientes.
