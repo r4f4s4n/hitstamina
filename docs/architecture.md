@@ -14,6 +14,10 @@ src/main.jsx
       TimelineHome.jsx         ← selección del mazo y reanudar
       TimelineSetup.jsx        ← equipos, colores, niveles, objetivo
       TimelineGame.jsx         ← carta 0, turno, desafío, resultado
+        game/Playback.jsx       ← enlaces externos, QR y portapapeles
+        game/Scoreboard.jsx     ← equipo activo, marcador y color
+        game/SongTimeline.jsx   ← cartas y selección de huecos
+        game/timelineLabels.js ← etiquetas accesibles de huecos
       TimelineLibrary.jsx      ← gestionar mazos, enlaces, historial y copias
         DeckCreation.jsx       ← importar mazo / prompt de IA
       RulesDialog.jsx          ← ayuda
@@ -37,6 +41,8 @@ pruebas compatibles se conservan en `v3` para no romper migraciones.
 | Catálogo y enlaces | `data/`, `youtube.js` | Metadatos de canciones, comprobar enlaces externos |
 | Identidad | `teamNames.js`, `playerColors.js`, `festival.js` | Nombres, paleta, estética por mazo y época |
 | PWA | `pwa.js`, `scripts/build-sw.mjs`, `scripts/sw-runtime.js` | Instalar, caché offline y actualización |
+
+Los componentes bajo `components/game/` separan presentación y efectos locales de los cambios en el dominio: la reproducción externa recibe `onUse` para guardar antes de salir; la línea temporal recibe `onPlace` sin resolver reglas; el marcador lee los datos de partida. Sus clases CSS y estructura accesible siguen siendo las mismas.
 
 Flujo de una jugada: **evento de UI → acción del dominio → nueva instantánea
 de estado → persistencia síncrona → React muestra el resultado**. Por ejemplo,

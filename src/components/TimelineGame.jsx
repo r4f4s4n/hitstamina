@@ -14,224 +14,17 @@ import {
   buyCard,
   endMatch,
   MODES,
-  isWarmup, activeSongId, visibleCardCount, warmupEligible, revealWarmup, resolveWarmup, replaceWarmupCard,
+  isWarmup, activeSongId, warmupEligible, revealWarmup, resolveWarmup, replaceWarmupCard,
 } from '../timeline.js';
-import { playbackLink } from '../youtube.js';
 import { playerTheme } from '../playerColors.js';
-import { teamLabel, teamShortLabel } from '../teamNames.js';
-import { festivalEra } from '../festival.js';
-import QRCode from 'qrcode';
+import { teamLabel } from '../teamNames.js';
 import ConfirmDialog from './ConfirmDialog.jsx';
 import GameDialog from './GameDialog.jsx';
+import Playback from './game/Playback.jsx';
+import { PlayerStrip, TurnTeamName } from './game/Scoreboard.jsx';
+import { KnownCard, SongTimeline, OtherTimelines } from './game/SongTimeline.jsx';
+import { gapLabel } from './game/timelineLabels.js';
 
-const yearOf = (deck, id) => byId(deck, id)?.year;
-const gapLabel = (deck, cards, i) =>
-  i === 0
-    ? `Antes de ${yearOf(deck, cards[0])}`
-    : i === cards.length
-      ? `Después de ${yearOf(deck, cards.at(-1))}`
-      : `Entre ${yearOf(deck, cards[i - 1])} y ${yearOf(deck, cards[i])}`;
-// Keep the actual team name together when the heading wraps. Long names
-// still wrap inside the group if the phone is genuinely too narrow.
-function TurnTeamName({ name }) {
-  const full = teamLabel(name);
-  if (full === 'Equipo') return <>{full}<span className="accent">.</span></>;
-  return <><span className="turn-team-prefix">Equipo</span>{' '}<span className="turn-team-name">{teamShortLabel(name)}<span className="accent">.</span></span></>;
-}
-
-function KnownCard({ track, opening = false }) {
-  return (
-    <article className="time-card song-card" data-era={festivalEra(track.year)}>
-      <strong>{track.year}</strong>
-      {opening ? <h2 className="opening-card-title" id="screen-heading" tabIndex={-1}>{track.title}</h2> : <span>{track.title}</span>}
-      <small>{track.artist}</small>
-    </article>
-  );
-}
-function Timeline({ deck, player, match, onPlace, blocked }) {
-  const cards = player.cards;
-  const placing = match.phase === 'place';
-  return (
-    <div className="timeline-scroll" aria-label={`Línea temporal de ${teamLabel(player.name)}`}>
-      <div className="timeline-row">
-        {Array.from({ length: cards.length + 1 }, (_, i) => (
-          <div className="timeline-segment" key={i}>
-            <div className="timeline-gap">
-              {placing ? (
-                <button
-                  type="button"
-                  className="slot-button"
-                  disabled={blocked}
-                  aria-label={gapLabel(deck, cards, i)}
-                  onClick={() => onPlace(i)}
-                >
-                  <b>+</b>
-                  <small>{i === 0 ? 'Antes' : i === cards.length ? 'Después' : 'Aquí'}</small>
-                </button>
-              ) : match.slot === i && ['challenge', 'reveal'].includes(match.phase) ? (
-                <span className="chosen-slot" title={gapLabel(deck, cards, i)}>
-                  ?
-                </span>
-              ) : (
-                <span className="gap-dot" />
-              )}
-              {['challenge', 'reveal'].includes(match.phase) &&
-                match.challenges
-                  .filter((c) => c.slot === i)
-                  .map((c) => (
-                    <small className="challenge-marker" key={c.playerId} style={playerTheme(match.players.find((p) => p.id === c.playerId)?.color)}>
-                      {teamLabel(match.players.find((p) => p.id === c.playerId)?.name)}
-                    </small>
-                  ))}
-            </div>
-            {i < cards.length && <KnownCard track={byId(deck, cards[i])} />}
-          </div>
-        ))}
-      </div>
-    </div>
-  );
-}
-function MusicQR({ url, direct }) {
-  const [data, setData] = useState('');
-  const [error, setError] = useState(false);
-  useEffect(() => {
-    let live = true;
-    QRCode.toDataURL(url, { width: 256, margin: 4, errorCorrectionLevel: 'M' })
-      .then((x) => {
-        if (live) setData(x);
-      })
-      .catch(() => {
-        if (live) setError(true);
-      });
-    return () => {
-      live = false;
-    };
-  }, [url]);
-  return (
-    <div className="qr-box">
-      {data ? (
-        <img src={data} alt="Código QR de YouTube Music" width="256" height="256" />
-      ) : (
-        <p role="status">{error ? 'No se pudo generar el QR' : 'Generando QR…'}</p>
-      )}
-      <p>{direct ? 'Enlace a la canción' : 'Enlace a la búsqueda'} en YouTube Music.</p>
-    </div>
-  );
-}
-function Playback({ track, onUse, blocked, warmup = false }) {
-  const qrDialog = useRef(null);
-  const [show, setShow] = useState(false), [copied, setCopied] = useState('');
-  const link = playbackLink(track);
-  return (
-    <section className="music-panel" aria-label="Canción secreta">
-      <div className="music-heading">
-        <div className="mini-record" aria-hidden="true">?</div>
-        <h2>{warmup ? '¿Qué canción es?' : 'Canción secreta'}</h2>
-      </div>
-      <div className="music-controls">
-        <a
-          className="yt-open"
-          href={blocked ? undefined : link.url}
-          aria-disabled={blocked}
-          target="_blank"
-          rel="noopener noreferrer"
-          onClick={(e) => {
-            if (!onUse()) e.preventDefault();
-          }}
-          onAuxClick={(e) => {
-            if (e.button === 1 && !onUse()) e.preventDefault();
-          }}
-        >
-          <span aria-hidden="true">▶</span>
-          {link.direct ? 'Abrir canción' : 'Abrir canción · buscar'}
-          <span aria-hidden="true">↗</span>
-        </a>
-        <button className="secondary" disabled={blocked} aria-haspopup="dialog" onClick={() => {
-          if (onUse()) {
-            setShow(true);
-            setCopied('');
-            qrDialog.current?.showModal();
-          }
-        }}>Código QR</button>
-      </div>
-      <GameDialog dialogRef={qrDialog} title="Código QR" onClose={() => setShow(false)}>
-        {show && !blocked && <MusicQR url={link.url} direct={link.direct} />}
-        <button className="secondary wide" disabled={blocked} onClick={async () => {
-          if (!onUse()) return;
-          try {
-            await navigator.clipboard.writeText(link.url);
-            setCopied('Enlace copiado.');
-          } catch {
-            setCopied('No se pudo copiar. Usa el botón o el QR.');
-          }
-        }}>Copiar enlace</button>
-        <p role="status" className="status">{copied}</p>
-      </GameDialog>
-    </section>
-  );
-}
-function PlayerStrip({ match }) {
-  const strip = useRef(null);
-  useEffect(() => {
-    const row = strip.current;
-    const active = row?.querySelector('.active');
-    if (!active) return;
-    if (active.offsetLeft < row.scrollLeft) row.scrollLeft = active.offsetLeft;
-    else if (active.offsetLeft + active.offsetWidth > row.scrollLeft + row.clientWidth)
-      row.scrollLeft = active.offsetLeft + active.offsetWidth - row.clientWidth;
-  }, [match.turn]);
-  return (
-    <div ref={strip} className="player-strip" aria-label="Marcador">
-      {match.players.map((p, i) => (
-        <div
-          key={p.id}
-          className={'player-score ' + (match.turn === i ? 'active' : '')}
-          style={playerTheme(p.color, i)}
-        >
-          <span className="player-name" title={teamShortLabel(p.name)}>
-            {teamShortLabel(p.name)}
-            {match.turn === i && match.phase !== 'finished' && <small> · turno</small>}
-          </span>
-          <strong>
-            {visibleCardCount(match, p, i)}
-            <small>/{match.goal}</small>
-          </strong>
-          <span className="player-tokens">◆ {p.tokens} {p.tokens === 1 ? 'ficha' : 'fichas'}</span>
-          <div
-            className="player-progress"
-            role="progressbar"
-            aria-label={`Cartas de ${teamLabel(p.name)}`}
-            aria-valuemin={0}
-            aria-valuemax={match.goal}
-            aria-valuenow={visibleCardCount(match, p, i)}
-          >
-            <span style={{ width: (100 * visibleCardCount(match, p, i)) / match.goal + '%' }} />
-          </div>
-        </div>
-      ))}
-    </div>
-  );
-}
-function OtherTimelines({ match, deck }) {
-  return (
-    <div className="other-timelines">
-      {match.players
-        .filter((p) => p.id !== activePlayer(match).id)
-        .map((p) => (
-          <details key={p.id} style={playerTheme(p.color, match.players.indexOf(p))}>
-            <summary>
-              {teamLabel(p.name)} · {p.cards.length} cartas
-            </summary>
-            <div className="known-row">
-              {p.cards.map((id) => (
-                <KnownCard key={id} track={byId(deck, id)} />
-              ))}
-            </div>
-          </details>
-        ))}
-    </div>
-  );
-}
 function ChallengePanel({ match, deck, update, blocked }) {
   const rivals = match.players.filter(
     (p) =>
@@ -426,7 +219,7 @@ function GameToolbar({ match, deck, update, blocked, onFinish }) {
       )}
       <button className="secondary" aria-haspopup="dialog" onClick={() => options.current?.showModal()}>Opciones</button>
       <GameDialog dialogRef={ownTimeline} title="Tu línea temporal">
-        {['reveal', 'result'].includes(match.phase) && <Timeline deck={deck} player={player} match={match} blocked={blocked} />}
+        {['reveal', 'result'].includes(match.phase) && <SongTimeline deck={deck} player={player} match={match} blocked={blocked} />}
       </GameDialog>
       <GameDialog dialogRef={rivals} title="Otras líneas temporales">
         {!warmup && <OtherTimelines match={match} deck={deck} />}
@@ -492,7 +285,7 @@ function WarmupRound({ match, deck, update, blocked, finishControl }) {
         </div>
         <div className="turn-chip"><strong>◆ {player.tokens}</strong><span>ficha</span></div>
       </div>
-      <PlayerStrip match={match} deck={deck} />
+      <PlayerStrip match={match} />
       {!revealing && <Playback key={track.id} track={track} blocked={blocked} warmup onUse={() => update(markUsed)} />}
       <WarmupTimeline track={track} revealing={revealing} />
       {revealing ? (
@@ -566,7 +359,7 @@ export default function TimelineGame({ state, update, blocked, onLibrary, onSetu
               ? `${winner.cards.length} canciones en su línea temporal.`
               : 'Las canciones utilizadas quedan guardadas.'}
           </p>
-          <PlayerStrip match={m} deck={deck} />
+          <PlayerStrip match={m} />
           <button className="primary large wide" disabled={blocked} onClick={onSetup}>
             Nueva partida
           </button>
@@ -598,7 +391,7 @@ export default function TimelineGame({ state, update, blocked, onLibrary, onSetu
           <span>◆ {player.tokens}</span>
         </div>
       </div>
-      <PlayerStrip match={m} deck={deck} />
+      <PlayerStrip match={m} />
       {m.phase !== 'result' && m.phase !== 'reveal' && (
         <Playback
           key={m.round + ':' + m.current}
@@ -618,7 +411,7 @@ export default function TimelineGame({ state, update, blocked, onLibrary, onSetu
                 : 'Cartas ganadas'}
           </small>
         </div>
-        <Timeline
+        <SongTimeline
           deck={deck}
           player={player}
           match={m}
