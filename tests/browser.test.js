@@ -4,7 +4,7 @@ import {buildHostUrl,createDeckId,visibleViewportHeight} from '../src/browser.js
 import {freshState,isBuiltInDeck} from '../src/game.js';
 
 test('DJ links preserve deployment path, remove previous query/hash and encode the track identifier',()=>{
- assert.equal(buildHostUrl('mb-test','https://r4f4s4n.github.io/hitsterfy/?old=1#section'),'https://r4f4s4n.github.io/hitsterfy/?host=mb-test');
+ assert.equal(buildHostUrl('mb-test','https://r4f4s4n.github.io/hitstamina/?old=1#section'),'https://r4f4s4n.github.io/hitstamina/?host=mb-test');
  const result=new URL(buildHostUrl('a & b','https://example.test/'));
  assert.equal(result.searchParams.get('host'),'a & b');
  assert.equal(result.hash,'');

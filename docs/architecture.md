@@ -1,6 +1,6 @@
 # Arquitectura · Hitstamina 3
 
-Hitstamina (antes HitsterBrainz) es una PWA estática de React/Vite. El cambio de marca conserva los identificadores internos de persistencia y caché, el formato de copia y el ID del manifiesto para no romper instalaciones existentes. El navegador ejecuta toda la lógica
+Hitstamina (antes HitsterBrainz) es una PWA estática de React/Vite. El cambio de marca conserva los identificadores internos de persistencia y caché y el formato de copia. Tras renombrar el repositorio, la ruta de Pages cambia de `/hitsterfy/` a `/hitstamina/`; la PWA tiene un ámbito relativo a esa ruta y necesita instalarse desde la URL nueva. La persistencia local sigue asociada al mismo origen y conserva su clave. El navegador ejecuta toda la lógica
 del juego y guarda los datos localmente; no hay servidor, cuenta ni base de datos
 remota. El audio sigue en el servicio externo y los enlaces son metadatos,
 nunca archivos musicales gestionados por Hitstamina.

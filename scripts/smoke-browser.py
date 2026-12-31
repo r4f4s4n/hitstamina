@@ -640,11 +640,11 @@ def main():
     if not (dist/'sw.js').is_file():parser.error('Build the app first: npm run build')
     tracks=json.loads(subprocess.check_output(['node','--input-type=module','-e',"import {freshV3} from './src/v3state.js';console.log(JSON.stringify(Object.fromEntries(freshV3().decks.map(d=>[d.id,Object.fromEntries(d.tracks.map(t=>[t.id,t]))]))))"],cwd=ROOT,text=True))
     with tempfile.TemporaryDirectory() as tmp:
-        shutil.copytree(dist,Path(tmp)/'hitsterfy')
+        shutil.copytree(dist,Path(tmp)/'hitstamina')
         server=ThreadingHTTPServer(('127.0.0.1',0),partial(QuietHandler,directory=tmp))
         server.origin_unavailable=False
         threading.Thread(target=server.serve_forever,daemon=True).start()
-        url=f'http://127.0.0.1:{server.server_port}/hitsterfy/'
+        url=f'http://127.0.0.1:{server.server_port}/hitstamina/'
         try:
             with sync_playwright() as pw:
                 for width,height in [(320,640),(390,844),(412,846),(1280,900)]:

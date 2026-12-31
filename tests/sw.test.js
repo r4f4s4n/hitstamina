@@ -5,7 +5,7 @@ import {createHash,webcrypto} from 'node:crypto';
 import {runInNewContext} from 'node:vm';
 
 const runtime=await readFile(new URL('../scripts/sw-runtime.js',import.meta.url),'utf8');
-const scope='https://example.test/hitsterfy/';
+const scope='https://example.test/hitstamina/';
 const index=scope+'index.html';
 const prefix='hitsterbrainz-shell:'+scope+':';
 const shell='<html>new version</html>';

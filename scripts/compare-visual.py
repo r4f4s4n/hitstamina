@@ -165,15 +165,15 @@ def main():
     total = 0
     rounding = 0
     with tempfile.TemporaryDirectory() as tmp:
-        # Use separate origins (ports) and identical /hitsterfy paths.
+        # Use separate origins (ports) and identical /hitstamina paths.
         servers = []
         for label, source in (("before", args.baseline), ("after", args.candidate)):
             folder = Path(tmp) / label
-            shutil.copytree(source, folder / "hitsterfy")
+            shutil.copytree(source, folder / "hitstamina")
             server = ThreadingHTTPServer(("127.0.0.1", 0), partial(QuietHandler, directory=folder))
             threading.Thread(target=server.serve_forever, daemon=True).start()
             servers.append(server)
-        urls = [f"http://127.0.0.1:{s.server_port}/hitsterfy/" for s in servers]
+        urls = [f"http://127.0.0.1:{s.server_port}/hitstamina/" for s in servers]
         try:
             with sync_playwright() as pw:
                 # The primary mobile size also exercises all three deck identities.

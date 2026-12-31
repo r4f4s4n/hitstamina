@@ -1,6 +1,6 @@
 # Hitstamina · v3.0.0
 
-**[Abrir la aplicación](https://r4f4s4n.github.io/hitsterfy/)** · PWA · GitHub Pages
+**[Abrir la aplicación](https://r4f4s4n.github.io/hitstamina/)** · PWA · GitHub Pages
 
 Juego musical cronológico por equipos, diseñado para smartphone, de uso personal y no comercial. Antes llamado HitsterBrainz. No reproduce, descarga ni aloja audio: abre una canción en YouTube Music a través de su enlace oficial, o muestra ese mismo enlace como QR. Android decide qué aplicación abre el enlace según sus ajustes. El servicio puede requerir pulsar Play y revelar título/artista en su pantalla: quien adivina debe evitar mirarla. No se promete reproducción automática ni funcionamiento con clientes de terceros. Qobuz queda pendiente de una autorización oficial.
 
@@ -41,11 +41,11 @@ La vista de turno está compactada para móvil: marcador, reproducción y línea
 
 ## Persistencia y actualización
 
-El juego guarda mazos, enlaces, historial y partida en localStorage (`hitsterbrainz.v3`). El nombre de esta clave, la etiqueta interna del formato de copia (`hitsterbrainz-backup`) y la identidad del manifiesto se conservan para que el cambio de marca a Hitstamina no elimine partidas, historial ni copias anteriores. Si detecta datos 2.0, migra mazos personales e historial conservando los IDs; la partida de preguntas antigua no se continúa en el nuevo juego. El registro 2.0 queda intacto para recuperación y la rama `v2` permanece como referencia estable.
+El juego guarda mazos, enlaces, historial y partida en localStorage (`hitsterbrainz.v3`). El nombre de esta clave y la etiqueta interna del formato de copia (`hitsterbrainz-backup`) se conservan para que los cambios de marca y ruta no eliminen partidas, historial ni copias anteriores en el mismo perfil de navegador. Si detecta datos 2.0, migra mazos personales e historial conservando los IDs; la partida de preguntas antigua no se continúa en el nuevo juego. El registro 2.0 queda intacto para recuperación y la rama `v2` permanece como referencia estable.
 
 Una carta se consume al repartirla, acceder a su enlace/QR, revelarla, saltarla o comprarla. Las restantes siguen disponibles. Solo el reinicio explícito de un mazo permite repetir. Las copias JSON no contienen audio ni credenciales. Una ventana obsoleta bloquea mutaciones hasta cargar los datos actuales.
 
-La app funciona offline tras la primera carga completa (excepto YouTube Music). En Chrome Android, menú → instalar aplicación/añadir a pantalla de inicio. Si hay una actualización disponible, pulsa «Actualizar app» después de terminar cualquier edición. Los iconos del manifiesto se publican con URL basada en su contenido para que Chrome detecte nuevos diseños sin reinstalar; Android puede pedir que se acepte el cambio de identidad.
+La app funciona offline tras la primera carga completa (excepto YouTube Music). En Chrome Android, menú → instalar aplicación/añadir a pantalla de inicio. Si hay una actualización disponible, pulsa «Actualizar app» después de terminar cualquier edición. Los iconos del manifiesto se publican con URL basada en su contenido para que Chrome detecte nuevos diseños sin reinstalar; Android puede pedir que se acepte el cambio de identidad. Si instalaste la PWA desde la antigua ruta `/hitsterfy/`, abre la nueva URL desde Chrome e instala Hitstamina de nuevo. La clave de almacenamiento local se mantiene en el mismo origen; si no aparecen tus datos (por ejemplo, por usar otro navegador o perfil), restaura la copia JSON desde Mis mazos. No borres los datos de Chrome ni marques la opción de borrar datos al desinstalar la PWA antigua antes de comprobarlo.
 
 ## Desarrollo y QA
 
@@ -68,7 +68,7 @@ python -m playwright install chromium
 python -u scripts/qa.py
 ```
 
-Playwright y Pillow están versionados en `requirements-qa.txt`; axe-core y jsQR son dependencias de desarrollo fijas en `package-lock.json`. No forman parte del bundle de producción. El ejecutor activa ambas comprobaciones (accesibilidad y decodificación QR), y falla si cualquier prueba falla. GitHub Pages publica `dist` desde `gh-pages`; la fuente activa está en `master` (rama principal), el alojamiento es gratuito. El repositorio conserva por ahora su ruta histórica `r4f4s4n/hitsterfy` para no interrumpir la URL publicada. La rama `v3` se conserva como referencia de la evolución de la versión 3, integrada en `master`; los nuevos cambios parten de la rama principal. Historial de mejoras 2.0: [registro técnico](https://github.com/r4f4s4n/hitsterfy/blob/v2/docs/overnight-review.md).
+Playwright y Pillow están versionados en `requirements-qa.txt`; axe-core y jsQR son dependencias de desarrollo fijas en `package-lock.json`. No forman parte del bundle de producción. El ejecutor activa ambas comprobaciones (accesibilidad y decodificación QR), y falla si cualquier prueba falla. GitHub Pages publica `dist` desde `gh-pages`; la fuente activa está en `master` (rama principal), el alojamiento es gratuito. El repositorio y la aplicación se publican bajo `hitstamina`. La rama `v3` se conserva como referencia de la evolución de la versión 3, integrada en `master`; los nuevos cambios parten de la rama principal. Historial de mejoras 2.0: [registro técnico](https://github.com/r4f4s4n/hitstamina/blob/v2/docs/overnight-review.md).
 
 ### Refactorizaciones sin cambios visuales
 
@@ -78,7 +78,7 @@ para no mezclar archivos de versiones diferentes. Estos comandos sirven tanto en
 Bash como en PowerShell (ejecutar desde la raíz de la rama `master`):
 
 ```sh
-git clone --single-branch --branch gh-pages https://github.com/r4f4s4n/hitsterfy.git ../hitstamina-baseline-repo
+git clone --single-branch --branch gh-pages https://github.com/r4f4s4n/hitstamina.git ../hitstamina-baseline-repo
 git -C ../hitstamina-baseline-repo archive --format=zip --output=../hitstamina-baseline.zip HEAD
 python -m zipfile -e ../hitstamina-baseline.zip ../hitstamina-baseline
 python -u scripts/qa.py --baseline ../hitstamina-baseline

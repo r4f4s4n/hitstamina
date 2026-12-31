@@ -35,12 +35,12 @@ def check_upgrade(before, after, executable, browser_args):
         assert old_manifest.get(key) == new_manifest.get(key), key
 
     with tempfile.TemporaryDirectory() as root:
-        deployed = Path(root) / 'hitsterfy'
+        deployed = Path(root) / 'hitstamina'
         shutil.copytree(before, deployed)
         with ThreadingHTTPServer(('127.0.0.1', 0), partial(NoCacheHandler, directory=root)) as server:
             thread = threading.Thread(target=server.serve_forever, daemon=True)
             thread.start()
-            url = f'http://127.0.0.1:{server.server_port}/hitsterfy/'
+            url = f'http://127.0.0.1:{server.server_port}/hitstamina/'
             try:
                 with sync_playwright() as pw:
                     browser = pw.chromium.launch(executable_path=executable, args=browser_args)

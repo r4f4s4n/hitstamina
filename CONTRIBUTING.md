@@ -126,3 +126,17 @@ la instantánea persistida y su recuperación, y periódicamente restaura copias
 entre versiones. No depende del navegador ni de un servicio externo; es una
 comprobación adicional para refactorizaciones, no para cambios intencionados de
 reglas o catálogo.
+
+## Comprobar un cambio de ruta de GitHub Pages
+
+Cuando se migra una URL de proyecto conservando el origen, el manifiesto y el
+service worker tienen un ámbito nuevo. La sesión local debe poder recuperarse
+con la misma clave histórica. Para verificar específicamente la migración de
+`/hitsterfy/` a `/hitstamina/` con una referencia anterior:
+
+```sh
+python scripts/check-pwa-relocation.py ../hitstamina-baseline dist
+```
+
+Esta prueba no instala una PWA en Android: comprueba que las partidas y el
+historial se conservan al entrar en la nueva ruta desde el mismo perfil.
