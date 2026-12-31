@@ -60,6 +60,7 @@ largos, cuatro tamaños de pantalla y texto ampliado, además de todas las fases
 
 - `npm test`: reglas y datos, incluyendo compatibilidad con el formato antiguo.
 - `npm run build`: bundle y service worker reproducibles.
+- Dependencias de QA versionadas: Playwright/Pillow en `requirements-qa.txt`, axe-core/jsQR en el lockfile npm (solo desarrollo).
 - `scripts/smoke-browser.py`: interacción, persistencia, QR, flujo offline,
   accesibilidad y geometría (sin descargar música).
 - `scripts/compare-visual.py`: comparar dos builds con capturas deterministas.

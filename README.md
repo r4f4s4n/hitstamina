@@ -61,13 +61,13 @@ npm run preview
 Prueba opcional de navegador con perfiles aislados, sin solicitar audio ni abrir YouTube Music:
 
 ```sh
-python -m pip install playwright
+python -m pip install -r requirements-qa.txt
 python -m playwright install chromium
 npm run check
-python scripts/smoke-browser.py
+python -u scripts/smoke-browser.py --axe-path node_modules/axe-core/axe.min.js --qr-path node_modules/jsqr/dist/jsQR.js
 ```
 
-El script admite rutas opcionales a axe-core y jsQR para verificar accesibilidad automática y decodificar el QR. GitHub Pages publica `dist` desde `gh-pages`; la fuente está en `v3`, el alojamiento es gratuito. Historial de mejoras 2.0: [registro técnico](https://github.com/r4f4s4n/hitsterfy/blob/v2/docs/overnight-review.md).
+Playwright y Pillow están versionados en `requirements-qa.txt`; axe-core y jsQR son dependencias de desarrollo fijas en `package-lock.json`. No forman parte del bundle de producción. Las dos rutas activan verificación de accesibilidad y decodificación del QR. GitHub Pages publica `dist` desde `gh-pages`; la fuente está en `v3`, el alojamiento es gratuito. Historial de mejoras 2.0: [registro técnico](https://github.com/r4f4s4n/hitsterfy/blob/v2/docs/overnight-review.md).
 
 ### Refactorizaciones sin cambios visuales
 
@@ -75,7 +75,7 @@ Para comparar el resultado con una versión pública conocida, usa un checkout
 de sus archivos estáticos (rama `gh-pages`) como referencia y el nuevo `dist`:
 
 ```sh
-python -m pip install playwright pillow
+python -m pip install -r requirements-qa.txt
 python -m playwright install chromium
 git clone --single-branch --branch gh-pages https://github.com/r4f4s4n/hitsterfy.git ../hitsterbrainz-baseline
 npm run check

@@ -1,0 +1,3 @@
+# Optional developer-only browser regression dependencies.
+playwright==1.62.0
+pillow==13.0.0
