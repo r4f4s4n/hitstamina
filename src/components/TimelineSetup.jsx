@@ -1,6 +1,5 @@
 import { useRef, useState } from 'react';
 import { pending, MODES } from '../timeline.js';
-import { playbackLink } from '../youtube.js';
 import { PLAYER_COLORS, playerColor, playerTheme, assignPlayerColors } from '../playerColors.js';
 import { TEAM_NAMES, randomTeamName, teamNameKey, teamLabel } from '../teamNames.js';
 import GameDialog from './GameDialog.jsx';
@@ -48,7 +47,6 @@ export function initialTeamDraft() {
     coopColor: 'gold',
     tokens: true,
     goal: '10',
-    directOnly: true,
   };
 }
 
@@ -91,7 +89,7 @@ function ColorPicker({ value, onChange, unavailable = [], label }) {
 }
 
 export default function TimelineSetup({ state, onStart, onBack, blocked, draft, setDraft }) {
-  const { coop, players, coopName, coopColor, tokens, goal, directOnly } = draft;
+  const { coop, players, coopName, coopColor, tokens, goal } = draft;
   const [error, setError] = useState('');
   const [editing, setEditing] = useState(null);
   const editDialog = useRef(null);
@@ -104,9 +102,7 @@ export default function TimelineSetup({ state, onStart, onBack, blocked, draft, 
     setDraft((d) => ({ ...d, players: fn(d.players) }));
   }
   const deck = state.decks.find((d) => d.id === state.selectedId) || state.decks[0];
-  const pool = pending(state, deck),
-    direct = pool.filter((t) => playbackLink(t).direct).length;
-  const count = directOnly ? direct : pool.length;
+  const count = pending(state, deck).length;
   const canStart = count >= (coop ? 1 : players.length) + Number(goal) - 1;
   function player(i, patch) {
     setPlayers((p) => p.map((x, j) => (j === i ? { ...x, ...patch } : x)));
@@ -114,7 +110,7 @@ export default function TimelineSetup({ state, onStart, onBack, blocked, draft, 
   function start() {
     try {
       setError('');
-      onStart(deck, { coop, coopName, coopColor, players, tokens, goal, directOnly });
+      onStart(deck, { coop, coopName, coopColor, players, tokens, goal });
     } catch (e) {
       setError(e.message);
     }
@@ -165,7 +161,6 @@ export default function TimelineSetup({ state, onStart, onBack, blocked, draft, 
           </select>
         </label>
         {!coop && <label className="check-label"><input type="checkbox" checked={tokens} onChange={(e) => change({ tokens: e.target.checked })} /> Fichas y desafíos en Original (carta 0)</label>}
-        <label className="check-label"><input type="checkbox" checked={directOnly} onChange={(e) => change({ directOnly: e.target.checked })} /> Solo enlaces directos ({direct})</label>
       </div>
       <div className="wizard-actions">
         {!canStart && <p className="hint" role="status">No quedan suficientes canciones para esta configuración.</p>}

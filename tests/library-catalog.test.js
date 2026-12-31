@@ -19,7 +19,7 @@ test('catalog normalizes diacritics and combines query, decade and history statu
   assert.equal(normalizeSearch('CANCIÓN José'), 'cancion jose');
   assert.deepEqual(search({ query: 'cancion jose', decade: '1970', filter: 'used' }).visibleTracks.map(t => t.id), ['a']);
   assert.deepEqual(search({ query: 'jose' }).visibleTracks.map(t => t.id), ['a', 'c']);
-  assert.deepEqual(search({ filter: 'remaining' }).visibleTracks.map(t => t.id), ['b', 'd']);
+  assert.deepEqual(search({ filter: 'remaining' }).visibleTracks.map(t => t.id), ['d']);
   assert.deepEqual(search().decades, [1970, 1980]);
   assert.deepEqual(search({ filter: 'direct' }).visibleTracks.map(t => t.id), ['a', 'd']);
   assert.deepEqual(search({ filter: 'search' }).visibleTracks.map(t => t.id), ['b', 'c']);

@@ -7,7 +7,7 @@ import { createV3Session } from '../src/v3storage.js';
 
 function fixture() {
   const tracks = Array.from({ length: 10 }, (_, i) =>
-    makeTrack({ id: 'song-' + i, title: 'Canción ' + i, artist: 'José', year: 1970 + i }),
+    makeTrack({ id: 'song-' + i, title: 'Canción ' + i, artist: 'José', year: 1970 + i, youtubeUrl: 'https://youtu.be/abcdefghijk' }),
   );
   const deck = { id: 'custom-test', name: 'Mi mazo', tracks };
   const other = { id: 'other-test', name: 'Otro mazo', tracks };

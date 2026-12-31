@@ -105,7 +105,7 @@ def run_game(context,url,tracks,server,axe_path=None,qr_path=None):
     def axe():
         if not axe_path:return
         page.add_script_tag(path=axe_path)
-        issues=page.evaluate("""async()=>{const r=await axe.run({runOnly:{type:'tag',values:['wcag2a','wcag2aa','wcag21a','wcag21aa','best-practice']}});return r.violations.map(v=>({id:v.id,nodes:v.nodes.map(n=>n.target)}))}""")
+        issues=page.evaluate("""async()=>{const r=await axe.run({runOnly:{type:'tag',values:['wcag2a','wcag2aa','wcag21a','wcag21aa','best-practice']}});return r.violations.map(v=>({id:v.id,nodes:v.nodes.map(n=>({target:n.target,reason:n.failureSummary}))}))}""")
         assert not issues,issues
     def wizard_fits(action):
         check_layout(page)
@@ -458,7 +458,7 @@ def run_game(context,url,tracks,server,axe_path=None,qr_path=None):
     check_layout(page);axe()
     assert {new['current'],*new['pile'],*new['players'][0]['cards']}.isdisjoint(consumed)
     # Provider-neutral AI prompt: file validation, auto-name, deduplication
-    # and direct/search split without changing the saved match.
+    # and partial import without changing the saved match.
     page.get_by_role('button',name='Mis mazos').click()
     page.get_by_role('button',name='Crear mazo con IA').click()
     builder=page.get_by_role('dialog',name='Crear mazo con IA')
@@ -475,14 +475,22 @@ def run_game(context,url,tracks,server,axe_path=None,qr_path=None):
     axe()
     builder.locator('input[type=file]').set_input_files({'name':'invalido.json','mimeType':'application/json','buffer':b'{bad}'})
     expect(builder.get_by_role('alert')).to_have_text('JSON inválido')
-    payload={'name':'Mazo IA de prueba','tracks':[{'title':'Pista '+str(i),'artist':'Grupo '+str(i),'year':1990+i,'mbid':None,'youtubeUrl':'https://music.youtube.com/watch?v=abcdefghijk' if i==0 else None} for i in range(6)]}
+    payload={'name':'Mazo IA de prueba','tracks':[{'title':'Pista '+str(i),'artist':'Grupo '+str(i),'year':1990+i,'mbid':None,'youtubeUrl':'https://music.youtube.com/watch?v=abcdefghijk' if i<6 else None} for i in range(11)]}
+    empty={'tracks':payload['tracks'][6:]}
+    builder.locator('input[type=file]').set_input_files({'name':'sin-enlaces.json','mimeType':'application/json','buffer':json.dumps(empty).encode()})
+    expect(builder.get_by_text('Ninguna de las 5',exact=False)).to_be_visible()
+    expect(builder.get_by_role('button',name='Importar',exact=False)).to_have_count(0)
+    builder.get_by_role('button',name='Corregir con IA').click()
+    builder.get_by_text('Ver prompt completo',exact=True).click()
+    correction=builder.get_by_label('Instrucciones de corrección').input_value()
+    assert 'Sin spoilers' in correction and 'Pista 6' not in correction
     payload['tracks'].append(payload['tracks'][0].copy())
     builder.locator('input[type=file]').set_input_files({'name':'resultado.json','mimeType':'application/json','buffer':json.dumps(payload).encode()})
     expect(builder.get_by_label('Nombre del mazo')).to_have_value('Mazo IA de prueba')
     expect(builder.get_by_text('1 fila omitida',exact=True)).to_be_visible()
-    assert builder.locator('.import-stat-grid strong').all_text_contents()==['6','1','5']
+    assert builder.locator('.import-stat-grid strong').all_text_contents()==['12','6','6']
     axe()
-    builder.get_by_role('button',name='Importar mazo').click()
+    builder.get_by_role('button',name='Importar 6 canciones').click()
     expect(builder).not_to_be_visible()
     expect(page.locator('.deck.selected')).to_contain_text('Mazo IA de prueba')
     after=saved(page)
@@ -498,6 +506,7 @@ def run_game(context,url,tracks,server,axe_path=None,qr_path=None):
     manual.get_by_label('Título').fill('Pista nueva')
     manual.get_by_label('Artista').fill('Grupo nuevo')
     manual.get_by_label('Año').fill('2004')
+    manual.get_by_label('Enlace a YouTube Music').fill('https://music.youtube.com/watch?v=abcdefghijk')
     manual.get_by_role('button',name='Añadir canción').click()
     assert len(own_deck()['tracks'])==7
     page.get_by_role('button',name='Ver canciones').click()
@@ -620,7 +629,7 @@ def run_stage_identity(context, url, axe_path=None):
         prints.add(pattern)
         if axe_path:
             page.add_script_tag(path=axe_path)
-            issues=page.evaluate("""async()=>{const r=await axe.run({runOnly:{type:'tag',values:['wcag2a','wcag2aa','wcag21a','wcag21aa','best-practice']}});return r.violations.map(v=>({id:v.id,nodes:v.nodes.map(n=>n.target)}))}""")
+            issues=page.evaluate("""async()=>{const r=await axe.run({runOnly:{type:'tag',values:['wcag2a','wcag2aa','wcag21a','wcag21aa','best-practice']}});return r.violations.map(v=>({id:v.id,nodes:v.nodes.map(n=>({target:n.target,reason:n.failureSummary}))}))}""")
             assert not issues,(name,issues)
         # Library selection is contextual, not a change to the running game.
         other_name,other_stage,other_accent=stage_specs[(index+1)%3]

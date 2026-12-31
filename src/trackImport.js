@@ -2,7 +2,7 @@ import { normalizeTrack, csvRows } from './game.js';
 import { youtubeTrackUrl } from './youtube.js';
 import { record, text } from './stateShape.js';
 
-export function normalizedTrack(row, uuid) {
+export function normalizedTrack(row, uuid, { importing = false } = {}) {
   if (!record(row)) throw Error('Fila inválida');
   const fields = Object.fromEntries(
     Object.entries(row).map(([k, v]) => [
@@ -56,7 +56,7 @@ export function normalizedTrack(row, uuid) {
     '';
   const youtubeUrl = youtubeTrackUrl(raw);
   let oldUrl = null;
-  if (raw && !youtubeUrl) {
+  if (raw && !youtubeUrl && !importing) {
     try {
       oldUrl = normalizeTrack({ ...row, title, artist, year: year || '', url: raw }).url;
     } catch {
@@ -98,6 +98,7 @@ export function validateImport(raw, uuid) {
   } else rows = csvRows(str);
   if (!Array.isArray(rows) || !rows.length || rows.length > 5000)
     throw Error('Lista inválida o superior a 5.000 canciones');
+  let missingLinks = 0;
   const tracks = [],
     errors = [],
     seen = new Set(),
@@ -105,8 +106,12 @@ export function validateImport(raw, uuid) {
     mbids = new Set();
   for (const [i, row] of rows.entries()) {
     try {
-      const t = normalizedTrack(row, uuid),
-        key = [t.artist, t.title].map((value) => value
+      const t = normalizedTrack(row, uuid, { importing: true });
+      if (!t.youtubeUrl) {
+        missingLinks++;
+        continue;
+      }
+      const key = [t.artist, t.title].map((value) => value
           .normalize('NFD')
           .replace(/\p{Diacritic}/gu, '')
           .toLowerCase()
@@ -121,6 +126,6 @@ export function validateImport(raw, uuid) {
       errors.push(`Fila ${i + 1}: ${e.message}`);
     }
   }
-  if (!tracks.length) throw Error(errors[0] || 'No hay canciones válidas');
-  return { name, tracks, errors };
+  if (!tracks.length && !missingLinks) throw Error(errors[0] || 'No hay canciones válidas');
+  return { name, tracks, errors, missingLinks, total: rows.length };
 }

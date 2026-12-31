@@ -17,7 +17,7 @@ export function catalogPage(tracks, used, { query, filter, decade, page }) {
         (filter === 'used'
           ? used.has(t.id)
           : filter === 'remaining'
-            ? !used.has(t.id) && playable(t)
+            ? !used.has(t.id) && playable(t) && playbackLink(t).direct
             : filter === 'direct'
               ? playbackLink(t).direct
               : !playbackLink(t).direct)) &&
