@@ -8,7 +8,7 @@ const decks = freshV3().decks;
 const sources = JSON.parse(readFileSync(new URL('../src/data/youtube-link-sources.json', import.meta.url), 'utf8'));
 
 test('default decks agree on shared recordings and their direct sources', () => {
-  assert.deepEqual(decks.map(d => d.tracks.length), [999, 259, 334]);
+  assert.deepEqual(decks.map(d => d.tracks.length), [999, 300, 368]);
   const catalog = new Map();
   for (const deck of decks) {
     for (const { id, title, artist, year, youtubeUrl } of deck.tracks) {
@@ -70,4 +70,14 @@ test('Legacy contains 999 distinct recordings and covers both smaller decks', ()
   for (const deck of others) {
     for (const track of deck.tracks) assert.ok(ids.has(track.id), track.id);
   }
+});
+
+test('Hits and Generación 66 share 137 recordings and have no duplicates', () => {
+  const [, hits, generacion] = decks;
+  const ids = deck => new Set(deck.tracks.map(t => t.id));
+  const hitIds = ids(hits);
+  const generacionIds = ids(generacion);
+  assert.equal(hitIds.size, hits.tracks.length);
+  assert.equal(generacionIds.size, generacion.tracks.length);
+  assert.equal([...hitIds].filter(id => generacionIds.has(id)).length, 137);
 });
