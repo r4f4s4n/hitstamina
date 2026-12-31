@@ -33,6 +33,7 @@ pruebas compatibles se conservan en `v3` para no romper migraciones.
 | Estado | `v3state.js` | Normalizar/exportar datos, importar mazos, migrar la versión antigua |
 | Persistencia | `v3storage.js` | Guardar y recuperar sesión, proteger de escrituras de otra ventana |
 | React | `useV3State.js` | Adaptar persistencia al estado reactivo |
+| Shell web | `hooks/useAppShell.js`, `browser.js` | Viewport, instalación PWA, foco al navegar |
 | Catálogo y enlaces | `data/`, `youtube.js` | Metadatos de canciones, comprobar enlaces externos |
 | Identidad | `teamNames.js`, `playerColors.js`, `festival.js` | Nombres, paleta, estética por mazo y época |
 | PWA | `pwa.js`, `scripts/build-sw.mjs`, `scripts/sw-runtime.js` | Instalar, caché offline y actualización |
@@ -49,7 +50,7 @@ El punto de montaje importa los estilos desde fundamentos hasta el acabado
 Escenario nocturno en un orden deliberado. Las capas actuales conservan reglas
 anteriores que se están consolidando de forma incremental, con regresión visual.
 La altura visible se adapta al viewport con `visualViewport` (y el viewport de
-layout donde corresponde). Las vistas principales no necesitan desplazamiento
+layout donde corresponde). `visibleViewportHeight` es una función pura y no altera la geometría durante el zoom. `useVisibleViewportHeight` adapta ese valor a la variable CSS y retira sus listeners al desmontarse. `useInstallPrompt` encapsula el diálogo de instalación y `useScreenFocus` mueve el foco solo al cambiar de pantalla. Las vistas principales no necesitan desplazamiento
 vertical de página. Las listas extensas, los diálogos y el eje cronológico
 tienen su propio desplazamiento, conservando las acciones esenciales a la vista.
 

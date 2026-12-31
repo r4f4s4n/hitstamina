@@ -1,4 +1,4 @@
-import { useEffect, useRef, useState } from 'react';
+import { useRef, useState } from 'react';
 import { useV3State } from '../useV3State.js';
 import { startMatch } from '../timeline.js';
 import { downloadFile } from '../browser.js';
@@ -10,57 +10,19 @@ import TimelineHome from './TimelineHome.jsx';
 import RulesDialog from './RulesDialog.jsx';
 import TimelineLibrary from './TimelineLibrary.jsx';
 import { visibleFestivalStage } from '../festival.js';
+import { useVisibleViewportHeight, useInstallPrompt, useScreenFocus } from '../hooks/useAppShell.js';
 
 export default function TimelineApp() {
   const { state, update, storageError, conflict, syncRevision, reloadLatest } = useV3State();
   const [view, setView] = useState(() => (state.match ? 'game' : 'decks'));
   const [draft, setDraft] = useState(initialTeamDraft);
-  const [install, setInstall] = useState(null);
   const [libraryBack, setLibraryBack] = useState('decks');
   const rulesDialog = useRef(null);
   const appRef = useRef(null);
-  useEffect(() => {
-    // Android installed PWAs can report a smaller visual viewport than the
-    // layout viewport while system bars or browser chrome are changing.
-    const viewport = window.visualViewport;
-    function fitVisibleHeight() {
-      const height = viewport && Math.abs(viewport.scale - 1) < 0.01
-        ? Math.min(window.innerHeight, viewport.height)
-        : window.innerHeight;
-      if (height > 0) appRef.current?.style.setProperty('--game-viewport-height', Math.floor(height) + 'px');
-    }
-    fitVisibleHeight();
-    window.addEventListener('resize', fitVisibleHeight);
-    window.addEventListener('pageshow', fitVisibleHeight);
-    viewport?.addEventListener('resize', fitVisibleHeight);
-    return () => {
-      window.removeEventListener('resize', fitVisibleHeight);
-      window.removeEventListener('pageshow', fitVisibleHeight);
-      viewport?.removeEventListener('resize', fitVisibleHeight);
-    };
-  }, []);
+  useVisibleViewportHeight(appRef);
+  const { canInstall, promptInstall } = useInstallPrompt();
+  useScreenFocus(view);
 
-  useEffect(() => {
-    const before = (e) => {
-      e.preventDefault();
-      setInstall(e);
-    };
-    const after = () => setInstall(null);
-    window.addEventListener('beforeinstallprompt', before);
-    window.addEventListener('appinstalled', after);
-    return () => {
-      window.removeEventListener('beforeinstallprompt', before);
-      window.removeEventListener('appinstalled', after);
-    };
-  }, []);
-  const lastView = useRef(view);
-  useEffect(() => {
-    if (lastView.current !== view) {
-      lastView.current = view;
-      window.scrollTo({ top: 0, behavior: 'instant' });
-      document.getElementById('screen-heading')?.focus({ preventScroll: true });
-    }
-  }, [view]);
   function home() {
     setView('decks');
   }
@@ -171,18 +133,8 @@ export default function TimelineApp() {
           onNext={() => setView('setup')} onResume={() => setView('game')} />
       )}
       <RulesDialog dialogRef={rulesDialog} />
-      {install && view === 'decks' && (
-        <button
-          className="secondary install-pwa"
-          onClick={async () => {
-            try {
-              await install.prompt();
-              await install.userChoice;
-            } finally {
-              setInstall(null);
-            }
-          }}
-        >
+      {canInstall && view === 'decks' && (
+        <button className="secondary install-pwa" onClick={promptInstall}>
           Instalar app
         </button>
       )}

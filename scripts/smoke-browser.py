@@ -69,6 +69,28 @@ def run_game(context,url,tracks,server,axe_path=None,qr_path=None):
     expect(page.get_by_role('heading',name="¿Qué escuchamos?")).to_be_visible()
     expect(page.get_by_role('button',name='Aa Texto grande')).to_have_count(0)
     expect(page.locator('footer')).to_have_count(0)
+    # The real install UI is owned by Chromium. A synthetic browser event
+    # verifies our deferred prompt without triggering installation in QA.
+    assert page.evaluate("""() => {
+        window.qaPromptCalls=0;
+        window.qaOfferInstall=()=>{
+            const event=new Event('beforeinstallprompt',{cancelable:true});
+            event.prompt=async()=>{window.qaPromptCalls++;};
+            event.userChoice=Promise.resolve({outcome:'dismissed'});
+            window.dispatchEvent(event);
+            return event.defaultPrevented;
+        };
+        return window.qaOfferInstall();
+    }""")
+    install_button=page.get_by_role('button',name='Instalar app')
+    expect(install_button).to_be_visible()
+    install_button.click()
+    expect(install_button).not_to_be_visible()
+    assert page.evaluate('window.qaPromptCalls')==1
+    assert page.evaluate('window.qaOfferInstall()')
+    expect(install_button).to_be_visible()
+    page.evaluate("window.dispatchEvent(new Event('appinstalled'))")
+    expect(install_button).not_to_be_visible()
     def axe():
         if not axe_path:return
         page.add_script_tag(path=axe_path)
@@ -97,6 +119,7 @@ def run_game(context,url,tracks,server,axe_path=None,qr_path=None):
     assert saved(page)['selectedId']=='legacy'
     page.locator('.wizard-deck').filter(has_text='Hits').click()
     page.get_by_role('button',name='Configurar equipos').click()
+    expect(page.locator('#screen-heading')).to_be_focused()
     wizard_fits('Empezar partida');axe()
     assert page.locator('.team-roster').evaluate('(e)=>e.scrollHeight<=e.clientHeight+1')
     names=page.locator('.team-tile .team-setup-title')

@@ -18,3 +18,13 @@ export function downloadFile(name, text, type = 'application/json') {
   link.click();
   setTimeout(() => URL.revokeObjectURL(url), 1000);
 }
+
+// Browser chrome may shrink the visual viewport without changing layout.
+// During pinch zoom, keep the layout height so the app does not jump.
+export function visibleViewportHeight(innerHeight, viewport) {
+  const height = viewport && Math.abs(viewport.scale - 1) < 0.01
+    ? Math.min(innerHeight, viewport.height)
+    : innerHeight;
+
+  return height > 0 ? Math.floor(height) : null;
+}
