@@ -57,27 +57,10 @@
   padding-block: 10px;
 }
 
-.timeline-app .setup-hero h1 {
-  line-height: 1.01;
-}
-
-.timeline-app .setup-hero h1 em {
-  color: var(--accent);
-}
-
 .timeline-app .panel, .timeline-app .timeline-panel, .timeline-app .music-panel {
   background: linear-gradient(145deg, #28314e, #232943 72%);
   border-color: var(--line);
   box-shadow: 0 12px 30px #0004;
-}
-
-.timeline-app .setup-deck {
-  background: linear-gradient(145deg, #363553 0%, #232943 68%);
-  border-color: #796b95;
-}
-
-.timeline-app .setup-count strong {
-  color: var(--accent);
 }
 
 .timeline-app .primary, .timeline-app .yt-open {
@@ -151,16 +134,6 @@
 
 .timeline-app .deck-mini-bar, .timeline-app .player-progress {
   background: #465272;
-}
-
-.timeline-app .track-badge {
-  background: #343c5a;
-  color: #f5e8dc;
-}
-
-.timeline-app .track-badge.track-used {
-  background: #244a55;
-  color: #90e4df;
 }
 
 .timeline-app .turn-chip {

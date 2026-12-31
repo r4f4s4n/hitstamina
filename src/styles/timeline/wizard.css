@@ -117,36 +117,6 @@
   font-size: 13px;
 }
 
-.timeline-app .deck-disc {
-  display: grid;
-  place-items: center;
-  flex: 0 0 auto;
-  border-radius: 50%;
-  width: clamp(40px,14vw,76px);
-  aspect-ratio: 1;
-  background: repeating-radial-gradient(circle,#1a2039 0 3px,#455274 4px 5px,#202743 6px 9px);
-  border: 1px solid #7f8fb2;
-  box-shadow: 0 7px 15px #0007;
-}
-
-.timeline-app .deck-disc i {
-  width: 31%;
-  aspect-ratio: 1;
-  border-radius: 50%;
-  background: var(--festival-gradient);
-  border: 1px solid #ffc5ad;
-}
-
-.timeline-app .disc-hits i {
-  background: linear-gradient(135deg,#ff9779,#ee6262);
-  border-color: #ffa58c;
-}
-
-.timeline-app .disc-generacion1966 i {
-  background: linear-gradient(135deg,#a4ebe1,#40bcb3);
-  border-color: #a4ebe1;
-}
-
 .timeline-app .wizard-deck .radio-dot {
   flex: 0 0 18px;
 }
@@ -404,9 +374,6 @@
   .timeline-app .wizard-deck {
     min-height: 77px;
     padding: 9px;
-  }
-  .timeline-app .wizard-deck .deck-disc {
-    width: 42px;
   }
   .timeline-app .wizard-deck .deck-description {
     font-size: 12px;

@@ -158,11 +158,6 @@
   border-color: var(--line);
 }
 
-.timeline-app[data-stage] .track-badge.track-used {
-  background: #173e36;
-  color: #a2ebbf;
-}
-
 .timeline-app[data-stage] :is(.catalog-empty,.knowledge fieldset,.buy-option) {
   border-color: var(--control-border);
 }
@@ -219,7 +214,6 @@
 }
 
 .timeline-app[data-stage] .team-roster-heading .text-button:not(:disabled) {
-  background: var(--surface-muted);
   color: var(--stage-a);
   border-color: var(--stage-a);
 }
@@ -432,10 +426,6 @@
   box-shadow: none;
 }
 
-.timeline-app[data-stage] .time-card::before {
-  opacity: .09;
-}
-
 .timeline-app[data-stage] .song-card > strong::after {
   border-top: 1px dashed currentColor;
 }
@@ -545,16 +535,6 @@
 
 .timeline-app[data-stage] .wizard-heading h1 {
   letter-spacing: -.055em;
-}
-
-.timeline-app[data-stage] .deck-disc {
-  background: repeating-radial-gradient(circle,#0b1c25 0 3px,#344b55 4px 5px,#172c36 6px 9px);
-  border-color: var(--control-border);
-}
-
-.timeline-app[data-stage] .deck-disc i {
-  background: var(--stage-button);
-  border-color: var(--stage-a);
 }
 
 .timeline-app[data-stage] .team-roster-heading .text-button:not(:disabled) {

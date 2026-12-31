@@ -8,63 +8,9 @@
   --player-4:#65e8c1;
 }
 
-.setup-shell,.timeline-shell,.timeline-library {
+.timeline-shell,.timeline-library {
   width: min(100%,1040px);
   max-width: 1040px;
-}
-
-.setup-hero {
-  padding: 18px 0 25px;
-}
-
-.setup-hero h1 {
-  font-size: clamp(44px,7vw,72px);
-  max-width: 730px;
-  margin: 12px 0;
-  letter-spacing: -.055em;
-}
-
-.setup-hero p {
-  color: var(--muted);
-  max-width: 600px;
-  line-height: 1.55;
-  font-size: 17px;
-}
-
-.setup-grid {
-  display: grid;
-  grid-template-columns: minmax(0, .8fr) minmax(0, 1.2fr);
-  gap: 16px;
-  align-items: start;
-}
-
-.setup-grid .panel {
-  margin-bottom: 0;
-}
-
-.setup-deck h2 {
-  font-size: 30px;
-  overflow-wrap: anywhere;
-}
-
-.setup-count {
-  display: flex;
-  align-items: center;
-  gap: 14px;
-  padding: 12px 0 20px;
-}
-
-.setup-count strong {
-  font-size: clamp(46px,8vw,72px);
-  color: var(--accent);
-  line-height: 1;
-  letter-spacing: -.06em;
-}
-
-.setup-count span {
-  color: var(--muted);
-  font-size: 14px;
-  line-height: 1.4;
 }
 
 .wide {
@@ -77,13 +23,6 @@
   grid-template-columns: 1fr 1fr;
   gap: 8px;
   margin-bottom: 12px;
-}
-
-.player-setup-list {
-  display: grid;
-  gap: 6px;
-  max-height: 430px;
-  overflow: auto;
 }
 
 .player-setup {
@@ -132,37 +71,6 @@
   height: 20px;
   min-height: 20px;
   accent-color: var(--accent);
-}
-
-.quick-rules {
-  margin-top: 16px;
-}
-
-.rules-grid {
-  display: grid;
-  grid-template-columns: repeat(3,1fr);
-  gap: 16px;
-  margin: 15px 0;
-}
-
-.rules-grid div {
-  border-top: 1px solid var(--line);
-  padding: 10px 0;
-}
-
-.rules-grid b {
-  color: var(--accent);
-  font-size: 20px;
-  display: block;
-}
-
-.rules-grid strong {
-  display: block;
-  margin: 7px 0;
-}
-
-.rules-grid p {
-  margin: 0;
 }
 
 .timeline-app summary {
@@ -496,14 +404,6 @@
   color: var(--muted);
 }
 
-.round-secondary {
-  display: flex;
-  flex-wrap: wrap;
-  gap: 8px;
-  align-items: center;
-  margin-bottom: 15px;
-}
-
 .buy-option {
   border: 1px solid var(--line);
   border-radius: 11px;
@@ -598,27 +498,6 @@
 }
 
 @media(max-width:700px) {
-  .setup-grid {
-    grid-template-columns: 1fr;
-  }
-  .rules-grid {
-    grid-template-columns: 1fr;
-    gap: 3px;
-  }
-  .rules-grid div {
-    display: grid;
-    grid-template-columns: 35px 1fr;
-    column-gap: 8px;
-  }
-  .rules-grid p {
-    grid-column: 2;
-  }
-  .rules-grid strong {
-    margin: 0;
-  }
-  .setup-hero {
-    padding-top: 8px;
-  }
   .timeline-panel {
     padding: 12px;
   }
@@ -653,8 +532,5 @@
   }
   .timeline-app .brand sup {
     display: none;
-  }
-  .setup-hero h1 {
-    font-size: 41px;
   }
 }

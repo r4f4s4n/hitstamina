@@ -107,7 +107,6 @@
 
 .timeline-app.in-game .music-panel,
 .timeline-app.in-game .timeline-panel,
-.timeline-app.in-game .warmup-intro,
 .timeline-app.in-game .reveal-panel,
 .timeline-app.in-game .match-result {
   padding: 9px 10px;
@@ -246,17 +245,6 @@
   margin-bottom: 0;
 }
 
-.timeline-app.in-game .warmup-intro h2 {
-  font-size: 17px;
-  margin: 0 0 4px;
-}
-
-.timeline-app.in-game .warmup-intro p {
-  font-size: 13px;
-  line-height: 1.3;
-  margin: 0;
-}
-
 .timeline-app.in-game .warmup-shell > button {
   margin: 0 0 7px;
 }
@@ -332,22 +320,11 @@
   min-height: 32px;
 }
 
-.timeline-app.in-game .warmup-answer > p {
-  font-size: 13px;
-  margin: 8px 0 4px;
-  line-height: 1.3;
-}
-
 .timeline-app.in-game .warmup-actions {
   margin-top: 6px;
   display: grid;
   gap: 6px;
   grid-template-columns: 1fr 1fr;
-}
-
-.timeline-app.in-game .warmup-answer .hint {
-  margin-bottom: 0;
-  font-size: 11px !important;
 }
 
 .timeline-app.in-game .match-result h2 {
@@ -552,12 +529,6 @@
   }
   .timeline-app.in-game :is(.phase-place,.warmup-shell) .time-card strong {
     font-size: 32px;
-  }
-  .timeline-app.in-game :is(.phase-place,.warmup-shell) .time-card span {
-    font-size: 14px;
-  }
-  .timeline-app.in-game :is(.phase-place,.warmup-shell) .time-card small {
-    font-size: 12px;
   }
   .timeline-app.in-game :is(.phase-place,.warmup-shell) .slot-button {
     min-width: 52px;

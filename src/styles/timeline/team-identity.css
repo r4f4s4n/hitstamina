@@ -1,12 +1,6 @@
 /* Each participant owns a palette colour; only the turn and their cards
    change colour, while H!tstr's playback and navigation retain the festival palette. */
 
-.timeline-app .player-setup-list {
-  gap: 10px;
-  max-height: 610px;
-  padding: 2px;
-}
-
 .timeline-app .player-setup {
   grid-template-columns: minmax(0, 1fr) minmax(0, .85fr);
   border: 1px solid var(--line);
@@ -242,16 +236,6 @@
 }
 
 /* The opening round uses the team's own accent, not the general festival accent. */
-
-.timeline-app .warmup-intro {
-  border-color: color-mix(in srgb, var(--player-color) 45%, #3f4968);
-  background: color-mix(in srgb, var(--player-color) 8%, #171e36);
-}
-
-.timeline-app .warmup-intro h2, .timeline-app .warmup-answer .eyebrow,
-.timeline-app .warmup-answer .answer-year {
-  color: var(--player-color);
-}
 
 .timeline-app .warmup-actions {
   margin-top: 16px;

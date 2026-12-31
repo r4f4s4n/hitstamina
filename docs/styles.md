@@ -67,3 +67,14 @@ del equipo. No utilizar el color de un mazo como sustituto del color de equipo.
    de backup.
 4. Si el build coincide byte a byte, no hace falta volver a publicar. Si cambia,
    comprobar además `scripts/check-pwa-upgrade.py` y esperar la CI antes de publicar.
+
+### Retirar reglas anteriores
+
+Antes de eliminar estilos, comprobar todos los lugares que construyen clases
+dinámicamente (fases, escenarios, mazos). Un selector con una clase retirada
+como requisito positivo ya no se aplica; en una lista de selectores, conservar
+los demás. Dentro de `:is()`, `:not()` o `:has()`, una rama que parezca
+innecesaria aún puede determinar la especificidad del selector. No eliminarla
+sin comprobar también esa especificidad. Para declaraciones idénticas,
+comparar selector, cadena de condiciones, propiedad, valor y prioridad;
+conservar la última en la cascada.

@@ -1,8 +1,7 @@
 /* HitsterBrainz visual refresh. Layout-specific styles are intentionally
-   separate from the shared form and library styles in index.css. */
+   separate from the shared form and library styles in base.css. */
 
 :root {
-  color-scheme: dark;
   --bg: #0c0f17;
   --panel: #151a25;
   --line: #303849;
@@ -317,22 +316,6 @@ footer span:first-child {
 
 .catalog-tracks .track small {
   line-height: 1.4;
-}
-
-.track-badge {
-  display: inline-block;
-  margin-top: 7px;
-  font-size: 11px;
-  font-weight: 750;
-  color: #d5e0f6;
-  background: #273443;
-  padding: 4px 8px;
-  border-radius: 7px;
-}
-
-.track-badge.track-used {
-  color: #e2edbd;
-  background: #374329;
 }
 
 .catalog-tracks .small {

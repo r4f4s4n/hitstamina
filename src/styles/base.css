@@ -216,7 +216,6 @@ h1 em {
 
 .hint {
   font-size: 13px!important;
-  color: var(--muted);
   line-height: 1.5;
 }
 
@@ -231,14 +230,12 @@ h1 em {
 
 .utilities {
   display: flex;
-  gap: 8px;
   margin-top: 9px;
 }
 
 .utilities button {
   flex: 1;
   min-width: 0;
-  font-size: 13px;
   gap: 5px;
   padding: 10px 6px;
 }
@@ -347,7 +344,6 @@ h1 em {
 
 .deck.selected {
   background: #26301e;
-  border-color: var(--accent);
 }
 
 .radio-dot {
