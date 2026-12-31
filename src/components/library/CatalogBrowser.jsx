@@ -25,8 +25,7 @@ export default function CatalogBrowser({ deck, used, blocked, catalog, linkEdito
             <option value="all">Todas</option>
             <option value="remaining">Pendientes</option>
             <option value="used">Utilizadas</option>
-            <option value="direct">Enlace asociado</option>
-            <option value="search">Solo búsqueda</option>
+            <option value="search">Sin enlace · revisar</option>
           </select>
         </label>
         <label>
@@ -53,7 +52,7 @@ export default function CatalogBrowser({ deck, used, blocked, catalog, linkEdito
               </small>
               <small>
                 {used.has(t.id) ? 'Utilizada' : 'Pendiente'} ·{' '}
-                {playbackLink(t).direct ? 'Enlace asociado' : 'Búsqueda'}
+                {playbackLink(t).direct ? 'Enlace asociado' : 'Sin enlace'}
               </small>
             </div>
             <div className="row wrap">

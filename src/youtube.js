@@ -20,8 +20,5 @@ export function youtubeTrackUrl(raw) {
 }
 export function playbackLink(track) {
   const direct = youtubeTrackUrl(track.youtubeUrl);
-  if (direct) return { url: direct, direct: true };
-  const url = new URL('https://music.youtube.com/search');
-  url.searchParams.set('q', track.artist + ' ' + track.title);
-  return { url: url.href, direct: false };
+  return { url: direct, direct: Boolean(direct) };
 }

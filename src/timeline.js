@@ -7,7 +7,7 @@ export const MODES = { original: 'Original', pro: 'Pro', expert: 'Experto', coop
 export const playable = (track) => Number.isInteger(track.year) && track.year >= 1000;
 export const pending = (state, deck) => {
   const used = new Set(state.history?.[deck.id] || []);
-  return deck.tracks.filter((t) => playable(t) && !used.has(t.id));
+  return deck.tracks.filter((t) => playable(t) && !used.has(t.id) && playbackLink(t).direct);
 };
 export const deckFor = (state) => state.decks.find((d) => d.id === state.match?.deckId);
 export const byId = (deck, id) => deck?.tracks.find((t) => t.id === id);
@@ -61,12 +61,11 @@ export function startMatch(state, deck, config, random = Math.random) {
   if (!Number.isInteger(goal) || goal < 3 || goal > 15) throw Error('Objetivo no válido.');
   const ids = shuffle(
     pending(state, deck)
-      .filter((t) => !config.directOnly || playbackLink(t).direct)
       .map((t) => t.id),
     random,
   );
   if (ids.length < input.length + goal - 1)
-    throw Error('No quedan suficientes canciones con año para iniciar esta partida.');
+    throw Error('No quedan suficientes canciones con año y enlace directo para iniciar esta partida.');
   const names = resolveTeamNames(input.map((p) => p.name), random);
   const players = assignPlayerColors(input).map((p, i) => {
     const mode = coop

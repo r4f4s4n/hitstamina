@@ -1,5 +1,4 @@
 import { pending } from '../timeline.js';
-import { playbackLink } from '../youtube.js';
 import { festivalStage } from '../festival.js';
 
 const descriptions = {
@@ -21,7 +20,6 @@ export default function TimelineHome({ state, onSelect, onNext, onResume, blocke
       <div className="wizard-decks wizard-scroll" role="group" aria-label="Mazos disponibles">
         {state.decks.map((deck, index) => {
           const left = pending(state, deck);
-          const direct = left.filter((t) => playbackLink(t).direct).length;
           const active = selected.id === deck.id;
           return (
             <button key={deck.id} type="button" data-deck-stage={festivalStage(deck.id)} className={'deck wizard-deck ' + (active ? 'selected' : '')}
@@ -30,7 +28,7 @@ export default function TimelineHome({ state, onSelect, onNext, onResume, blocke
               <span className="deck-copy">
                 <strong>{deck.name}</strong>
                 <small className="deck-description">{descriptions[deck.id] || 'Vuestra colección personal.'}</small>
-                <small>{left.length} de {deck.tracks.length} pendientes{direct !== left.length ? ' · ' + direct + ' directas' : ''}</small>
+                <small>{left.length} de {deck.tracks.length} pendientes</small>
                 <span className="deck-mini-bar" aria-hidden="true"><i style={{width: (left.length / Math.max(1, deck.tracks.length) * 100) + '%'}} /></span>
               </span>
               <span className="radio-dot" aria-hidden="true" />

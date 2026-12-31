@@ -80,6 +80,7 @@ export default function TimelineLibrary({ state, update, blocked, onBack }) {
     e.preventDefault();
     try {
       const track = makeTrack(form);
+      if (!track.youtubeUrl) throw Error('Añade un enlace directo de YouTube Music.');
       if (editingMeta) {
         const affected = yearChangeClosesMatch(state, deck.id, editingMeta, track.year);
         if (
@@ -289,7 +290,7 @@ export default function TimelineLibrary({ state, update, blocked, onBack }) {
                 <label key={key}>
                   {label}
                   <input
-                    required={key !== 'youtubeUrl'}
+                    required
                     value={form[key]}
                     onChange={(e) => setForm((f) => ({ ...f, [key]: e.target.value }))}
                   />

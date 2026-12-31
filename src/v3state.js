@@ -54,7 +54,7 @@ export function setLink(state, deckId, trackId, raw) {
   const d = state.decks.find((d) => d.id === deckId);
   if (!d?.tracks.some((t) => t.id === trackId)) throw Error('Canción no disponible');
   const url = raw.trim() ? youtubeTrackUrl(raw) : null;
-  if (raw.trim() && !url) throw Error('Pega un enlace de una canción de YouTube Music');
+  if (!url && (raw.trim() || !youtubeLinks[trackId])) throw Error('Pega un enlace de una canción de YouTube Music');
   const links = { ...state.links };
   if (url) links[trackId] = url;
   else delete links[trackId];

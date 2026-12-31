@@ -293,7 +293,7 @@ test('migrates 2.0 history and private metadata, preserves old key, uses v3 inde
   assert.equal(b.reload().state.selectedId, 'hits');
   assert.equal(migrateV2(old).match, null);
 });
-test('YouTube URLs accept only exact video IDs and reject unsafe lookalikes; fallback is clearly typed', () => {
+test('YouTube URLs accept only exact video IDs and reject unsafe lookalikes; no search fallback', () => {
   assert.equal(
     youtubeTrackUrl('https://www.youtube.com/watch?v=abcdefghijk&t=9'),
     'https://music.youtube.com/watch?v=abcdefghijk',
@@ -305,26 +305,26 @@ test('YouTube URLs accept only exact video IDs and reject unsafe lookalikes; fal
   assert.equal(youtubeTrackUrl('https://music.youtube.com.evil.test/watch?v=abcdefghijk'), null);
   assert.equal(youtubeTrackUrl('javascript:alert(1)'), null);
   assert.equal(playbackLink({ title: 'La canción', artist: 'Artista' }).direct, false);
-  assert.equal(
-    new URL(playbackLink({ title: 'La canción', artist: 'Artista' }).url).searchParams.get('q'),
-    'Artista La canción',
-  );
+  assert.equal(playbackLink({ title: 'La canción', artist: 'Artista' }).url, null);
 });
 test('personal import, direct-only draw, history reset and stored link survive', () => {
   const imported = validateImport(
     'title,artist,year,youtubeUrl\nA,B,1990,https://music.youtube.com/watch?v=abcdefghijk\nC,D,1991,',
     () => Math.random().toString(),
   );
-  let s = createDeck(freshV3(), 'Mío', imported.tracks);
+  assert.equal(imported.missingLinks, 1);
+  assert.equal(imported.tracks.length, 1);
+  const old = { id: 'old', title: 'C', artist: 'D', year: 1991 };
+  let s = createDeck(freshV3(), 'Mío', [...imported.tracks, old]);
   const id = s.selectedId;
-  s = setLink(s, id, imported.tracks[1].id, 'https://youtu.be/abcdefghijk');
+  s = setLink(s, id, old.id, 'https://youtu.be/abcdefghijk');
   const r = importV3(exportV3(s));
   assert.equal(
     r.decks.at(-1).tracks[1].youtubeUrl,
     'https://music.youtube.com/watch?v=abcdefghijk',
   );
   assert.throws(
-    () => startMatch(s, s.decks.at(-1), { ...config, directOnly: true }),
+    () => startMatch(s, s.decks.at(-1), config),
     /suficientes/,
   );
   assert.equal(clearHistory(r, id).match, null);
@@ -403,4 +403,32 @@ test('cooperative colour survives recovery and backup', () => {
   const s = fixture({ coop: true, goal: 5, coopColor: 'mint' });
   assert.equal(s.match.players[0].color, 'mint');
   assert.deepEqual(importV3(exportV3(s)), s);
+});
+
+test('only direct tracks survive import, save and restore (120, 103 or zero)', () => {
+  for (const count of [120, 103, 0]) {
+    const tracks = Array.from({ length: 120 }, (_, i) => ({
+      title: 'Prueba ' + i, artist: 'Grupo', year: 2000,
+      youtubeUrl: i < count ? 'https://youtu.be/' + String(i).padStart(11, '0')
+        : [null, '', 'https://music.youtube.com/search?q=a', 'invalid'][i % 4],
+    }));
+    const result = validateImport(JSON.stringify({ tracks }), () => crypto.randomUUID());
+    assert.equal(result.total, 120);
+    assert.equal(result.missingLinks, 120 - count);
+    assert.equal(result.tracks.length, count);
+    assert.equal(result.errors.length, 0);
+    if (!count) continue;
+    const saved = importV3(exportV3(createDeck(freshV3(), 'Prueba', result.tracks)));
+    const deck = saved.decks.at(-1);
+    assert.equal(deck.tracks.length, count);
+    assert.ok(deck.tracks.every(t => playbackLink(t).direct));
+  }
+});
+
+test('legacy decks keep unlinked cards for editing but never deal them', () => {
+  const state = freshV3();
+  const deck = { ...state.decks[0], tracks: state.decks[0].tracks.slice(0, 4) };
+  deck.tracks[0] = { ...deck.tracks[0], youtubeUrl: null };
+  assert.equal(pending(state, deck).length, 3);
+  assert.throws(() => startMatch(state, deck, { ...config, directOnly: false }), /suficientes/);
 });
