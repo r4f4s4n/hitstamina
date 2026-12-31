@@ -1,21 +1,46 @@
-<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 512 512"><title>H!tstr · Escenario nocturno</title>
-<defs><radialGradient id="ambient"><stop stop-color="#304a62"/><stop offset=".65" stop-color="#142d39"/><stop offset="1" stop-color="#08191f"/></radialGradient></defs>
-<path fill="url(#ambient)" d="M0 0h512v512H0z"/>
-<g fill="none" stroke="#8de3d5" stroke-width="3" opacity=".65"><circle cx="256" cy="256" r="180" stroke-dasharray="765 366" transform="rotate(-65 256 256)"/><circle cx="256" cy="256" r="166" stroke="#cdbaff" stroke-dasharray="340 703" transform="rotate(96 256 256)"/></g>
-<g transform="rotate(-8 256 256) translate(80 176) scale(1.47)"><defs><linearGradient id="light" x1="0" x2="1" y1="0" y2="1"><stop stop-color="#f8f6ff"/><stop offset=".62" stop-color="#d4c2ff"/><stop offset="1" stop-color="#9edfd9"/></linearGradient></defs><g>
-  <path fill="#102a34" stroke="#af9de9" stroke-width="2.5" d="M12 5H228L235 12V43a11 11 0 0 0 0 22v31l-7 7H12L5 96V65a11 11 0 0 0 0-22V12Z"/>
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 512 512">
+<title>Hitstamina · icono</title>
+<defs>
+  <linearGradient id="speaker" x1="0" y1="0" x2="1" y2="1">
+    <stop stop-color="#0d3a48"/><stop offset="1" stop-color="#042532"/>
+  </linearGradient>
+  <linearGradient id="ivory" x1="0" y1="0" x2=".3" y2="1">
+    <stop stop-color="#ffffff"/><stop offset="1" stop-color="#eaf4f8"/>
+  </linearGradient>
+  <linearGradient id="gold" x1="0" y1="0" x2=".75" y2="1">
+    <stop stop-color="#fff3ac"/><stop offset="1" stop-color="#ffcd55"/>
+  </linearGradient>
+  <radialGradient id="background" cx=".28" cy=".2" r=".95">
+    <stop stop-color="#073b49"/><stop offset="1" stop-color="#081f2b"/>
+  </radialGradient>
+</defs>
 
-  <path fill="none" stroke="#688d9c" stroke-width="1.5" opacity=".8" d="M13 10H227l3 4v24M230 70v24l-3 4H13l-3-4V70M10 38V14Z"/>
-  <g fill="url(#light)" transform="translate(6 0) skewX(-5)">
-    <path d="M22 18h20v26h27V18h20v49H69V57H42v31H22Z"/>
-    <path d="M69 75h20v13H69Z"/>
+  <rect width="512" height="512" fill="url(#background)"/>
+  <g transform="translate(47 47) scale(1.1942857142857144) translate(-75 -125)">
+
+  <!-- RGB stage lasers emanate from the top of the loudspeaker. -->
+  <path fill="#c9a6ff" d="M176 226L240 132L190 227Z"/>
+  <path fill="#53e6dc" d="M192 228L337 132L208 230Z"/>
+  <path fill="#c9a6ff" d="M216 231L348 184L232 235Z"/>
+  <!-- Tilted speaker cabinet, with lit tweeter and bass driver. -->
+  <g transform="translate(137 229) rotate(8)">
+    <rect x="-18" y="12" width="116" height="209" rx="20" fill="#064455"/>
+    <rect x="0" y="0" width="117" height="218" rx="19" fill="url(#speaker)" stroke="#53e6dc" stroke-width="4.5"/>
+    <circle cx="58" cy="33" r="20" fill="#062632" stroke="#53e6dc" stroke-width="6"/>
+    <circle cx="58" cy="33" r="4.5" fill="#53e6dc"/>
+    <circle cx="59" cy="135" r="57" fill="#051c28" stroke="#c9a6ff" stroke-width="8"/>
+    <circle cx="59" cy="135" r="39" fill="#092a35" stroke="#ffc398" stroke-width="8"/>
   </g>
-  <g transform="translate(98 40) scale(.78)" fill="none" stroke="url(#light)" stroke-width="10" stroke-linecap="square" stroke-linejoin="round">
-    <path d="M10 4v39q0 12 13 12h5M2 19h27"/>
-    <path d="M59 22q-5-5-14-5-12 0-12 9 0 6 13 9t13 10q0 10-13 10-9 0-14-5"/>
-    <path d="M76 4v39q0 12 13 12h5M68 19h27"/>
-    <path d="M108 55V19m0 12q4-12 17-12h5"/>
+  <g transform="translate(75 125)" fill="url(#ivory)" fill-rule="evenodd">
+    <path d="M328,118c-.5,9.1-3.3,17.4-5.9,26.1c-.5,1.7-1,3.4-1.5,5.1c-1.3,4.5-2.6,9-4,13.5c-2.2,7.5-4.4,14.9-6.6,22.3c-.8,2.8-1.6,5.6-2.4,8.4c-3.1,10.5-6.2,21.1-9.2,31.7c-.3,1.2-.7,2.4-1,3.6c-1.5,5.2-2.9,10.4-4.4,15.6c-.5,1.8-1,3.6-1.5,5.4c-.4,1.5-.8,3-1.3,4.5c-2.3,7-5.1,9.8-11.3,13.9c-.7,.4-1.3,.9-2.1,1.4c-3.9,2.6-7.8,5.2-11.8,7.7c-.8,.6-1.6,1.1-2.5,1.7c-1.5,1-3.1,2-4.7,3c-3.9,2.5-5.7,3.9-7.8,8.1c.1,9.1,3.6,14.7,9.8,21c1.1,1,2.1,2,3.2,3c-1,3.4-2,6.7-3,10c-.4,1.4-.9,2.9-1.3,4.4c-.5,1.5-1,3-1.5,4.6c-.5,1.5-.9,2.9-1.4,4.4c-1.8,3.6-1.8,3.6-4.2,4.8c-5.1,1.1-10.1,1-15.3,1c-.6,0-.6,0-3.4,0c-3.6,0-7.2,0-10.8-.1c-2.4,0-4.8,0-7.3,0c-5.9,0-11.9-.1-17.8-.1c8.6-14.9,25.4-21.8,40.1-29.3C240,312,240,312,242,309c1-4.7,1.4-9.2,1-14c-3.4-3.4-3.4-3.4-7-5c.6-6.6,.6-6.6,4-10c3-1,6-2,9-3c.7-.7,1.3-1.3,2-2c-.1-1.4-.3-2.8-.4-4.2c.4-4.8,.4-4.8,2.4-6.7c1.7-1.2,3.3-2.3,5-3.5c2-1.6,2-1.6,3-4.5c-1.8-5.7-5.9-9.4-10.4-13.1c-3.9-1.5-6.5-1.6-10.6-1c-3,2-5.4,4.5-8,7c-9.6,8.6-20.3,8.3-32.6,8.6c-1.3,.1-2.6,.1-3.9,.1c-3.2,.1-6.3,.2-9.5,.3c-.2,.7-.3,1.5-.5,2.2c-1.8,7.4-3.9,14.6-6.3,21.8c-.3,1.1-.7,2.2-1,3.4c-.8,2.3-1.6,4.7-2.3,7c-1.1,3.5-2.3,7-3.4,10.5c-4.4,13.7-8.9,27.4-13.5,41.1c-5.2,.1-10.5,.3-15.7,.4c-1.8,.1-3.6,.1-5.4,.2c-11.6,.3-23.2,.5-34.9,.4c1.3-6.3,2.9-12.3,4.9-18.4c.3-.9,.6-1.8,.9-2.7c.6-2,1.3-4,1.9-6c1.1-3.2,2.1-6.5,3.2-9.8c1.1-3.5,2.3-7.1,3.4-10.6c4.8-14.9,9.6-29.8,14.3-44.7c.5-1.5,.9-2.9,1.4-4.4c8.8-27.5,17.5-55,26.1-82.6c.8-2.6,1.7-5.3,2.5-8c1.8-5.6,3.5-11.2,5.1-16.9c.3-.9,.6-1.8,.8-2.8c.7-2.3,1.3-4.6,2-6.9c1.5-3.2,1.5-3.2,4-4.6c4.8-.8,9.7-1.2,14.6-1.5c1,0,2.1-.1,3.2-.1c3.4-.2,6.7-.4,10.1-.6c2.3-.2,4.5-.3,6.8-.4c5.6-.4,11.2-.7,16.8-1c-1.3,7.2-3.1,14.2-5.3,21.2c-.3,1.1-.6,2.1-.9,3.2c-1,3.3-2,6.6-3,10c-.7,2.2-1.4,4.4-2,6.6c-1.3,4.2-2.6,8.5-3.9,12.8c-1.3,4.1-2.5,8.1-3.7,12.2c-.3,.9-.5,1.8-.8,2.8c-.5,1.7-1.1,3.5-1.6,5.2c-1.7,5.8-1.7,5.8-2.8,8c.8-.1,1.6-.1,2.5-.2c15.2-1.1,30.3-2.2,45.5-1.8c.2-.7,.3-1.4,.5-2.1c2.1-8.5,4.5-16.8,7.1-25.1c.4-1.4,.9-2.8,1.3-4.3c.9-3,1.8-5.9,2.8-8.9c1.4-4.5,2.8-9.1,4.2-13.6c.9-2.9,1.7-5.8,2.6-8.7c.5-1.4,.9-2.7,1.3-4.1c.4-1.3,.8-2.6,1.2-3.9c.2-.5,.2-.5,1-3.3c2.5-7.5,2.5-7.5,4-9c3.1-.2,6.3-.4,9.4-.5c1-.1,1.9-.1,2.9-.2c2-.1,4.1-.1,6.1-.2c3.1-.2,6.1-.3,9.2-.4c2-.1,4-.2,5.9-.3c.9,0,1.9-.1,2.8-.1c5.6-.3,11.1-.3,16.7-.3Z"/>
   </g>
-  <path d="M211 17v74" fill="none" stroke="url(#light)" opacity=".65" stroke-width="1.7" stroke-dasharray="3 4"/>
-  <path d="M220 29v15m0 6v7m0 5v17" fill="none" stroke="url(#light)" stroke-width="3" opacity=".85"/>
-</g></g></svg>
+  <!-- Air puff and droplets are the sneeze, visually distinct from laser rays. -->
+  <g transform="translate(75 125)" fill="#dcecf2" fill-rule="evenodd">
+    <path d="M311,265c3.5,1.8,5.4,3,7.4,6.4c.6,2.6,.6,2.6,.6,7.6c2.3,1.7,4.6,3.4,7,5c2.4,4.8,2.4,7.7,2,13c-2.4,4.9-5.3,7.4-10,10c-.9,.1-1.8,.2-2.7,.4c-.8,.2-1.5,.4-2.3,.6c-1.1,2-2,4-3,6c-3.7,3.8-6.7,4.9-12,5c-5.4-1.6-7.6-3.7-11-8c-.8-.1-1.6-.3-2.4-.4c-2.6-.6-2.6-.6-4.7-3.4c-3.4-3.8-6.6-5.4-11.2-7.6c-1.5-.7-2.9-1.4-4.4-2.1c-1.1-.5-2.2-1-3.3-1.5c0-.3,0-.7,0-1c.4,0,.4,0,2.2,0c3.2,0,6.5,0,9.7,.1c1.2,0,2.3,0,3.4,0c6.3,0,12.4-.3,18.7-1.1c0-.7,0-1.3,0-2c-.7,0-1.4-.1-2.2-.1c-9.9-.8-19.9-1.8-29.8-2.9c4.4-2.9,9.3-4,14.3-5.5c4-1.6,5.8-3.4,8.7-6.5c1.2-.5,2.4-.9,3.6-1.4c4.1-1.9,5-3.9,7.4-7.6c4.6-3.2,8.5-3.6,14-3Z"/>
+  </g>
+  <path fill="#53e6dc" d="M402 389q9-15 17-11 5 4-1 9-5 3-16 2Z"/>
+  <path fill="#53e6dc" d="M387 450q14-3 16 6 1 7-6 7-5-1-10-13Z"/>
+  <circle cx="417" cy="406" r="3.6" fill="#eaf7fa"/>
+  <circle cx="411" cy="434" r="3" fill="#eaf7fa"/>
+  </g>
+</svg>
