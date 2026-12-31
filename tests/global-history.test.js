@@ -2,7 +2,7 @@ import test from 'node:test';
 import assert from 'node:assert/strict';
 import { freshV3, normalizeV3, snapshot, exportV3, importV3, createDeck, editCustomTrack, setLink } from '../src/v3state.js';
 import { globalKeys, historyForState, songIsUsed, usedForDeck } from '../src/globalHistory.js';
-import { startMatch, markUsed, activeSongId, pending, clearHistory, skipCard } from '../src/timeline.js';
+import { startMatch, markUsed, activeSongId, pending, clearHistory, skipCard, lockSlot, addChallenge } from '../src/timeline.js';
 import { deleteCustomDeck, removeCustomTrack } from '../src/libraryActions.js';
 import { createV3Session } from '../src/v3storage.js';
 
@@ -140,4 +140,71 @@ test('editing a future reserved song to a consumed recording removes it from the
   assert.ok(!s.match.pile.includes(duplicate));
   assert.equal(usedForDeck(s,find(s,deck.id)).has(duplicate),true);
   assert.equal(s.match.players[0].cards[0],seedId);
+});
+
+test('old current reservation already played elsewhere is replaced without losing the turn', () => {
+  let s = play(freshV3(),freshV3().decks[1]);
+  const duplicate = s.match.current, replacement = s.match.pile[0];
+  const old = snapshot(s);
+  delete old.globalHistory;
+  old.history.legacy = [duplicate];
+  s = normalizeV3(old);
+  assert.equal(s.match.current,replacement);
+  assert.equal(s.match.phase,'place');
+  assert.equal(s.match.round,old.match.round);
+  assert.deepEqual(s.match.players,old.match.players);
+  assert.ok(!s.history.hits.includes(duplicate));
+  assert.equal(has(s,find(s,'hits'),duplicate),false);
+  assert.deepEqual(normalizeV3(snapshot(s)),s);
+});
+
+test('old current already opened in its saved match is preserved', () => {
+  let s = play(freshV3(),freshV3().decks[1]);
+  s = markUsed(s);
+  const old = snapshot(s);
+  delete old.globalHistory;
+  old.history.legacy = [s.match.current];
+  const restored = normalizeV3(old);
+  assert.equal(restored.match.current,s.match.current);
+  assert.deepEqual(restored.match.players,s.match.players);
+});
+
+test('an old untouched current with no remaining cards ends rather than repeats', () => {
+  const s = play(freshV3(),freshV3().decks[1]);
+  const old = snapshot(s);
+  delete old.globalHistory;
+  old.history.legacy = [s.match.current,...s.match.pile];
+  const restored = normalizeV3(old);
+  assert.equal(restored.match.phase,'finished');
+  assert.equal(restored.match.reason,'exhausted');
+  assert.equal(restored.match.pile.length,0);
+  assert.deepEqual(normalizeV3(snapshot(restored)),restored);
+});
+
+test('migration replaces a never-opened reservation while preserving warmup, and refunds an abandoned challenge', () => {
+  const fresh=freshV3(), deck=find(fresh,'hits');
+  const warmup=startMatch(fresh,deck,{players:[{name:'A',mode:'original'},{name:'B',mode:'original'}],goal:3,tokens:true},fixed);
+  const old=snapshot(warmup);
+  delete old.globalHistory;
+  old.history.legacy=[warmup.match.current];
+  const recovered=normalizeV3(old);
+  assert.equal(recovered.match.phase,'warmup');
+  assert.equal(recovered.match.turn,warmup.match.turn);
+  assert.deepEqual(recovered.match.players,warmup.match.players);
+  assert.equal(recovered.match.current,warmup.match.pile[0]);
+
+  let advanced=startMatch(fresh,deck,{players:[{name:'A',mode:'pro'},{name:'B',mode:'pro'}],goal:3,tokens:true},fixed);
+  advanced=lockSlot(advanced,0);
+  const rival=advanced.match.players.find(p=>p.id!==advanced.match.players[advanced.match.turn].id);
+  advanced=addChallenge(advanced,rival.id,1);
+  assert.equal(advanced.match.challenges.length,1);
+  const oldChallenge=snapshot(advanced);
+  delete oldChallenge.globalHistory;
+  oldChallenge.history.legacy=[advanced.match.current];
+  const reset=normalizeV3(oldChallenge);
+  assert.equal(reset.match.phase,'place');
+  assert.equal(reset.match.slot,null);
+  assert.equal(reset.match.challenges.length,0);
+  assert.equal(reset.match.players.find(p=>p.id===rival.id).tokens,rival.tokens);
+  assert.equal(reset.match.turn,advanced.match.turn);
 });

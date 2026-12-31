@@ -5,7 +5,7 @@ import {
   normalizeSavedState,
 } from './game.js';
 import { youtubeTrackUrl } from './youtube.js';
-import { matchReferencesTrack, pruneMatchPile } from './timeline.js';
+import { matchReferencesTrack, reconcileMatchHistory } from './timeline.js';
 import { record, text } from './stateShape.js';
 import { normalizedTrack } from './trackImport.js';
 import { recoverMatch } from './matchRecovery.js';
@@ -63,7 +63,7 @@ export function setLink(state, deckId, trackId, raw) {
   const globalHistory = songIsUsed(globalKeys(state), original)
     ? rememberSong(historyForState(state), { ...original, youtubeUrl: url || youtubeLinks[trackId] || null })
     : historyForState(state);
-  return pruneMatchPile({
+  return reconcileMatchHistory({
     ...state,
     links,
     globalHistory,
@@ -100,7 +100,7 @@ export function editCustomTrack(state, deckId, trackId, input, { allowClose = fa
   const globalHistory = songIsUsed(globalKeys(state), original)
     ? rememberSong(historyForState(state), track)
     : historyForState(state);
-  return pruneMatchPile({
+  return reconcileMatchHistory({
     ...state,
     links,
     globalHistory,
@@ -167,7 +167,7 @@ export function normalizeV3(raw) {
     state.history[recovered.match.deckId] = recovered.usedIds;
   }
   state.globalHistory = mergeDeckHistory(normalizeGlobalHistory(raw.globalHistory), state.decks, state.history);
-  return pruneMatchPile(state);
+  return reconcileMatchHistory(state);
 }
 export function migrateV2(raw) {
   const prior = normalizeSavedState(raw);

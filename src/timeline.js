@@ -2,7 +2,7 @@ import { shuffle } from './game.js';
 import { playbackLink } from './youtube.js';
 import { assignPlayerColors } from './playerColors.js';
 import { resolveTeamNames } from './teamNames.js';
-import { globalKeys, historyForState, rememberSong, uniqueUnplayed, songAliases } from './globalHistory.js';
+import { globalKeys, historyForState, rememberSong, uniqueUnplayed, songAliases, songIsUsed } from './globalHistory.js';
 
 export const MODES = { original: 'Original', pro: 'Pro', expert: 'Experto', coop: 'Cooperativo' };
 export const playable = (track) => Number.isInteger(track.year) && track.year >= 1000;
@@ -23,6 +23,30 @@ export function pruneMatchPile(state) {
     .filter((t) => t && playable(t) && playbackLink(t).direct), keys).map((t) => t.id);
   if (pile.length === match.pile.length) return state;
   return { ...state, match: { ...match, pile } };
+}
+
+/** A formerly per-deck save may reserve a current card already played elsewhere.
+ * Keep a card already opened/revealed in this turn, but replace an untouched
+ * reservation without consuming it here, moving turns, or charging tokens. */
+export function reconcileMatchHistory(state) {
+  state = pruneMatchPile(state);
+  const match = state.match, deck = deckFor(state);
+  if (!match || !deck || !['warmup', 'warmupReveal', 'place', 'challenge'].includes(match.phase))
+    return state;
+  const current = byId(deck, match.current);
+  if (!current || (state.history[deck.id] || []).includes(current.id) ||
+      !songIsUsed(globalKeys(state), current)) return state;
+  const [replacement, ...pile] = match.pile;
+  const players = match.phase === 'challenge'
+    ? match.players.map((player) => match.challenges.some((c) => c.playerId === player.id)
+      ? { ...player, tokens: Math.min(5, player.tokens + 1) } : player)
+    : match.players;
+  return { ...state, match: {
+    ...match, players, current: replacement ?? match.current, pile,
+    phase: replacement ? (match.phase === 'challenge' ? 'place' : match.phase) : 'finished',
+    slot: null, challenges: [], result: null,
+    winner: null, reason: replacement ? null : 'exhausted',
+  } };
 }
 /** A match reserves its current song, undealt pile and every team's cards,
  * including the hidden opening cards before the warmup reveals them. */
