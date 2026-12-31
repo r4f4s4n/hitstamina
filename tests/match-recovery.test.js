@@ -52,7 +52,7 @@ test('damaged match recovery rejects invalid reservations and leaves history and
 test('track import uses the same normalization for accents, aliases, MusicBrainz relationships and unsafe rows', () => {
   const raw = JSON.stringify({name:'  Prueba  ',recordings:[
     { id:'00000000-0000-4000-8000-000000000001', title:'  Prueba  ', 'artist-credit':[{name:'Artista A',joinphrase:' & '},{artist:{name:'Artista B'}}], 'first-release-date':'1984-05-01', relations:[{type:'streaming page',url:{resource:'https://music.youtube.com/watch?v=abcdefghijk'}}] },
-    { 'Título':'Otra', 'Artista':'Grupo', 'Año':'2000' },
+    { 'Título':'Otra', 'Artista':'Grupo', 'Año':'2000', youtubeUrl:'https://youtu.be/abcdefghijk' },
     { id:'__proto__', title:'No', artist:'Artista', year:2000 },
     { title:'No seguro', artist:'Artista', year:2000, youtubeUrl:'javascript:alert(1)' },
   ]});
@@ -64,5 +64,6 @@ test('track import uses the same normalization for accents, aliases, MusicBrainz
   assert.equal(result.tracks[0].year, 1984);
   assert.equal(result.tracks[0].youtubeUrl, 'https://music.youtube.com/watch?v=abcdefghijk');
   assert.equal(result.tracks[1].year, 2000);
-  assert.deepEqual(result.errors, ['Fila 3: Identificador inválido', 'Fila 4: Enlace de canción no válido']);
+  assert.equal(result.missingLinks, 1);
+  assert.deepEqual(result.errors, ['Fila 3: Identificador inválido']);
 });
