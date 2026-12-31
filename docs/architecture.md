@@ -35,7 +35,7 @@ src/main.jsx
 
 La interfaz actual no depende de la interfaz de preguntas 2.0. El código de
 esa interfaz permanece disponible en la rama `v2`; sus módulos de datos y
-pruebas compatibles se conservan en `v3` para no romper migraciones.
+pruebas compatibles se conservan en la rama principal para no romper migraciones.
 
 ## Separación de responsabilidades
 
@@ -97,7 +97,7 @@ largos, cuatro tamaños de pantalla y texto ampliado, además de todas las fases
 - `scripts/compare-visual.py`: comparar dos builds con capturas deterministas.
 - `scripts/compare-state.mjs`: comparación diferencial de reglas, estados y copias con una referencia de fuente v3 de confianza.
 - `scripts/check-pwa-upgrade.py`: actualiza dos builds en el mismo origen y verifica identidad PWA, historial y partida sin cambios.
-- `v3` es fuente; `gh-pages` contiene solo la versión estática.
+- `master` es la rama principal y fuente activa (incluye la evolución de `v3`); `gh-pages` contiene solo la versión estática.
 
 La documentación de las decisiones y comprobaciones de cada ronda está en
 [refactor-2026-12-31.md](refactor-2026-12-31.md).

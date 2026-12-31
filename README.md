@@ -68,14 +68,14 @@ python -m playwright install chromium
 python -u scripts/qa.py
 ```
 
-Playwright y Pillow están versionados en `requirements-qa.txt`; axe-core y jsQR son dependencias de desarrollo fijas en `package-lock.json`. No forman parte del bundle de producción. El ejecutor activa ambas comprobaciones (accesibilidad y decodificación QR), y falla si cualquier prueba falla. GitHub Pages publica `dist` desde `gh-pages`; la fuente activa está en `v3`, el alojamiento es gratuito. El repositorio conserva por ahora su ruta histórica `r4f4s4n/hitsterfy` para no interrumpir la URL publicada. Historial de mejoras 2.0: [registro técnico](https://github.com/r4f4s4n/hitsterfy/blob/v2/docs/overnight-review.md).
+Playwright y Pillow están versionados en `requirements-qa.txt`; axe-core y jsQR son dependencias de desarrollo fijas en `package-lock.json`. No forman parte del bundle de producción. El ejecutor activa ambas comprobaciones (accesibilidad y decodificación QR), y falla si cualquier prueba falla. GitHub Pages publica `dist` desde `gh-pages`; la fuente activa está en `master` (rama principal), el alojamiento es gratuito. El repositorio conserva por ahora su ruta histórica `r4f4s4n/hitsterfy` para no interrumpir la URL publicada. La rama `v3` se conserva como referencia de la evolución de la versión 3, integrada en `master`; los nuevos cambios parten de la rama principal. Historial de mejoras 2.0: [registro técnico](https://github.com/r4f4s4n/hitsterfy/blob/v2/docs/overnight-review.md).
 
 ### Refactorizaciones sin cambios visuales
 
 Para comparar el resultado con una versión pública conocida, conserva sus archivos
 estáticos como referencia antes de compilar. Utiliza nombres de carpetas nuevos
 para no mezclar archivos de versiones diferentes. Estos comandos sirven tanto en
-Bash como en PowerShell (ejecutar desde la raíz de la rama `v3`):
+Bash como en PowerShell (ejecutar desde la raíz de la rama `master`):
 
 ```sh
 git clone --single-branch --branch gh-pages https://github.com/r4f4s4n/hitsterfy.git ../hitstamina-baseline-repo

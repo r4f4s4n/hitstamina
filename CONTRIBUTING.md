@@ -1,14 +1,14 @@
 # Mantener Hitstamina como aplicación smartphone
 
-Esta guía explica cómo hacer un cambio pequeño y comprobable en la rama
-`v3`, no una segunda arquitectura. El README describe instalación y juego;
+Esta guía explica cómo hacer un cambio pequeño y comprobable en la rama principal
+`master`, no una segunda arquitectura. El README describe instalación y juego;
 [arquitectura](docs/architecture.md) y [estilos](docs/styles.md) explican
 las responsabilidades y su orden.
 
 ## 1. Preparar un entorno reproducible
 
 - Node.js 22 o superior (CI utiliza 24), Python 3.12 para QA y Git.
-- Clona la rama `v3` y crea una rama de trabajo a partir de ella. No uses
+- Clona la rama `master` y crea una rama de trabajo a partir de ella. No uses
   `gh-pages` como código fuente ni las ramas históricas para cambios de Hitstamina.
 - Ejecuta `npm ci` (usa el lockfile), `npm run dev` y abre la URL que imprime
   Vite. Pon DevTools en modo dispositivo, 390 × 844. Reduce después a
@@ -94,7 +94,7 @@ cambio o documenta y aprueba una diferencia intencionada.
 - [ ] Actualiza documentación si cambian responsabilidades o contratos.
 
 GitHub Pages publica solo los ficheros estáticos compilados de `gh-pages`.
-La rama `v3` conserva la fuente. Cuando un cambio solo afecta documentación
+La rama `master` conserva la fuente; `v3` es la referencia histórica integrada. Cuando un cambio solo afecta documentación
 o pruebas y la compilación es idéntica, no hay que volver a desplegar.
 Cualquier cambio que llegue a producción debe poder reconstruirse a partir
 de su commit y del lockfile. No publiques una compilación parcial ni una
@@ -112,7 +112,7 @@ un teléfono real ni garantiza el audio de servicios externos.
 ## Regresión diferencial de reglas
 
 Si el cambio pretende conservar las reglas, también puedes comparar el código
-de dominio actual con un checkout anterior de `v3` de confianza:
+de dominio actual con un checkout anterior compatible de confianza:
 
 ```sh
 node scripts/compare-state.mjs ../hitstamina-source-reference
