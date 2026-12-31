@@ -1,4 +1,6 @@
 import { legacyRows, references } from './legacy-records.js';
+import { extra as hitsRows } from './hits-records.js';
+import { extra as generacionRows } from './generacion-records.js';
 
 // Non-secret opaque ID: avoids printing title/artist inside the DJ URL.
 function opaqueKey(text) {
@@ -18,4 +20,12 @@ export function catalogTrack([year,title,artist], prefix='legacy'){
     url:null,yearStatus:'editorial'};
 }
 export const legacyTracks=legacyRows.map(row=>catalogTrack(row));
-export const legacyDeck={id:'legacy',name:'Legacy',tracks:legacyTracks};
+// Keep the title lookup for the original selections independent of the shared additions.
+// Each recording keeps its existing ID and URL. History is scoped by deck.
+export const hitsExtras = hitsRows.map(row => catalogTrack(row, 'hits'));
+export const generacionExtras = generacionRows.map(row => catalogTrack(row, 'gen1966'));
+export const legacyDeck = {
+  id: 'legacy',
+  name: 'Legacy',
+  tracks: [...legacyTracks, ...hitsExtras, ...generacionExtras],
+};

@@ -14,7 +14,7 @@ test('new deck survives updates and its used history remains separate',()=>{
  let s=startGame(freshState(),generacionDeck,()=>0);s=finishCurrentRound(s,'skipped');
  assert.equal(deckProgress(s,generacionDeck).remaining,generacionDeck.tracks.length-1);
  assert.equal(deckProgress(s,hitsDeck).remaining,259);
- assert.equal(deckProgress(s,legacyDeck).remaining,378);
+ assert.equal(deckProgress(s,legacyDeck).remaining,999);
  const restored=readState({getItem:()=>JSON.stringify(s)});
  assert.equal(restored.decks.filter(d=>d.id===generacionDeck.id).length,1);
  assert.equal(deckProgress(restored,generacionDeck).remaining,generacionDeck.tracks.length-1);

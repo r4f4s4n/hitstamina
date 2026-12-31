@@ -8,7 +8,7 @@ const decks = freshV3().decks;
 const sources = JSON.parse(readFileSync(new URL('../src/data/youtube-link-sources.json', import.meta.url), 'utf8'));
 
 test('default decks agree on shared recordings and their direct sources', () => {
-  assert.deepEqual(decks.map(d => d.tracks.length), [378, 259, 334]);
+  assert.deepEqual(decks.map(d => d.tracks.length), [999, 259, 334]);
   const catalog = new Map();
   for (const deck of decks) {
     for (const { id, title, artist, year, youtubeUrl } of deck.tracks) {
@@ -17,7 +17,7 @@ test('default decks agree on shared recordings and their direct sources', () => 
       catalog.set(id, row);
     }
   }
-  assert.equal(catalog.size, 637);
+  assert.equal(catalog.size, 999);
   assert.equal(sources.length, catalog.size);
   assert.equal(new Set(sources.map(s => s.id)).size, catalog.size);
   assert.equal(new Set([...catalog.values()].map(t => t.youtubeUrl)).size, catalog.size);
@@ -56,4 +56,18 @@ test('release years distinguish albums, singles and later versions', () => {
     'gen1966-13db7n3': 1991,
     'gen1966-mxpi9e': 2002,
   })) assert.equal(songs.get(id)?.year, year, id);
+});
+
+test('Legacy contains 999 distinct recordings and covers both smaller decks', () => {
+  const [legacy, ...others] = decks;
+  const normalize = value => value.normalize('NFD').replace(/\p{Diacritic}/gu, '')
+    .toLowerCase().replace(/[^a-z0-9]/g, '');
+  const key = t => normalize(t.artist) + ':' + normalize(t.title);
+  const ids = new Set(legacy.tracks.map(t => t.id));
+  assert.equal(ids.size, 999);
+  assert.equal(new Set(legacy.tracks.map(key)).size, 999);
+  assert.equal(new Set(legacy.tracks.map(t => t.youtubeUrl)).size, 999);
+  for (const deck of others) {
+    for (const track of deck.tracks) assert.ok(ids.has(track.id), track.id);
+  }
 });
