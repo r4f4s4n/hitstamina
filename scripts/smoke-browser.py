@@ -105,7 +105,7 @@ def run_game(context,url,tracks,server,axe_path=None,qr_path=None):
     def axe():
         if not axe_path:return
         page.add_script_tag(path=axe_path)
-        issues=page.evaluate("""async()=>{const r=await axe.run({runOnly:{type:'tag',values:['wcag2a','wcag2aa','wcag21a','wcag21aa','best-practice']}});return r.violations.map(v=>({id:v.id,nodes:v.nodes.map(n=>n.target)}))}""")
+        issues=page.evaluate("""async()=>{const r=await axe.run({runOnly:{type:'tag',values:['wcag2a','wcag2aa','wcag21a','wcag21aa','best-practice']}});return r.violations.map(v=>({id:v.id,nodes:v.nodes.map(n=>({target:n.target,reason:n.failureSummary}))}))}""")
         assert not issues,issues
     def wizard_fits(action):
         check_layout(page)
@@ -629,7 +629,7 @@ def run_stage_identity(context, url, axe_path=None):
         prints.add(pattern)
         if axe_path:
             page.add_script_tag(path=axe_path)
-            issues=page.evaluate("""async()=>{const r=await axe.run({runOnly:{type:'tag',values:['wcag2a','wcag2aa','wcag21a','wcag21aa','best-practice']}});return r.violations.map(v=>({id:v.id,nodes:v.nodes.map(n=>n.target)}))}""")
+            issues=page.evaluate("""async()=>{const r=await axe.run({runOnly:{type:'tag',values:['wcag2a','wcag2aa','wcag21a','wcag21aa','best-practice']}});return r.violations.map(v=>({id:v.id,nodes:v.nodes.map(n=>({target:n.target,reason:n.failureSummary}))}))}""")
             assert not issues,(name,issues)
         # Library selection is contextual, not a change to the running game.
         other_name,other_stage,other_accent=stage_specs[(index+1)%3]

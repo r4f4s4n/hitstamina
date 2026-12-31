@@ -87,3 +87,8 @@
 .timeline-app .import-stat-grid small {
   font-size: 11px;
 }
+
+/* Use a solid stage colour behind the primary action in the import dialog. */
+.timeline-app[data-stage] .deck-create-flow button.primary {
+  --stage-button: var(--stage-a);
+}
