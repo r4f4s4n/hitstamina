@@ -1,9 +1,9 @@
-# Arquitectura · H!tstr (HitsterBrainz 3)
+# Arquitectura · Hitstamina 3
 
-La aplicación es una PWA estática de React/Vite. El navegador ejecuta toda la lógica
+Hitstamina (antes HitsterBrainz) es una PWA estática de React/Vite. El cambio de marca conserva los identificadores internos de persistencia y caché, el formato de copia y el ID del manifiesto para no romper instalaciones existentes. El navegador ejecuta toda la lógica
 del juego y guarda los datos localmente; no hay servidor, cuenta ni base de datos
 remota. El audio sigue en el servicio externo y los enlaces son metadatos,
-nunca archivos musicales gestionados por H!tstr.
+nunca archivos musicales gestionados por Hitstamina.
 
 ## Punto de entrada y pantallas
 

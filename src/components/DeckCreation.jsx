@@ -86,7 +86,7 @@ export default function DeckCreation({ dialogRef, blocked, onSave }) {
           <details ref={promptDetails}>
             <summary>Ver prompt completo</summary>
             <textarea aria-label="Prompt para crear mazos" ref={promptField} readOnly rows={8} value={DECK_PROMPT} />
-            <button type="button" className="secondary wide" onClick={() => downloadFile('hitsterbrainz-prompt.txt', DECK_PROMPT, 'text/plain;charset=utf-8')}>Descargar prompt</button>
+            <button type="button" className="secondary wide" onClick={() => downloadFile('hitstamina-prompt.txt', DECK_PROMPT, 'text/plain;charset=utf-8')}>Descargar prompt</button>
           </details>
         </section>
         <section>
@@ -106,7 +106,7 @@ export default function DeckCreation({ dialogRef, blocked, onSave }) {
             </label>
             <div className="row wrap">
               <button type="button" className="secondary" disabled={blocked || !raw.trim()} onClick={() => validate(raw)}>Validar lista</button>
-              <button type="button" className="text-button" onClick={() => downloadFile('plantilla-hitsterbrainz.csv','title,artist,year,youtubeUrl\n','text/csv')}>Plantilla CSV</button>
+              <button type="button" className="text-button" onClick={() => downloadFile('plantilla-hitstamina.csv','title,artist,year,youtubeUrl\n','text/csv')}>Plantilla CSV</button>
             </div>
             {!preview && <>
               <label>Nombre del mazo

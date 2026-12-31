@@ -35,7 +35,7 @@ export function parseBackup(text) {
   if(typeof text !== 'string'||text.length>MAX_BACKUP_BYTES) invalid('La copia supera el límite de 5 MB.');
   let document;
   try { document=JSON.parse(text.replace(/^\uFEFF/,'')); } catch { invalid('El archivo no contiene un JSON válido.'); }
-  if(!isObject(document)||document.format!==BACKUP_FORMAT||document.version!==BACKUP_VERSION) invalid('No es una copia de seguridad compatible de HitsterBrainz.');
+  if(!isObject(document)||document.format!==BACKUP_FORMAT||document.version!==BACKUP_VERSION) invalid('No es una copia de seguridad compatible de Hitstamina.');
   const raw=document.state;
   if(!isObject(raw)||raw.version!==2||!Array.isArray(raw.decks)||!isObject(raw.history)||!hasOwn(raw,'game')) invalid('Faltan datos de la copia de seguridad.');
   if(raw.decks.length>500) invalid('La copia contiene demasiados mazos propios.');

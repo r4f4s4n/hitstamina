@@ -1,4 +1,4 @@
-# Mantener H!tstr como aplicación smartphone
+# Mantener Hitstamina como aplicación smartphone
 
 Esta guía explica cómo hacer un cambio pequeño y comprobable en la rama
 `v3`, no una segunda arquitectura. El README describe instalación y juego;
@@ -9,7 +9,7 @@ las responsabilidades y su orden.
 
 - Node.js 22 o superior (CI utiliza 24), Python 3.12 para QA y Git.
 - Clona la rama `v3` y crea una rama de trabajo a partir de ella. No uses
-  `gh-pages` como código fuente ni las ramas históricas para cambios de H!tstr.
+  `gh-pages` como código fuente ni las ramas históricas para cambios de Hitstamina.
 - Ejecuta `npm ci` (usa el lockfile), `npm run dev` y abre la URL que imprime
   Vite. Pon DevTools en modo dispositivo, 390 × 844. Reduce después a
   320 × 640 y prueba también 412 × 846.
@@ -115,7 +115,7 @@ Si el cambio pretende conservar las reglas, también puedes comparar el código
 de dominio actual con un checkout anterior de `v3` de confianza:
 
 ```sh
-node scripts/compare-state.mjs ../hitsterbrainz-source-reference
+node scripts/compare-state.mjs ../hitstamina-source-reference
 ```
 
 El directorio debe contener `src/` y `package.json` de la referencia. Solo usa

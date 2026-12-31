@@ -1,4 +1,4 @@
-# Estilos de H!tstr: guía de mantenimiento
+# Estilos de Hitstamina: guía de mantenimiento
 
 Los estilos se agrupan en `src/styles/`. El punto de montaje importa `src/styles/index.js`, único índice explícito: el orden es parte del comportamiento. Esta aplicación evolucionó
 por varias identidades visuales; algunas declaraciones de las primeras capas

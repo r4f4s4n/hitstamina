@@ -30,7 +30,7 @@ export default function LibraryBackup({ state, update, blocked, onError, onResto
       <div className="row wrap">
         <button
           className="primary"
-          onClick={() => downloadFile('hitsterbrainz-3-copia.json', exportV3(state))}
+          onClick={() => downloadFile('hitstamina-3-copia.json', exportV3(state))}
         >
           Descargar copia
         </button>

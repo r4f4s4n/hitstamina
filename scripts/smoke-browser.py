@@ -1,4 +1,4 @@
-"""Local Chromium regression of HitsterBrainz 3.0; never requests media."""
+"""Local Chromium regression of Hitstamina 3.0; never requests media."""
 import argparse, json, shutil, tempfile, threading, subprocess
 from functools import partial
 from http.server import SimpleHTTPRequestHandler, ThreadingHTTPServer
@@ -67,6 +67,7 @@ def run_game(context,url,tracks,server,axe_path=None,qr_path=None):
     # playback is the exact validated destination and encoded QR.
     context.route("https://**/*",lambda route: route.abort())
     page.goto(url)
+    expect(page).to_have_title('Hitstamina')
     expect(page.get_by_role('heading',name="¿Qué escuchamos?")).to_be_visible()
     expect(page.get_by_role('button',name='Aa Texto grande')).to_have_count(0)
     expect(page.locator('footer')).to_have_count(0)
@@ -189,7 +190,7 @@ def run_game(context,url,tracks,server,axe_path=None,qr_path=None):
     expect(page.locator('.match-heading h1')).to_have_text('Equipo '+m['players'][m['turn']]['name']+'.')
     expect(page.locator('.player-name').nth(0)).to_contain_text(long_name)
     assert all(not name.startswith('Equipo ') for name in page.locator('.player-name').all_text_contents())
-    page.get_by_role('button',name='HitsterBrainz. 3.0.0, inicio').click()
+    page.get_by_role('button',name='Hitstamina. 3.0.0, inicio').click()
     wizard_fits('Configurar equipos')
     resume=page.get_by_role('button',name='Continuar partida guardada')
     assert 'primary' in resume.get_attribute('class')
@@ -406,6 +407,7 @@ def run_game(context,url,tracks,server,axe_path=None,qr_path=None):
     page.get_by_role('button',name='Ocultar canciones').click()
     backup=page.locator('#backup')
     with page.expect_download() as downloaded:backup.get_by_role('button',name='Descargar copia').click()
+    assert downloaded.value.suggested_filename=='hitstamina-3-copia.json'
     payload=json.loads(downloaded.value.path().read_text())
     assert payload['state']['match']['current']==next_state['match']['current']
     page.once('dialog',lambda d:d.accept())
@@ -457,6 +459,8 @@ def run_game(context,url,tracks,server,axe_path=None,qr_path=None):
     assert 'MusicBrainz' in builder.get_by_label('Prompt para crear mazos').input_value()
     with page.expect_download() as downloaded:
         builder.get_by_role('button',name='Descargar prompt').click()
+    assert downloaded.value.suggested_filename=='hitstamina-prompt.txt'
+    assert 'Hitstamina' in downloaded.value.path().read_text()
     assert '"tracks"' in downloaded.value.path().read_text()
     builder.get_by_text('Ver prompt completo',exact=True).click()
     axe()
@@ -504,7 +508,7 @@ def run_game(context,url,tracks,server,axe_path=None,qr_path=None):
     page.get_by_role('button',name='Juego',exact=True).click()
     expect(page.locator('.match-heading h1')).to_have_text('Equipo Camela Sound System.')
     page.reload()
-    page.get_by_role('button',name='HitsterBrainz. 3.0.0, inicio').click()
+    page.get_by_role('button',name='Hitstamina. 3.0.0, inicio').click()
     expect(page.locator('.wizard-decks')).to_contain_text('Mazo IA de prueba')
     assert not errors,errors
     page.close()
@@ -616,13 +620,13 @@ def run_stage_identity(context, url, axe_path=None):
         assert_stage(other_stage,other_accent)
         page.get_by_role('button',name='Juego',exact=True).click()
         assert_stage(stage,accent)
-        page.get_by_role('button',name='HitsterBrainz. 3.0.0, inicio').click()
+        page.get_by_role('button',name='Hitstamina. 3.0.0, inicio').click()
         expect(root).to_have_attribute('data-stage','festival')
         page.get_by_role('button',name='Continuar partida guardada').click()
         assert_stage(stage,accent)
         page.reload()
         assert_stage(stage,accent)
-        page.get_by_role('button',name='HitsterBrainz. 3.0.0, inicio').click()
+        page.get_by_role('button',name='Hitstamina. 3.0.0, inicio').click()
     page.close()
 
 def main():

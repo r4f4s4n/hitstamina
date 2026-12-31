@@ -1,4 +1,4 @@
-"""Compare two built H!tstr applications using deterministic screenshots.
+"""Compare two built Hitstamina applications using deterministic screenshots.
 
 Requires Playwright Chromium and Pillow. No external service is contacted.
 The baseline is a built release, not a screenshot baked into the repository.

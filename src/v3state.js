@@ -14,6 +14,7 @@ import { youtubeLinks } from './data/youtube-links.js';
 
 export { validateImport } from './trackImport.js';
 
+// Compatibility identifiers retained across the Hitstamina rebrand.
 export const V3_KEY = 'hitsterbrainz.v3';
 export const OLD_KEY = 'hitsterfy.v2';
 // The old card's artist was incorrect; preserve the stable ID/history and
@@ -193,7 +194,7 @@ export function importV3(raw) {
   } catch {
     throw Error('JSON inválido');
   }
-  if (obj?.format !== 'hitsterbrainz-backup') throw Error('No es una copia de HitsterBrainz');
+  if (obj?.format !== 'hitsterbrainz-backup') throw Error('No es una copia de Hitstamina');
   if (obj.version === 1 && obj.state?.version === 2) return migrateV2(parseV2Backup(raw).state);
   if (
     obj.version !== 2 ||

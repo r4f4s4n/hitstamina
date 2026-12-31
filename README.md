@@ -1,8 +1,8 @@
-# HitsterBrainz 3.0.0
+# Hitstamina · v3.0.0
 
 **[Abrir la aplicación](https://r4f4s4n.github.io/hitsterfy/)** · PWA · GitHub Pages
 
-Juego musical cronológico de uso personal y no comercial. No reproduce, descarga ni aloja audio: abre una canción en YouTube Music a través de su enlace oficial, o muestra ese mismo enlace como QR. Android decide qué aplicación abre el enlace según sus ajustes. El servicio puede requerir pulsar Play y revelar título/artista en su pantalla: quien adivina debe evitar mirarla. No se promete reproducción automática ni funcionamiento con clientes de terceros. Qobuz queda pendiente de una autorización oficial.
+Juego musical cronológico por equipos, diseñado para smartphone, de uso personal y no comercial. Antes llamado HitsterBrainz. No reproduce, descarga ni aloja audio: abre una canción en YouTube Music a través de su enlace oficial, o muestra ese mismo enlace como QR. Android decide qué aplicación abre el enlace según sus ajustes. El servicio puede requerir pulsar Play y revelar título/artista en su pantalla: quien adivina debe evitar mirarla. No se promete reproducción automática ni funcionamiento con clientes de terceros. Qobuz queda pendiente de una autorización oficial.
 
 ## Cómo jugar
 
@@ -31,7 +31,7 @@ Juego musical cronológico de uso personal y no comercial. No reproduce, descarg
 
 ## Identidad visual: festival de todas las épocas
 
-La marca H!tstr es una entrada de festival. El tema Escenario nocturno usa azul petróleo y luces de escenario; cada mazo recibe una identidad de acento distinta, sin perder el color del equipo durante la partida. La selección de mazos funciona como un cartel; las cartas ganadas son entradas con un estampado abstracto propio de su década y el color del equipo. Las cartas ocultas usan únicamente un estampado neutro, sin pistas del año. El diseño no utiliza carátulas ni fotografías de artistas. Los iconos se generan a partir de `public/favicon.svg` con `scripts/render-brand-icons.py`.
+Hitstamina tiene una identidad inspirada en los festivales. El wordmark y el icono H!tstr originales se mantienen provisionalmente hasta el rediseño del logo. El tema Escenario nocturno usa azul petróleo y luces de escenario; cada mazo recibe una identidad de acento distinta, sin perder el color del equipo durante la partida. La selección de mazos funciona como un cartel; las cartas ganadas son entradas con un estampado abstracto propio de su década y el color del equipo. Las cartas ocultas usan únicamente un estampado neutro, sin pistas del año. El diseño no utiliza carátulas ni fotografías de artistas. Los iconos se generan a partir de `public/favicon.svg` con `scripts/render-brand-icons.py`.
 
 ## Navegación y pantalla de partida
 
@@ -41,7 +41,7 @@ La vista de turno está compactada para móvil: marcador, reproducción y línea
 
 ## Persistencia y actualización
 
-El juego guarda mazos, enlaces, historial y partida en localStorage (`hitsterbrainz.v3`). Si detecta datos 2.0, migra mazos personales e historial conservando los IDs; la partida de preguntas antigua no se continúa en el nuevo juego. El registro 2.0 queda intacto para recuperación y la rama `v2` permanece como referencia estable.
+El juego guarda mazos, enlaces, historial y partida en localStorage (`hitsterbrainz.v3`). El nombre de esta clave, la etiqueta interna del formato de copia (`hitsterbrainz-backup`) y la identidad del manifiesto se conservan para que el cambio de marca a Hitstamina no elimine partidas, historial ni copias anteriores. Si detecta datos 2.0, migra mazos personales e historial conservando los IDs; la partida de preguntas antigua no se continúa en el nuevo juego. El registro 2.0 queda intacto para recuperación y la rama `v2` permanece como referencia estable.
 
 Una carta se consume al repartirla, acceder a su enlace/QR, revelarla, saltarla o comprarla. Las restantes siguen disponibles. Solo el reinicio explícito de un mazo permite repetir. Las copias JSON no contienen audio ni credenciales. Una ventana obsoleta bloquea mutaciones hasta cargar los datos actuales.
 
@@ -68,7 +68,7 @@ python -m playwright install chromium
 python -u scripts/qa.py
 ```
 
-Playwright y Pillow están versionados en `requirements-qa.txt`; axe-core y jsQR son dependencias de desarrollo fijas en `package-lock.json`. No forman parte del bundle de producción. El ejecutor activa ambas comprobaciones (accesibilidad y decodificación QR), y falla si cualquier prueba falla. GitHub Pages publica `dist` desde `gh-pages`; la fuente está en `v3`, el alojamiento es gratuito. Historial de mejoras 2.0: [registro técnico](https://github.com/r4f4s4n/hitsterfy/blob/v2/docs/overnight-review.md).
+Playwright y Pillow están versionados en `requirements-qa.txt`; axe-core y jsQR son dependencias de desarrollo fijas en `package-lock.json`. No forman parte del bundle de producción. El ejecutor activa ambas comprobaciones (accesibilidad y decodificación QR), y falla si cualquier prueba falla. GitHub Pages publica `dist` desde `gh-pages`; la fuente activa está en `v3`, el alojamiento es gratuito. El repositorio conserva por ahora su ruta histórica `r4f4s4n/hitsterfy` para no interrumpir la URL publicada. Historial de mejoras 2.0: [registro técnico](https://github.com/r4f4s4n/hitsterfy/blob/v2/docs/overnight-review.md).
 
 ### Refactorizaciones sin cambios visuales
 
@@ -78,10 +78,10 @@ para no mezclar archivos de versiones diferentes. Estos comandos sirven tanto en
 Bash como en PowerShell (ejecutar desde la raíz de la rama `v3`):
 
 ```sh
-git clone --single-branch --branch gh-pages https://github.com/r4f4s4n/hitsterfy.git ../hitsterbrainz-baseline-repo
-git -C ../hitsterbrainz-baseline-repo archive --format=zip --output=../hitsterbrainz-baseline.zip HEAD
-python -m zipfile -e ../hitsterbrainz-baseline.zip ../hitsterbrainz-baseline
-python -u scripts/qa.py --baseline ../hitsterbrainz-baseline
+git clone --single-branch --branch gh-pages https://github.com/r4f4s4n/hitsterfy.git ../hitstamina-baseline-repo
+git -C ../hitstamina-baseline-repo archive --format=zip --output=../hitstamina-baseline.zip HEAD
+python -m zipfile -e ../hitstamina-baseline.zip ../hitstamina-baseline
+python -u scripts/qa.py --baseline ../hitstamina-baseline
 ```
 
 La referencia está fuera de `dist` para que la compilación no la sobrescriba.
@@ -101,7 +101,7 @@ build anterior, simulando un despliegue en el mismo origen y verificando que
 la partida e historial se conservan exactamente:
 
 ```sh
-python scripts/check-pwa-upgrade.py ../hitsterbrainz-baseline dist
+python scripts/check-pwa-upgrade.py ../hitstamina-baseline dist
 ```
 
 Para aprender del proyecto o preparar una modificación, empieza por la

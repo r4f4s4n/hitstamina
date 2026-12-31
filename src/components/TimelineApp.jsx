@@ -56,7 +56,7 @@ export default function TimelineApp() {
       </a>
       <header className="topbar">
         <div className="top-inner">
-          <button className="brand" aria-label="HitsterBrainz. 3.0.0, inicio" onClick={home}>
+          <button className="brand" aria-label="Hitstamina. 3.0.0, inicio" onClick={home}>
             <img className="brand-wordmark" src={import.meta.env.BASE_URL + 'wordmark.svg'} alt="" />
             <sup>3.0.0</sup>
           </button>
@@ -81,7 +81,7 @@ export default function TimelineApp() {
           <div className="conflict-actions">
             <button
               className="secondary"
-              onClick={() => downloadFile('hitsterbrainz-copia-ventana.json', exportV3(state))}
+              onClick={() => downloadFile('hitstamina-copia-ventana.json', exportV3(state))}
             >
               Copia de esta ventana
             </button>

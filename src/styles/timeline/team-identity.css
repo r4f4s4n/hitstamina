@@ -1,5 +1,5 @@
 /* Each participant owns a palette colour; only the turn and their cards
-   change colour, while H!tstr's playback and navigation retain the festival palette. */
+   change colour, while Hitstamina's playback and navigation retain the festival palette. */
 
 .timeline-app .player-setup {
   grid-template-columns: minmax(0, 1fr) minmax(0, .85fr);

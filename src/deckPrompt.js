@@ -1,5 +1,5 @@
 // Portable prompt: no model-specific APIs, credentials or provider lock-in.
-export const DECK_PROMPT = `Quiero crear un mazo de canciones para HitsterBrainz, un juego de ordenar canciones cronológicamente.
+export const DECK_PROMPT = `Quiero crear un mazo de canciones para Hitstamina, un juego de ordenar canciones cronológicamente.
 
 Primero conversa conmigo: pregúntame qué temática, géneros, épocas, país/idioma, público y número de canciones quiero, solo si aún no te lo he indicado. Sugiere mejoras y permite que afine la selección antes de generar el archivo definitivo.
 
@@ -32,4 +32,4 @@ mbid: UUID real de la grabación de MusicBrainz o null.
 youtubeUrl: enlace directo de la grabación correcta o null.
 No incluyas campos adicionales, metadatos de conversación, comentarios, letras, audio, texto explicativo ni identificadores id propios. No uses bloques de Markdown dentro del archivo. Si no puedes adjuntar archivos, proporciona únicamente el JSON completo en un bloque de código para que pueda copiarlo e importarlo manualmente.
 
-El objetivo es que pueda cargar ese archivo directamente en HitsterBrainz sin editarlo.`;
+El objetivo es que pueda cargar ese archivo directamente en Hitstamina sin editarlo.`;
