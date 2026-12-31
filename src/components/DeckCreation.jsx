@@ -1,6 +1,6 @@
 import { useEffect, useRef, useState } from 'react';
 import { DECK_PROMPT } from '../deckPrompt.js';
-import { validateImport } from '../v3state.js';
+import { validateImport } from '../trackImport.js';
 import { createDeckId, downloadFile } from '../browser.js';
 import { playbackLink } from '../youtube.js';
 import { playable } from '../timeline.js';

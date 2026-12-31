@@ -3,14 +3,16 @@ import {
   hitsDeck,
   generacionDeck,
   normalizeSavedState,
-  normalizeTrack,
-  csvRows,
 } from './game.js';
 import { youtubeTrackUrl } from './youtube.js';
-import { playable, matchReferencesTrack } from './timeline.js';
-import { assignPlayerColors } from './playerColors.js';
+import { matchReferencesTrack } from './timeline.js';
+import { record, text } from './stateShape.js';
+import { normalizedTrack } from './trackImport.js';
+import { recoverMatch } from './matchRecovery.js';
 import { parseBackup as parseV2Backup } from './backup.js';
 import { youtubeLinks } from './data/youtube-links.js';
+
+export { validateImport } from './trackImport.js';
 
 export const V3_KEY = 'hitsterbrainz.v3';
 export const OLD_KEY = 'hitsterfy.v2';
@@ -32,130 +34,6 @@ const official = [legacyDeck, hitsDeck, generacionDeck].map((d) => ({
   })),
 }));
 export const isOfficial = (id) => official.some((d) => d.id === id);
-const record = (x) => x && typeof x === 'object' && !Array.isArray(x);
-const text = (x) => (typeof x === 'string' ? x.trim() : '');
-function normalizedTrack(row, uuid) {
-  if (!record(row)) throw Error('Fila inválida');
-  const fields = Object.fromEntries(
-    Object.entries(row).map(([k, v]) => [
-      k
-        .normalize('NFD')
-        .replace(/\p{Diacritic}/gu, '')
-        .toLowerCase()
-        .replace(/[ _-]/g, ''),
-      v,
-    ]),
-  );
-  const credits = Array.isArray(row['artist-credit'])
-    ? row['artist-credit']
-        .map((c) => (c.name || c.artist?.name || '') + (c.joinphrase || ''))
-        .join('')
-    : '';
-  const title = text(
-      fields.title || fields.name || fields.titulo || fields.track || fields.trackname,
-    ),
-    artist = text(
-      fields.artist || fields.artists || fields.artista || fields.artistname || credits,
-    );
-  const y =
-    fields.year ??
-    fields.ano ??
-    fields.releaseddate ??
-    fields.releasedate ??
-    fields.firstreleasedate ??
-    '';
-  const year = y === '' || y === null ? null : Number(String(y).slice(0, 4));
-  if (!title || !artist) throw Error('Faltan título o artista');
-  if (
-    year !== null &&
-    (!Number.isInteger(year) || year < 1000 || year > new Date().getFullYear() + 1)
-  )
-    throw Error('Año inválido');
-  const relation = Array.isArray(row.relations)
-    ? row.relations.find(
-        (r) =>
-          r.ended !== true &&
-          ['streaming page', 'free streaming'].includes(r.type) &&
-          youtubeTrackUrl(r.url?.resource),
-      )
-    : null;
-  const raw =
-    fields.youtubeurl ||
-    fields.youtube ||
-    fields.link ||
-    fields.url ||
-    relation?.url?.resource ||
-    '';
-  const youtubeUrl = youtubeTrackUrl(raw);
-  let oldUrl = null;
-  if (raw && !youtubeUrl) {
-    try {
-      oldUrl = normalizeTrack({ ...row, title, artist, year: year || '', url: raw }).url;
-    } catch {
-      throw Error('Enlace de canción no válido');
-    }
-  }
-  const id = text(row.id) || uuid();
-  if (!id || id.length > 128 || ['__proto__', 'constructor', 'prototype'].includes(id))
-    throw Error('Identificador inválido');
-  return {
-    id,
-    title: title.slice(0, 250),
-    artist: artist.slice(0, 250),
-    album: text(row.album || fields.albumname).slice(0, 250),
-    year,
-    url: oldUrl || null,
-    youtubeUrl: youtubeUrl || null,
-    mbid: text(row.mbid) || (credits ? text(row.id) : null) || null,
-  };
-}
-export function validateImport(raw, uuid) {
-  if (typeof raw !== 'string' || raw.length > 2_000_000) throw Error('El archivo supera 2 MB');
-  let str = raw.trim().replace(/^\uFEFF/, '');
-  const fence = str.match(/^```(?:json|csv)?\s*\r?\n([\s\S]*?)\r?\n```$/i);
-  if (fence) str = fence[1].trim();
-  if (!str) throw Error('Añade una lista de canciones');
-  let rows, name = '';
-  if (/^[\[{]/.test(str)) {
-    let d;
-    try {
-      d = JSON.parse(str);
-    } catch {
-      throw Error('JSON inválido');
-    }
-    name = record(d) ? text(d.name).slice(0, 70) : '';
-    rows = Array.isArray(d)
-      ? d
-      : record(d) ? d.tracks || d.recordings || (Array.isArray(d['artist-credit']) ? [d] : null) : null;
-  } else rows = csvRows(str);
-  if (!Array.isArray(rows) || !rows.length || rows.length > 5000)
-    throw Error('Lista inválida o superior a 5.000 canciones');
-  const tracks = [],
-    errors = [],
-    seen = new Set(),
-    ids = new Set(),
-    mbids = new Set();
-  for (const [i, row] of rows.entries()) {
-    try {
-      const t = normalizedTrack(row, uuid),
-        key = [t.artist, t.title].map((value) => value
-          .normalize('NFD')
-          .replace(/\p{Diacritic}/gu, '')
-          .toLowerCase()
-          .replace(/\s+/g, ' ')).join('\t');
-      const mbid = /^[a-f0-9]{8}(?:-[a-f0-9]{4}){3}-[a-f0-9]{12}$/i.test(t.mbid || '') ? t.mbid.toLowerCase() : null;
-      if (seen.has(key) || ids.has(t.id) || (mbid && mbids.has(mbid))) throw Error('Canción repetida');
-      if (mbid) mbids.add(mbid);
-      seen.add(key);
-      ids.add(t.id);
-      tracks.push(t);
-    } catch (e) {
-      errors.push(`Fila ${i + 1}: ${e.message}`);
-    }
-  }
-  if (!tracks.length) throw Error(errors[0] || 'No hay canciones válidas');
-  return { name, tracks, errors };
-}
 export function freshV3() {
   return { version: 3, decks: official, selectedId: 'hits', history: {}, match: null, links: {} };
 }
@@ -224,108 +102,6 @@ export function editCustomTrack(state, deckId, trackId, input, { allowClose = fa
     match: closesMatch ? null : match,
   };
 }
-function recoverMatch(m, decks, history) {
-  if (!record(m)) return null;
-  const d = decks.find((d) => d.id === m.deckId);
-  if (
-    !d ||
-    !Array.isArray(m.players) ||
-    m.players.length < 1 ||
-    m.players.length > 10 ||
-    !Array.isArray(m.pile) ||
-    !['warmup', 'warmupReveal', 'place', 'challenge', 'reveal', 'result', 'finished'].includes(m.phase) ||
-    !Number.isInteger(m.turn) ||
-    !m.players[m.turn] ||
-    !Number.isInteger(m.goal) ||
-    m.goal < 3 ||
-    m.goal > 15
-  )
-    return null;
-  const ids = new Map(d.tracks.filter(playable).map((t) => [t.id, t]));
-  if (
-    typeof m.coop !== 'boolean' ||
-    (m.coop ? m.players.length !== 1 : m.players.length < 2) ||
-    typeof m.tokens !== 'boolean' ||
-    !Number.isInteger(m.round) ||
-    m.round < 1
-  )
-    return null;
-  const playerIds = new Set(),
-    cardIds = new Set();
-  for (const p of m.players) {
-    if (
-      !record(p) ||
-      !text(p.id) ||
-      playerIds.has(p.id) ||
-      !text(p.name) ||
-      !['original', 'pro', 'expert', 'coop'].includes(p.mode) ||
-      m.coop !== (p.mode === 'coop') ||
-      !Number.isInteger(p.tokens) ||
-      p.tokens < 0 ||
-      p.tokens > 5 ||
-      !Array.isArray(p.cards) ||
-      !p.cards.length ||
-      p.cards.length > m.goal
-    )
-      return null;
-    playerIds.add(p.id);
-    let prev = -Infinity;
-    for (const id of p.cards) {
-      if (!ids.has(id) || cardIds.has(id) || ids.get(id).year < prev) return null;
-      prev = ids.get(id).year;
-      cardIds.add(id);
-    }
-  }
-  if (
-    !ids.has(m.current) ||
-    m.pile.some((id) => !ids.has(id) || cardIds.has(id) || id === m.current) ||
-    new Set(m.pile).size !== m.pile.length
-  )
-    return null;
-  if (!['result', 'finished'].includes(m.phase) && cardIds.has(m.current)) return null;
-  if (['warmup', 'warmupReveal'].includes(m.phase) && (
-    m.coop || !m.tokens || m.round !== 1 || m.players[m.turn].mode !== 'original' ||
-    m.slot !== null || m.result !== null || m.winner !== null || m.reason !== null ||
-    !Array.isArray(m.challenges) || m.challenges.length ||
-    m.players.some((p, i) => p.cards.length !== 1 ||
-      (p.mode === 'original' && (i >= m.turn ? p.tokens !== 1 : ![1, 2].includes(p.tokens))))
-  )) return null;
-  if (
-    ['challenge', 'reveal'].includes(m.phase) &&
-    (!Number.isInteger(m.slot) || m.slot < 0 || m.slot > m.players[m.turn].cards.length)
-  )
-    return null;
-  if (
-    !Array.isArray(m.challenges) ||
-    m.challenges.some(
-      (c) =>
-        !record(c) ||
-        !playerIds.has(c.playerId) ||
-        c.playerId === m.players[m.turn].id ||
-        !Number.isInteger(c.slot) ||
-        c.slot < 0 ||
-        c.slot > m.players[m.turn].cards.length,
-    ) ||
-    new Set(m.challenges.map((c) => c.playerId)).size !== m.challenges.length ||
-    new Set(m.challenges.map((c) => c.slot)).size !== m.challenges.length
-  )
-    return null;
-  if (m.winner !== null && !playerIds.has(m.winner)) return null;
-  if (
-    m.result !== null &&
-    (!record(m.result) ||
-      m.result.trackId !== m.current ||
-      (m.result.wonBy !== null && !playerIds.has(m.result.wonBy)))
-  )
-    return null;
-  // Reconcile visible cards and revealed songs after partial persistence.
-  const used = new Set(history[d.id] || []);
-  for (const id of cardIds) used.add(id);
-  if (['reveal', 'result'].includes(m.phase) || m.result?.trackId === m.current)
-    used.add(m.current);
-  history[d.id] = [...used];
-  return { ...m, players: assignPlayerColors(m.players) };
-}
 export function normalizeV3(raw) {
   if (!record(raw) || raw.version !== 3) return freshV3();
   const state = freshV3(),
@@ -374,7 +150,11 @@ export function normalizeV3(raw) {
       if (used.length) state.history[d.id] = used;
     }
   }
-  state.match = recoverMatch(raw.match, state.decks, state.history);
+  const recovered = recoverMatch(raw.match, state.decks, state.history);
+  if (recovered) {
+    state.match = recovered.match;
+    state.history[recovered.match.deckId] = recovered.usedIds;
+  }
   return state;
 }
 export function migrateV2(raw) {
