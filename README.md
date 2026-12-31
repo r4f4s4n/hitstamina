@@ -97,5 +97,5 @@ la partida e historial se conservan exactamente:
 python scripts/check-pwa-upgrade.py ../hitsterbrainz-baseline dist
 ```
 
-Consulta la [arquitectura de la aplicación](docs/architecture.md) y el [registro de refactorización](docs/refactor-2026-12-31.md) para ver
+Consulta la [arquitectura de la aplicación](docs/architecture.md), la [guía de estilos](docs/styles.md) y el [registro de refactorización](docs/refactor-2026-12-31.md) para ver
 las decisiones, comprobaciones y tareas pendientes.

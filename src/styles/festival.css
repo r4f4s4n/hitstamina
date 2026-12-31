@@ -2,8 +2,10 @@
    A compact, typographic gig poster with ticket-shaped song cards.
    All decoration is CSS/vector, never album art or unrevealed metadata.
    Layout rules remain in theme.css; no decorative element needs extra height. */
+
 /* Summer print palette: ink-blue stage, pale paper, coral and sea-glass.
    Warm accents are confined to actions and individual poster badges. */
+
 .timeline-app {
   --bg: #151a32;
   --panel: #20263f;
@@ -11,27 +13,42 @@
   --control-surface: #303b5c;
   --control-border: #7382a8;
   --festival-gradient: linear-gradient(118deg,#ffd3aa 0%,#ffb18e 42%,#ff938a 100%);
-  background:
-    repeating-linear-gradient(138deg,transparent 0 17px,#8be3db08 17px 19px,transparent 19px 36px) top right / min(52vw,400px) 170px no-repeat,
+  background: repeating-linear-gradient(138deg,transparent 0 17px,#8be3db08 17px 19px,transparent 19px 36px) top right / min(52vw,400px) 170px no-repeat,
     radial-gradient(ellipse at 91% -8%,#493a61 0%,transparent 42%),
     radial-gradient(ellipse at 0% 85%,#24465b 0%,transparent 46%),
     var(--bg);
 }
+
 .timeline-app .topbar {
-  position: relative; background: #19213c;
+  position: relative;
+  background: #19213c;
   border-bottom-color: #667194;
 }
+
 .timeline-app .topbar::after {
-  content: ''; pointer-events: none; position: absolute; bottom: -1px; left: 0;
-  height: 3px; width: 100%;
+  content: '';
+  pointer-events: none;
+  position: absolute;
+  bottom: -1px;
+  left: 0;
+  height: 3px;
+  width: 100%;
   background: linear-gradient(90deg,#ff918c 0 27%,#ffc587 27% 49%,#90e4df 49% 76%,#b4a8f3 76%);
 }
-.timeline-app.in-game .brand .brand-wordmark { width: clamp(93px,29vw,128px); }
-.timeline-app.in-wizard .brand .brand-wordmark { width: clamp(100px,32vw,145px); }
+
+.timeline-app.in-game .brand .brand-wordmark {
+  width: clamp(93px,29vw,128px);
+}
+
+.timeline-app.in-wizard .brand .brand-wordmark {
+  width: clamp(100px,32vw,145px);
+}
+
 .timeline-app .eyebrow {
   font-weight: 850;
   letter-spacing: 1.4px;
 }
+
 .timeline-app .wizard-heading h1,
 .timeline-app .intro h1,
 .timeline-app .match-heading h1,
@@ -39,102 +56,191 @@
   font-weight: 950;
   letter-spacing: -.052em;
 }
-.timeline-app .wizard-heading p { max-width: 39ch; }
+
+.timeline-app .wizard-heading p {
+  max-width: 39ch;
+}
+
 .timeline-app .primary, .timeline-app .yt-open {
   border-radius: 9px;
   box-shadow: inset 0 0 0 1px #ffe3c44d, 0 5px 15px #0005;
 }
-.timeline-app .secondary, .timeline-app .nav-btn { border-radius: 9px; }
+
+.timeline-app .secondary, .timeline-app .nav-btn {
+  border-radius: 9px;
+}
+
 .timeline-app .primary:focus-visible, .timeline-app .yt-open:focus-visible {
   outline-color: #a4eee4;
 }
+
 .timeline-app .wizard-deck {
-  position: relative; border-radius: 11px; border-left: 3px solid var(--poster-accent, #a4d5e7);
+  position: relative;
+  border-radius: 11px;
+  border-left: 3px solid var(--poster-accent, #a4d5e7);
   background: linear-gradient(120deg,#303a59,#222b46 75%);
 }
+
 .timeline-app .wizard-deck.selected {
   border-color: var(--poster-accent, var(--accent));
   background: linear-gradient(120deg,color-mix(in srgb,var(--poster-accent,#ffd4af) 13%,#313a58),#28334e 80%);
 }
-.timeline-app .wizard-deck strong { font-weight: 900; letter-spacing: -.035em; }
-.timeline-app .wizard-deck .deck-copy { position: relative; z-index: 1; }
+
+.timeline-app .wizard-deck strong {
+  font-weight: 900;
+  letter-spacing: -.035em;
+}
+
+.timeline-app .wizard-deck .deck-copy {
+  position: relative;
+  z-index: 1;
+}
+
 .timeline-app .deck-poster {
-  position: relative; display: grid; place-items: center; flex: 0 0 auto;
-  width: clamp(45px,15vw,80px); aspect-ratio: 4/5;
-  border-radius: 4px; background: #ffd4af; color: #191e35;
-  border: 1px solid color-mix(in srgb,var(--poster-accent,#ffd4af) 65%,#fff4e5); overflow: hidden;
+  position: relative;
+  display: grid;
+  place-items: center;
+  flex: 0 0 auto;
+  width: clamp(45px,15vw,80px);
+  aspect-ratio: 4/5;
+  border-radius: 4px;
+  background: #ffd4af;
+  color: #191e35;
+  border: 1px solid color-mix(in srgb,var(--poster-accent,#ffd4af) 65%,#fff4e5);
+  overflow: hidden;
   box-shadow: 3px 4px 0 #0009;
 }
+
 .timeline-app .deck-poster b {
-  font-size: clamp(21px,6.1vw,36px); letter-spacing: -.1em;
-  font-weight: 950; line-height: 1; z-index: 1;
+  font-size: clamp(21px,6.1vw,36px);
+  letter-spacing: -.1em;
+  font-weight: 950;
+  line-height: 1;
+  z-index: 1;
 }
+
 .timeline-app .deck-poster i {
-  position: absolute; inset: 0; pointer-events: none; opacity: .20;
+  position: absolute;
+  inset: 0;
+  pointer-events: none;
+  opacity: .20;
 }
+
 .timeline-app .poster-legacy i {
   background: repeating-conic-gradient(from 25deg at 15% 90%,#22314a 0deg 7deg,transparent 7deg 20deg);
 }
+
 .timeline-app .poster-hits i {
   background: repeating-linear-gradient(130deg,#191e35 0 3px,transparent 3px 10px);
 }
+
 .timeline-app .poster-generation i {
   background: radial-gradient(circle,#191e35 1.5px,transparent 2.5px) 0 0/9px 9px;
 }
+
 .timeline-app .poster-custom i {
   background: repeating-linear-gradient(0deg,#191e35 0 1px,transparent 1px 8px);
 }
-.timeline-app .poster-hits { background: #ff9e96; }
-.timeline-app .wizard-deck:has(.poster-hits) { --poster-accent: #ff9e96; }
-.timeline-app .poster-generation { background: #91ddd2; }
-.timeline-app .wizard-deck:has(.poster-generation) { --poster-accent: #91ddd2; }
-.timeline-app .poster-custom { background: #c6b7f4; }
-.timeline-app .wizard-deck:has(.poster-custom) { --poster-accent: #c6b7f4; }
-.timeline-app .wizard-deck:has(.poster-legacy) { --poster-accent: #ffd4af; }
-.timeline-app .wizard-deck .deck-mini-bar i { background: var(--poster-accent,var(--accent)); }
-.timeline-app .wizard-deck.selected .radio-dot { border-color: var(--poster-accent,var(--accent)); background: var(--poster-accent,var(--accent)); }
-.timeline-app .deck-mini-bar, .timeline-app .player-progress { border-radius: 2px; }
-.timeline-app .team-tile {
-  border-radius: 9px; border-left: 4px solid var(--player-color);
+
+.timeline-app .poster-hits {
+  background: #ff9e96;
 }
+
+.timeline-app .wizard-deck:has(.poster-hits) {
+  --poster-accent: #ff9e96;
+}
+
+.timeline-app .poster-generation {
+  background: #91ddd2;
+}
+
+.timeline-app .wizard-deck:has(.poster-generation) {
+  --poster-accent: #91ddd2;
+}
+
+.timeline-app .poster-custom {
+  background: #c6b7f4;
+}
+
+.timeline-app .wizard-deck:has(.poster-custom) {
+  --poster-accent: #c6b7f4;
+}
+
+.timeline-app .wizard-deck:has(.poster-legacy) {
+  --poster-accent: #ffd4af;
+}
+
+.timeline-app .wizard-deck .deck-mini-bar i {
+  background: var(--poster-accent,var(--accent));
+}
+
+.timeline-app .wizard-deck.selected .radio-dot {
+  border-color: var(--poster-accent,var(--accent));
+  background: var(--poster-accent,var(--accent));
+}
+
+.timeline-app .deck-mini-bar, .timeline-app .player-progress {
+  border-radius: 2px;
+}
+
+.timeline-app .team-tile {
+  border-radius: 9px;
+  border-left: 4px solid var(--player-color);
+}
+
 .timeline-app .team-tile-number {
   border-radius: 4px;
   font-variant-numeric: tabular-nums;
 }
+
 .timeline-app .player-score {
   position: relative;
   background: linear-gradient(130deg,#202940,#232c47 75%);
 }
+
 .timeline-app .player-score.active {
   background: linear-gradient(130deg,color-mix(in srgb,var(--player-color) 10%,#171e36),#242d49 85%);
 }
+
 .timeline-app .player-score::after {
-  content: ''; position: absolute; right: 7px; top: 5px;
-  width: 18px; height: 3px;
+  content: '';
+  position: absolute;
+  right: 7px;
+  top: 5px;
+  width: 18px;
+  height: 3px;
   background: repeating-linear-gradient(90deg,var(--player-color) 0 2px,transparent 2px 5px);
-  opacity: .48; pointer-events: none;
+  opacity: .48;
+  pointer-events: none;
 }
+
 .timeline-app .music-panel, .timeline-app .panel, .timeline-app .timeline-panel {
   box-shadow: 0 7px 22px #0004;
 }
+
 .timeline-app .mini-record {
   border-radius: 7px;
-  background:
-    repeating-linear-gradient(140deg,transparent 0 7px,#a2e8e928 7px 9px),
+  background: repeating-linear-gradient(140deg,transparent 0 7px,#a2e8e928 7px 9px),
     #283452;
   border-color: #8badd1;
 }
+
 .timeline-app .timeline-panel {
   background: linear-gradient(145deg,color-mix(in srgb,var(--player-color) 8%,#171e36),#202a43 72%);
 }
+
 .timeline-app .slot-button {
   border-radius: 7px;
   background: #18213b;
 }
-.timeline-app .selected .radio-dot { box-shadow: inset 0 0 0 4px #394165; }
+
+.timeline-app .selected .radio-dot {
+  box-shadow: inset 0 0 0 4px #394165;
+}
 
 /* Ticket silhouette. The notches are decorative, and remain independent
    from the date. Inner content stays centered and fully readable. */
+
 .timeline-app .time-card {
   position: relative;
   isolation: isolate;
@@ -144,56 +250,90 @@
   mask-image: radial-gradient(circle at 0 50%,transparent 5px,#000 5.7px),radial-gradient(circle at 100% 50%,transparent 5px,#000 5.7px);
   mask-composite: intersect;
 }
+
 .timeline-app .time-card::before {
-  content: ''; position: absolute; inset: 0; z-index: -1;
+  content: '';
+  position: absolute;
+  inset: 0;
+  z-index: -1;
   background: var(--era-print, repeating-linear-gradient(135deg,#191e35 0 2px,transparent 2px 12px));
-  opacity: .115; pointer-events: none;
+  opacity: .115;
+  pointer-events: none;
   -webkit-mask-image: linear-gradient(#000 0%,transparent 31%,transparent 75%,#000 100%);
   mask-image: linear-gradient(#000 0%,transparent 31%,transparent 75%,#000 100%);
 }
+
 .timeline-app .song-card > strong::after {
-  width: min(85%,100px); height: 0; border-top: 1px dashed currentColor;
-  background: none; opacity: .45;
+  width: min(85%,100px);
+  height: 0;
+  border-top: 1px dashed currentColor;
+  background: none;
+  opacity: .45;
   margin: 6px auto 2px;
 }
-.timeline-app .song-card > :is(span,h2) { font-weight: 850; }
-.timeline-app .song-card > small { font-weight: 550; }
+
+.timeline-app .song-card > :is(span,h2) {
+  font-weight: 850;
+}
+
+.timeline-app .song-card > small {
+  font-weight: 550;
+}
+
 /* Original, low-opacity prints inspired by the decades rather than any
    particular artist, album cover or real festival branding. */
+
 .timeline-app .time-card[data-era="deco"] {
   --era-print: repeating-conic-gradient(from 0deg at 50% 100%,#202744 0deg 9deg,transparent 9deg 20deg);
 }
+
 .timeline-app .time-card[data-era="rock"] {
   --era-print: repeating-linear-gradient(45deg,#202744 0 1px,transparent 1px 10px),repeating-linear-gradient(-45deg,#202744 0 1px,transparent 1px 10px);
 }
+
 .timeline-app .time-card[data-era="psychedelia"] {
   --era-print: repeating-radial-gradient(ellipse at 18% 0%,#202744 0 3px,transparent 3px 10px);
 }
+
 .timeline-app .time-card[data-era="disco"] {
   --era-print: radial-gradient(circle,#202744 2px,transparent 2.5px) 0 0/10px 10px;
 }
+
 .timeline-app .time-card[data-era="new-wave"] {
   --era-print: repeating-linear-gradient(115deg,#202744 0 5px,transparent 5px 15px);
 }
+
 .timeline-app .time-card[data-era="grunge"] {
   --era-print: repeating-linear-gradient(15deg,#202744 0 1px,transparent 1px 6px),repeating-linear-gradient(105deg,#202744 0 2px,transparent 2px 17px);
 }
+
 .timeline-app .time-card[data-era="digital"] {
   --era-print: repeating-linear-gradient(90deg,#202744 0 2px,transparent 2px 9px),repeating-linear-gradient(0deg,#202744 0 1px,transparent 1px 9px);
 }
+
 .timeline-app .time-card[data-era="indie"] {
   --era-print: repeating-linear-gradient(150deg,#202744 0 1px,transparent 1px 7px);
 }
+
 .timeline-app .time-card[data-era="future"] {
   --era-print: repeating-conic-gradient(from 45deg at 90% 20%,#202744 0deg 10deg,transparent 10deg 25deg);
 }
+
 .timeline-app .opening-card-back {
   --era-print: repeating-linear-gradient(135deg,#202744 0 2px,transparent 2px 10px);
 }
+
 @media (max-height:720px) {
-  .timeline-app .deck-poster { width: 43px; }
-  .timeline-app .deck-poster b { font-size: 24px; }
+  .timeline-app .deck-poster {
+    width: 43px;
+  }
+  .timeline-app .deck-poster b {
+    font-size: 24px;
+  }
 }
+
 @container timeline-cards (max-height:120px) {
-  .timeline-app .song-card > strong::after { display: none; }
+  .timeline-app .song-card > strong::after {
+    display: none;
+  }
 }
