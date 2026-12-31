@@ -13,11 +13,16 @@ src/main.jsx
     components/TimelineApp.jsx  ← navegación, sesión, estado de pantalla
       TimelineHome.jsx         ← selección del mazo y reanudar
       TimelineSetup.jsx        ← equipos, colores, niveles, objetivo
-      TimelineGame.jsx         ← carta 0, turno, desafío, resultado
+      TimelineGame.jsx         ← coordina fases y resultado
         game/Playback.jsx       ← enlaces externos, QR y portapapeles
         game/Scoreboard.jsx     ← equipo activo, marcador y color
         game/SongTimeline.jsx   ← cartas y selección de huecos
-        game/timelineLabels.js ← etiquetas accesibles de huecos
+        game/WarmupRound.jsx    ← carta 0, revelación y confirmación
+        game/ChallengePanel.jsx ← elección de desafío
+        game/Knowledge.jsx      ← aciertos de identidad y año
+        game/GameToolbar.jsx    ← acciones de fichas, opciones y diálogos
+        game/timelineLabels.js  ← etiquetas accesibles de huecos
+        game/roundOptions.js    ← selectores de presentación puros
       TimelineLibrary.jsx      ← gestionar mazos, enlaces, historial y copias
         DeckCreation.jsx       ← importar mazo / prompt de IA
       RulesDialog.jsx          ← ayuda
@@ -42,7 +47,7 @@ pruebas compatibles se conservan en `v3` para no romper migraciones.
 | Identidad | `teamNames.js`, `playerColors.js`, `festival.js` | Nombres, paleta, estética por mazo y época |
 | PWA | `pwa.js`, `scripts/build-sw.mjs`, `scripts/sw-runtime.js` | Instalar, caché offline y actualización |
 
-Los componentes bajo `components/game/` separan presentación y efectos locales de los cambios en el dominio: la reproducción externa recibe `onUse` para guardar antes de salir; la línea temporal recibe `onPlace` sin resolver reglas; el marcador lee los datos de partida. Sus clases CSS y estructura accesible siguen siendo las mismas.
+Los componentes bajo `components/game/` separan presentación y efectos locales de los cambios en el dominio: la reproducción externa recibe `onUse` para guardar antes de salir; la línea temporal recibe `onPlace` sin resolver reglas; el marcador lee los datos de partida. Sus clases CSS se mantienen. La carta 0 se renderiza en `WarmupRound`; el panel de desafíos y el de aciertos usan selectores puros en `roundOptions.js` para mostrar opciones, mientras `timeline.js` sigue validando y ejecutando cada acción. Los componentes de fase conservan el estado local de sus formularios, sin incorporarlo al estado persistente.
 
 Flujo de una jugada: **evento de UI → acción del dominio → nueva instantánea
 de estado → persistencia síncrona → React muestra el resultado**. Por ejemplo,
