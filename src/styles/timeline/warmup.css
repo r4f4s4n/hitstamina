@@ -1,0 +1,175 @@
+/* Carta 0 has a genuine timeline, with an unrevealed seed at its centre.
+   The card is not a placement target: it is awarded regardless of the answer. */
+
+.timeline-app.in-game .warmup-shell {
+  display: flex;
+  flex-direction: column;
+  gap: 7px;
+}
+
+.timeline-app.in-game .warmup-shell > .match-heading,
+.timeline-app.in-game .warmup-shell > .player-strip,
+.timeline-app.in-game .warmup-shell > .music-panel,
+.timeline-app.in-game .warmup-shell > .timeline-panel {
+  margin: 0;
+  flex-shrink: 0;
+}
+
+.timeline-app.in-game .warmup-shell > .warmup-timeline {
+  flex: 1 0 auto;
+  min-height: 146px;
+  display: flex;
+  flex-direction: column;
+  gap: 5px;
+}
+
+.timeline-app.in-game .opening-track {
+  flex: 1 0 auto;
+  min-width: 0;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  position: relative;
+  padding: 5px 0;
+}
+
+.timeline-app.in-game .opening-track::before {
+  content: '';
+  position: absolute;
+  left: 12%;
+  right: 12%;
+  top: 50%;
+  height: 2px;
+  background: linear-gradient(90deg,transparent,var(--player-color),transparent);
+  opacity: .46;
+  pointer-events: none;
+}
+
+.timeline-app.in-game .warmup-timeline .time-card {
+  position: relative;
+  width: clamp(140px,44vw,205px);
+  min-height: 104px;
+  padding: 10px;
+}
+
+.timeline-app.in-game .warmup-timeline .time-card:not(.opening-card-back) {
+  max-height: clamp(125px,30dvh,235px);
+  overflow-y: auto;
+}
+
+.timeline-app.in-game .warmup-timeline .time-card.opening-card-back {
+  align-items: center;
+  justify-content: space-between;
+  text-align: center;
+  gap: 5px;
+  background: linear-gradient(145deg,var(--player-light),var(--player-color) 56%,var(--player-shade));
+}
+
+.timeline-app.in-game .opening-card-label {
+  letter-spacing: 1.4px;
+  font-size: 11px;
+}
+
+.timeline-app.in-game .opening-card-question {
+  border-radius: 50%;
+  border: 2px solid #171c32;
+  color: #171c32;
+  display: grid;
+  place-items: center;
+  width: 40px;
+  height: 40px;
+  font-size: 30px;
+}
+
+.timeline-app.in-game .opening-card-title {
+  color: #171c32;
+  margin: 0;
+  font-size: 15px;
+  line-height: 1.18;
+  letter-spacing: 0;
+  overflow-wrap: anywhere;
+}
+
+.timeline-app.in-game .opening-caption {
+  text-align: center;
+  color: var(--muted);
+  font-size: 12px;
+  line-height: 1.3;
+}
+
+.timeline-app.in-game .opening-caption strong {
+  color: var(--player-color);
+  display: block;
+  font-size: 14px;
+  margin-bottom: 3px;
+}
+
+.timeline-app.in-game .opening-caption p {
+  margin: 0;
+}
+
+.timeline-app.in-game .warmup-controls, .timeline-app.in-game .warmup-confirmations {
+  flex-shrink: 0;
+  display: grid;
+  gap: 6px;
+}
+
+.timeline-app.in-game .warmup-controls {
+  grid-template-columns: minmax(0,1.65fr) minmax(0,1fr);
+  align-items: stretch;
+}
+
+.timeline-app.in-game .warmup-controls > button,
+.timeline-app.in-game .warmup-confirmations .warmup-actions > button {
+  margin: 0;
+  min-height: 44px;
+  padding: 7px 8px;
+  font-size: 13px;
+  line-height: 1.15;
+  border-radius: 10px;
+}
+
+.timeline-app.in-game .warmup-controls .game-toolbar,
+.timeline-app.in-game .warmup-confirmations .game-toolbar {
+  margin: 0;
+}
+
+.timeline-app.in-game .warmup-confirmations .warmup-actions {
+  margin: 0;
+}
+
+@media (min-height: 720px) {
+  .timeline-app.in-game .warmup-shell {
+    gap: clamp(8px,1.3dvh,12px);
+  }
+  .timeline-app.in-game .warmup-shell > .warmup-timeline {
+    min-height: 180px;
+  }
+  .timeline-app.in-game .warmup-timeline .time-card {
+    min-height: clamp(132px,19dvh,190px);
+    padding: 12px;
+  }
+  .timeline-app.in-game .opening-card-question {
+    width: 58px;
+    height: 58px;
+    font-size: 40px;
+  }
+  .timeline-app.in-game .opening-card-label {
+    font-size: 12px;
+  }
+  .timeline-app.in-game .opening-caption {
+    font-size: 13px;
+  }
+  .timeline-app.in-game .opening-caption strong {
+    font-size: 16px;
+  }
+  .timeline-app.in-game .opening-card-title {
+    font-size: 17px;
+  }
+  .timeline-app.in-game .warmup-controls > button,
+  .timeline-app.in-game .warmup-confirmations .warmup-actions > button,
+  .timeline-app.in-game .warmup-shell .game-toolbar > button {
+    min-height: 49px;
+    font-size: 14px;
+  }
+}

@@ -1,0 +1,258 @@
+/* Each participant owns a palette colour; only the turn and their cards
+   change colour, while H!tstr's playback and navigation retain the festival palette. */
+
+.timeline-app .player-setup-list {
+  gap: 10px;
+  max-height: 610px;
+  padding: 2px;
+}
+
+.timeline-app .player-setup {
+  grid-template-columns: minmax(0, 1fr) minmax(0, .85fr);
+  border: 1px solid var(--line);
+  border-left: 3px solid var(--player-color);
+  border-radius: 12px;
+  padding: 10px;
+  background: #171e36;
+  gap: 7px 10px;
+}
+
+.timeline-app .player-setup label {
+  min-width: 0;
+}
+
+.timeline-app .player-setup label:first-child {
+  color: var(--player-color);
+}
+
+.timeline-app .player-setup .color-picker {
+  grid-column: 1/-1;
+}
+
+.timeline-app .player-setup > button {
+  grid-column: 1/-1;
+  justify-self: end;
+  margin: 0;
+}
+
+.timeline-app .color-picker {
+  border: 1px solid var(--control-border);
+  border-radius: 10px;
+  padding: 0 10px;
+  margin: 4px 0;
+  background: var(--field-surface);
+}
+
+.timeline-app .color-picker summary {
+  gap: 8px;
+  color: #fff4e5;
+  font-size: 14px;
+}
+
+.timeline-app .color-picker summary::before {
+  content: none;
+}
+
+.timeline-app .color-caret {
+  color: var(--muted);
+  font-size: 18px;
+}
+
+.timeline-app .color-picker[open] .color-caret {
+  transform: rotate(180deg);
+}
+
+.timeline-app .color-context {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  overflow: hidden;
+  clip-path: inset(50%);
+  white-space: nowrap;
+}
+
+.timeline-app .color-picker summary small {
+  margin-left: auto;
+  font-size: 11px;
+  color: var(--muted);
+}
+
+.timeline-app .color-sample {
+  display: grid;
+  place-items: center;
+  flex: 0 0 24px;
+  width: 24px;
+  height: 24px;
+  border-radius: 50%;
+  border: 1px solid var(--player-light);
+  color: #171c32;
+  background: var(--player-color);
+  font-weight: 900;
+}
+
+.timeline-app .color-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(68px, 1fr));
+  gap: 6px;
+  padding: 6px 0 10px;
+}
+
+.timeline-app .color-option {
+  grid-column: auto;
+  justify-self: stretch;
+  margin: 0;
+  background: #29314e;
+  border: 1px solid #566483;
+  border-radius: 9px;
+  color: #fff4e5;
+  min-height: 65px;
+  padding: 5px 3px;
+  font: inherit;
+  font-size: 11px;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 5px;
+}
+
+.timeline-app .color-option[aria-pressed=true] {
+  border-color: var(--player-color);
+  color: var(--player-color);
+  background: #202940;
+}
+
+.timeline-app .color-option:hover:not(:disabled) {
+  border-color: var(--player-color);
+}
+
+.timeline-app .color-option:disabled {
+  opacity: .38;
+}
+
+.timeline-app .match-heading h1, .timeline-app .match-heading h1 .accent,
+.timeline-app .turn-chip strong {
+  color: var(--player-color);
+}
+
+.timeline-app .turn-chip {
+  background: color-mix(in srgb, var(--player-color) 10%, #171e36);
+  border-color: color-mix(in srgb, var(--player-color) 52%, #303a58);
+}
+
+.timeline-app .player-score.active {
+  background: color-mix(in srgb, var(--player-color) 9%, #252c45);
+}
+
+.timeline-app .timeline-panel {
+  background: linear-gradient(145deg, color-mix(in srgb, var(--player-color) 10%, #252c46), #232943 72%);
+  border-color: color-mix(in srgb, var(--player-color) 54%, #3f4968);
+}
+
+.timeline-app .timeline-panel .timeline-title h2 {
+  color: var(--player-color);
+}
+
+.timeline-app .time-card {
+  background: linear-gradient(135deg, var(--player-light), var(--player-color) 56%, var(--player-shade));
+  border-color: var(--player-light);
+  color: #171c32;
+}
+
+.timeline-app .timeline-panel .slot-button, .timeline-app .chosen-slot {
+  color: var(--player-color);
+  border-color: color-mix(in srgb, var(--player-color) 74%, #3e4868);
+}
+
+.timeline-app .timeline-panel .slot-button:hover:not(:disabled), .timeline-app .chosen-slot {
+  color: var(--player-light);
+  border-color: var(--player-color);
+  background: color-mix(in srgb, var(--player-color) 15%, #192039);
+}
+
+.timeline-app .gap-dot {
+  background: var(--player-color);
+}
+
+.timeline-app .challenge-marker, .timeline-app .other-timelines summary {
+  color: var(--player-color);
+}
+
+.timeline-app .other-timelines details {
+  border-color: color-mix(in srgb, var(--player-color) 46%, #3f4968);
+}
+
+.timeline-app .match-finished h1 {
+  color: var(--player-color);
+}
+
+@media (max-width: 380px) {
+  .timeline-app .color-grid {
+    grid-template-columns: repeat(3,minmax(0,1fr));
+  }
+  .timeline-app .player-setup {
+    padding: 8px;
+  }
+  .timeline-app .color-picker summary small {
+    font-size: 10px;
+  }
+}
+
+/* Names are editable independently of the team's colour and difficulty. */
+
+.timeline-app .team-name-picker {
+  grid-column: 1/-1;
+  min-width: 0;
+  display: grid;
+  gap: 5px;
+}
+
+.timeline-app .team-setup-title {
+  color: var(--player-color);
+  font-size: 15px;
+  overflow-wrap: anywhere;
+}
+
+.timeline-app .team-name-picker label {
+  margin: 0;
+  min-width: 0;
+}
+
+.timeline-app .team-name-picker input, .timeline-app .team-name-picker select {
+  min-width: 0;
+  width: 100%;
+}
+
+.timeline-app .player-setup > label {
+  grid-column: 1/-1;
+}
+
+.timeline-app .match-finished h1, .timeline-app .match-result h2,
+.timeline-app .knowledge legend, .timeline-app .other-timelines summary {
+  overflow-wrap: anywhere;
+}
+
+.timeline-app .knowledge fieldset {
+  min-width: 0;
+}
+
+.timeline-app .challenge-form label, .timeline-app .buy-option {
+  min-width: 0;
+  max-width: 100%;
+}
+
+/* The opening round uses the team's own accent, not the general festival accent. */
+
+.timeline-app .warmup-intro {
+  border-color: color-mix(in srgb, var(--player-color) 45%, #3f4968);
+  background: color-mix(in srgb, var(--player-color) 8%, #171e36);
+}
+
+.timeline-app .warmup-intro h2, .timeline-app .warmup-answer .eyebrow,
+.timeline-app .warmup-answer .answer-year {
+  color: var(--player-color);
+}
+
+.timeline-app .warmup-actions {
+  margin-top: 16px;
+}

@@ -1,0 +1,472 @@
+/* The start flow is two self-contained views. Only the roster/catalogue
+   region can overflow; navigation and the primary action remain visible. */
+
+.timeline-app.in-wizard {
+  height: 100dvh;
+  min-height: 0;
+  overflow: hidden;
+}
+
+.timeline-app.in-wizard > .topbar,
+.timeline-app.in-wizard > .pwa-banner,
+.timeline-app.in-wizard > .storage-warning,
+.timeline-app.in-wizard > .install-pwa {
+  flex-shrink: 0;
+}
+
+.timeline-app .help-button {
+  width: 44px;
+  min-width: 44px;
+  min-height: 44px;
+  padding: 5px;
+  font-size: 20px;
+  font-weight: 900;
+}
+
+.timeline-app.in-wizard .top-inner {
+  padding: 8px 12px;
+  min-height: 58px;
+}
+
+.timeline-app.in-wizard .brand .brand-wordmark {
+  width: clamp(88px, 26vw, 130px);
+}
+
+.timeline-app.in-wizard .brand sup {
+  display: none;
+}
+
+.timeline-app.in-wizard .nav-btn {
+  min-height: 44px;
+  padding: 8px 12px;
+  font-size: 13px;
+}
+
+.timeline-app .wizard-shell {
+  width: min(100%, 660px);
+  max-width: 660px;
+  min-height: 0;
+  flex: 1 1 0;
+  display: flex;
+  flex-direction: column;
+  gap: clamp(8px,2dvh,18px);
+  padding: clamp(10px,2dvh,23px) clamp(12px,4vw,25px) max(12px,env(safe-area-inset-bottom));
+}
+
+.timeline-app .wizard-heading {
+  flex: 0 0 auto;
+}
+
+.timeline-app .wizard-heading h1 {
+  font-size: clamp(28px,7vw,48px);
+  line-height: 1.06;
+  letter-spacing: -.05em;
+  margin: 5px 0 3px;
+  overflow-wrap: anywhere;
+}
+
+.timeline-app .wizard-heading p {
+  color: var(--muted);
+  font-size: 14px;
+  line-height: 1.3;
+}
+
+.timeline-app .wizard-heading .eyebrow {
+  overflow-wrap: anywhere;
+  max-width: 100%;
+}
+
+.timeline-app .wizard-scroll {
+  min-height: 0;
+  flex: 1 1 auto;
+  overflow: auto;
+  overscroll-behavior: contain;
+  scrollbar-color: #7889ae transparent;
+  padding: 3px;
+  display: flex;
+  flex-direction: column;
+  gap: 9px;
+}
+
+.timeline-app .wizard-deck {
+  flex: 1 0 auto;
+  min-height: 85px;
+  max-height: 190px;
+  width: 100%;
+  gap: clamp(9px,3vw,19px);
+  padding: clamp(10px,2dvh,20px);
+  border-radius: 17px;
+}
+
+.timeline-app .wizard-deck .deck-copy {
+  flex: 1;
+  min-width: 0;
+}
+
+.timeline-app .wizard-deck strong {
+  font-size: clamp(18px,5vw,25px);
+  line-height: 1.12;
+}
+
+.timeline-app .wizard-deck small {
+  font-size: 12px;
+  line-height: 1.25;
+}
+
+.timeline-app .wizard-deck .deck-description {
+  font-size: 13px;
+}
+
+.timeline-app .deck-disc {
+  display: grid;
+  place-items: center;
+  flex: 0 0 auto;
+  border-radius: 50%;
+  width: clamp(40px,14vw,76px);
+  aspect-ratio: 1;
+  background: repeating-radial-gradient(circle,#1a2039 0 3px,#455274 4px 5px,#202743 6px 9px);
+  border: 1px solid #7f8fb2;
+  box-shadow: 0 7px 15px #0007;
+}
+
+.timeline-app .deck-disc i {
+  width: 31%;
+  aspect-ratio: 1;
+  border-radius: 50%;
+  background: var(--festival-gradient);
+  border: 1px solid #ffc5ad;
+}
+
+.timeline-app .disc-hits i {
+  background: linear-gradient(135deg,#ff9779,#ee6262);
+  border-color: #ffa58c;
+}
+
+.timeline-app .disc-generacion1966 i {
+  background: linear-gradient(135deg,#a4ebe1,#40bcb3);
+  border-color: #a4ebe1;
+}
+
+.timeline-app .wizard-deck .radio-dot {
+  flex: 0 0 18px;
+}
+
+.timeline-app .wizard-deck .deck-mini-bar {
+  display: block;
+  height: 4px;
+  border-radius: 4px;
+  margin-top: 7px;
+  overflow: hidden;
+}
+
+.timeline-app .wizard-deck .deck-mini-bar i {
+  display: block;
+  background: var(--accent);
+  height: 100%;
+}
+
+.timeline-app .wizard-actions {
+  flex: 0 0 auto;
+  display: grid;
+  gap: 7px;
+}
+
+.timeline-app .wizard-actions .wide {
+  margin: 0;
+}
+
+.timeline-app .wizard-action-row {
+  display: grid;
+  grid-template-columns: auto minmax(0,1fr);
+  gap: 8px;
+}
+
+.timeline-app .wizard-actions .alert {
+  margin: 0;
+  font-size: 13px;
+  padding: 8px;
+}
+
+.timeline-app .teams-step .mode-choices {
+  flex: 0 0 auto;
+  grid-template-columns: 1fr 1fr;
+  margin: 0;
+}
+
+.timeline-app .team-roster-heading {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 6px;
+  flex-shrink: 0;
+}
+
+.timeline-app .team-roster-heading h2 {
+  font-size: 17px;
+}
+
+.timeline-app .team-roster-heading .text-button {
+  color: var(--accent);
+  padding: 4px 8px;
+  font-size: 13px;
+  min-height: 36px;
+}
+
+.timeline-app .team-roster {
+  gap: 8px;
+}
+
+.timeline-app .team-tile {
+  background: linear-gradient(140deg,color-mix(in srgb,var(--player-color) 8%,#171e36),#232943);
+  border: 1px solid color-mix(in srgb,var(--player-color) 52%,#3f4968);
+  border-radius: 14px;
+  display: flex;
+  align-items: center;
+  gap: 4px;
+  flex: 1 0 auto;
+  min-height: 64px;
+  max-height: 122px;
+}
+
+.timeline-app .team-edit {
+  flex: 1;
+  min-width: 0;
+  min-height: 62px;
+  align-self: stretch;
+  padding: 9px 10px;
+  border: none;
+  background: transparent;
+  color: #fff4e5;
+  display: flex;
+  gap: 10px;
+  align-items: center;
+  text-align: left;
+}
+
+.timeline-app .team-tile-number {
+  background: var(--player-color);
+  color: #191e35;
+  border-radius: 50%;
+  flex: 0 0 30px;
+  width: 30px;
+  height: 30px;
+  display: grid;
+  place-items: center;
+  font-weight: 900;
+}
+
+.timeline-app .team-tile-copy {
+  flex: 1;
+  min-width: 0;
+}
+
+.timeline-app .team-tile-copy strong {
+  display: block;
+  font-size: clamp(15px,4.2vw,20px);
+  line-height: 1.18;
+}
+
+.timeline-app .team-tile-copy small {
+  display: block;
+  font-size: 12px;
+  color: var(--muted);
+  margin-top: 4px;
+}
+
+.timeline-app .team-edit-label {
+  color: var(--muted);
+  white-space: nowrap;
+  font-size: 12px;
+  font-weight: 730;
+}
+
+.timeline-app .team-remove {
+  min-width: 38px;
+  min-height: 44px;
+  margin-right: 7px;
+  padding: 4px;
+  font-size: 21px;
+}
+
+.timeline-app .team-editor {
+  display: grid;
+  gap: 10px;
+  padding: 12px;
+}
+
+.timeline-app .team-editor label {
+  display: grid;
+  gap: 4px;
+  font-size: 13px;
+}
+
+.timeline-app .team-editor input {
+  border: 1px solid var(--control-border);
+  border-radius: 10px;
+  padding: 10px;
+  min-height: 44px;
+  width: 100%;
+}
+
+.timeline-app .team-editor .wide {
+  justify-self: stretch;
+}
+
+.timeline-app .wizard-config {
+  flex-shrink: 0;
+  margin: 0;
+  padding: 10px 12px;
+  border-radius: 14px;
+}
+
+.timeline-app .wizard-config .goal-label {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  align-items: center;
+  gap: 9px;
+  margin: 0 0 5px;
+}
+
+.timeline-app .wizard-config .goal-label select {
+  min-width: 0;
+  font-size: 14px;
+}
+
+.timeline-app .wizard-config .check-label {
+  font-size: 13px;
+  margin: 3px 0;
+  min-height: 29px;
+}
+
+.timeline-app .rules-content {
+  font-size: 14px;
+  line-height: 1.5;
+  color: #efe9e6;
+}
+
+.timeline-app .rules-content section {
+  border-top: 1px solid var(--line);
+  padding-top: 12px;
+  margin-top: 14px;
+}
+
+.timeline-app .rules-content h3 {
+  margin: 0 0 7px;
+  color: var(--accent);
+  font-size: 16px;
+}
+
+.timeline-app .rules-content ul {
+  padding-left: 20px;
+  margin: 0;
+}
+
+.timeline-app .rules-content li {
+  margin: 5px 0;
+}
+
+.timeline-app .rules-content dl {
+  margin: 0;
+}
+
+.timeline-app .rules-content dt {
+  font-weight: 800;
+  margin: 8px 0 2px;
+  color: #fff4e5;
+}
+
+.timeline-app .rules-content dd {
+  margin: 0;
+}
+
+.timeline-app.in-wizard .timeline-library {
+  flex: 1 1 0;
+  min-height: 0;
+  overflow: auto;
+  overscroll-behavior: contain;
+  padding-bottom: 20px;
+}
+
+.timeline-app.in-wizard .install-pwa {
+  position: static;
+  width: min(calc(100% - 24px),610px);
+  margin: 0 auto 8px;
+}
+
+@media (max-height: 720px) {
+  .timeline-app .wizard-shell {
+    gap: 6px;
+    padding-block: 8px;
+  }
+  .timeline-app .wizard-heading h1 {
+    font-size: clamp(26px,7vw,37px);
+  }
+  .timeline-app .wizard-deck {
+    min-height: 77px;
+    padding: 9px;
+  }
+  .timeline-app .wizard-deck .deck-disc {
+    width: 42px;
+  }
+  .timeline-app .wizard-deck .deck-description {
+    font-size: 12px;
+  }
+  .timeline-app .wizard-deck small {
+    margin-top: 2px;
+  }
+  .timeline-app .wizard-config {
+    padding: 6px 9px;
+  }
+  .timeline-app .wizard-config .goal-label {
+    margin-bottom: 2px;
+  }
+  .timeline-app .wizard-config .check-label {
+    margin: 1px 0;
+  }
+  .timeline-app .wizard-actions .large {
+    min-height: 49px;
+    padding: 9px;
+  }
+}
+
+@media (max-width: 380px) {
+  .timeline-app .team-edit {
+    gap: 7px;
+    padding: 7px;
+  }
+  .timeline-app .team-edit-label {
+    font-size: 11px;
+  }
+  .timeline-app .wizard-config .check-label {
+    font-size: 12px;
+  }
+  .timeline-app .wizard-actions .large {
+    font-size: 14px;
+  }
+}
+
+/* In very short landscape windows or when several recovery banners are
+   present, let the setup scroll rather than hide controls. */
+
+@media (max-height: 480px) {
+  .timeline-app.in-wizard {
+    height: auto;
+    min-height: 100dvh;
+    overflow: visible;
+  }
+  .timeline-app .wizard-scroll {
+    max-height: 45dvh;
+    min-height: 90px;
+  }
+}
+
+.timeline-app.in-wizard:has(.storage-conflict) {
+  height: auto;
+  min-height: 100dvh;
+  overflow: visible;
+}
+
+.timeline-app.in-wizard:has(.storage-conflict) .wizard-scroll {
+  max-height: 45dvh;
+  min-height: 90px;
+}

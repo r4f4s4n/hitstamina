@@ -1,0 +1,279 @@
+/* A turn uses the *visible* viewport, not a min-height document. Reserve
+   space for the heading, score, playback and actions first; the timeline
+   gets the exact remainder and its cards size to that container. */
+
+.timeline-app.in-game {
+  height: min(100dvh,var(--game-viewport-height,100dvh));
+  min-height: 0;
+  overflow: hidden;
+}
+
+.timeline-app.in-game > .topbar,
+.timeline-app.in-game > .pwa-banner,
+.timeline-app.in-game > .storage-warning {
+  flex: 0 0 auto;
+}
+
+.timeline-app.in-game .timeline-shell {
+  container: game-screen / size;
+  display: flex;
+  flex-direction: column;
+  flex: 1 1 0;
+  min-height: 0;
+  gap: clamp(6px,1.1dvh,12px);
+  padding-bottom: max(10px,env(safe-area-inset-bottom,0px));
+}
+
+.timeline-app.in-game .timeline-shell > .match-heading,
+.timeline-app.in-game .timeline-shell > .player-strip,
+.timeline-app.in-game .timeline-shell > .music-panel,
+.timeline-app.in-game .timeline-shell > .round-actions,
+.timeline-app.in-game .timeline-shell > .challenge-hint,
+.timeline-app.in-game .timeline-shell > .reveal-panel,
+.timeline-app.in-game .timeline-shell > .match-result,
+.timeline-app.in-game .timeline-shell > .game-toolbar,
+.timeline-app.in-game .timeline-shell > .warmup-controls,
+.timeline-app.in-game .timeline-shell > .warmup-confirmations {
+  flex: 0 0 auto;
+  margin: 0;
+}
+
+.timeline-app.in-game .timeline-shell > .timeline-panel {
+  flex: 1 1 0;
+  min-height: 0;
+  display: flex;
+  flex-direction: column;
+  margin: 0;
+}
+
+.timeline-app.in-game .timeline-panel .timeline-title,
+.timeline-app.in-game .opening-caption {
+  flex: 0 0 auto;
+}
+
+.timeline-app.in-game .timeline-shell > .timeline-panel .timeline-scroll,
+.timeline-app.in-game .warmup-timeline .opening-track {
+  flex: 1 1 0;
+  min-height: 0;
+  min-width: 0;
+  container: timeline-cards / size;
+}
+
+.timeline-app.in-game .timeline-shell > .timeline-panel .timeline-scroll {
+  display: flex;
+  align-items: center;
+  overflow-x: auto;
+  overflow-y: hidden;
+}
+
+.timeline-app.in-game .timeline-shell > .timeline-panel .timeline-row {
+  flex: none;
+  width: max-content;
+  min-width: 100%;
+  height: 100%;
+  min-height: 0;
+  align-items: center;
+  justify-content: center;
+}
+
+.timeline-app.in-game .timeline-shell > .timeline-panel .timeline-segment {
+  height: 100%;
+  min-height: 0;
+  align-items: center;
+}
+
+.timeline-app.in-game .timeline-shell > .timeline-panel .timeline-gap {
+  height: 100%;
+  min-height: 0;
+  justify-content: center;
+}
+
+.timeline-app .time-card > strong {
+  text-align: center;
+}
+
+.timeline-app.in-game .timeline-shell > .timeline-panel .time-card {
+  min-height: 0;
+  height: min(100%,clamp(96px,85cqh,158px));
+  max-height: 100%;
+  overflow-y: auto;
+}
+
+.timeline-app.in-game .timeline-shell > .timeline-panel .slot-button,
+.timeline-app.in-game .timeline-shell > .timeline-panel .chosen-slot {
+  min-height: min(44px,100%);
+  height: min(100%,clamp(44px,52cqh,84px));
+}
+
+.timeline-app.in-game .warmup-timeline .opening-track > .time-card {
+  min-height: 0;
+  height: min(100%,clamp(96px,88cqh,190px));
+  max-height: 100%;
+}
+
+.timeline-app.in-game .opening-card-question {
+  width: clamp(28px,32cqh,58px);
+  height: clamp(28px,32cqh,58px);
+  font-size: clamp(20px,21cqh,40px);
+  flex-shrink: 0;
+}
+
+.timeline-app.in-game .match-finished {
+  min-height: 0;
+  overflow-y: auto;
+}
+
+@container game-screen (max-height: 700px) {
+  .timeline-app.in-game :is(.phase-place,.warmup-shell) .player-score {
+    min-height: clamp(83px,17cqh,120px);
+    padding: 8px 9px;
+  }
+  .timeline-app.in-game :is(.phase-place,.warmup-shell) .match-heading h1 {
+    font-size: clamp(23px,6.1vw,31px);
+  }
+  .timeline-app.in-game :is(.phase-place,.warmup-shell) .player-score strong {
+    font-size: 24px;
+  }
+}
+
+@container game-screen (max-height: 610px) {
+  .timeline-app.in-game .timeline-shell .match-heading h1 {
+    font-size: clamp(21px,5.8vw,27px);
+  }
+  .timeline-app.in-game .timeline-shell .player-score {
+    min-height: 0;
+    grid-template-columns: minmax(0,1fr) auto;
+    grid-template-rows: auto auto auto;
+    align-items: center;
+    padding: 6px 7px;
+    gap: 3px 4px;
+  }
+  .timeline-app.in-game .timeline-shell .player-name {
+    font-size: 13px;
+    grid-column: 1/-1;
+  }
+  .timeline-app.in-game .timeline-shell .player-name small {
+    font-size: 10px;
+  }
+  .timeline-app.in-game .timeline-shell .player-score strong {
+    font-size: 20px;
+  }
+  .timeline-app.in-game .timeline-shell .player-score strong small,
+  .timeline-app.in-game .timeline-shell .player-tokens {
+    font-size: 11px;
+  }
+  .timeline-app.in-game .timeline-shell .player-progress {
+    height: 3px;
+  }
+  .timeline-app.in-game .timeline-shell .music-panel,
+  .timeline-app.in-game .timeline-shell > .timeline-panel {
+    padding: 7px 8px;
+  }
+  .timeline-app.in-game .timeline-shell .music-heading h2,
+  .timeline-app.in-game .timeline-shell .timeline-title h2 {
+    font-size: 17px;
+  }
+  .timeline-app.in-game .timeline-shell .mini-record {
+    width: 30px;
+    height: 30px;
+    flex-basis: 30px;
+  }
+  .timeline-app.in-game .timeline-shell .music-controls a,
+  .timeline-app.in-game .timeline-shell .music-controls button,
+  .timeline-app.in-game .timeline-shell .game-toolbar button,
+  .timeline-app.in-game .warmup-controls > button,
+  .timeline-app.in-game .warmup-confirmations .warmup-actions > button {
+    min-height: 44px;
+    font-size: 13px;
+  }
+  .timeline-app.in-game .opening-caption {
+    font-size: 12px;
+  }
+  .timeline-app.in-game .opening-caption strong {
+    font-size: 14px;
+  }
+  .timeline-app.in-game .phase-reveal > .timeline-panel,
+  .timeline-app.in-game .phase-result > .timeline-panel {
+    display: none;
+  }
+  .timeline-app.in-game :is(.phase-reveal,.phase-result) .game-toolbar .reveal-timeline {
+    display: inline-flex;
+  }
+  .timeline-app.in-game .timeline-shell .game-toolbar {
+    margin-top: auto;
+  }
+}
+
+@container timeline-cards (max-height: 120px) {
+  .timeline-app.in-game .timeline-shell > .timeline-panel .time-card {
+    padding: 6px 7px;
+    gap: 3px;
+  }
+  .timeline-app.in-game .timeline-shell > .timeline-panel .time-card strong {
+    font-size: 26px;
+  }
+  .timeline-app.in-game .timeline-shell > .timeline-panel .time-card span,
+  .timeline-app.in-game .opening-card-title {
+    font-size: 12px;
+  }
+  .timeline-app.in-game .timeline-shell > .timeline-panel .time-card small {
+    font-size: 11px;
+  }
+  .timeline-app.in-game .opening-card-question {
+    width: clamp(26px,32cqh,39px);
+    height: clamp(26px,32cqh,39px);
+    font-size: clamp(18px,21cqh,27px);
+  }
+}
+
+/* In landscape and abnormal recovery states prioritise access to the
+   controls over a strict viewport constraint. */
+
+@media (max-height: 480px) {
+  .timeline-app.in-game {
+    height: auto;
+    min-height: 100dvh;
+    overflow: visible;
+  }
+  .timeline-app.in-game .timeline-shell {
+    container: none;
+    flex: 1 0 auto;
+  }
+  .timeline-app.in-game .timeline-shell > .timeline-panel {
+    min-height: 160px;
+  }
+  .timeline-app.in-game .timeline-shell > .timeline-panel .timeline-scroll,
+  .timeline-app.in-game .warmup-timeline .opening-track {
+    min-height: 100px;
+  }
+}
+
+.timeline-app.in-game:has(.storage-conflict) {
+  height: auto;
+  min-height: 100dvh;
+  overflow: visible;
+}
+
+.timeline-app.in-game:has(.storage-conflict) .timeline-shell {
+  container: none;
+  flex: 1 0 auto;
+}
+
+.timeline-app.in-game:has(.storage-conflict) .timeline-shell > .timeline-panel {
+  min-height: 160px;
+}
+
+.timeline-app.in-game:has(.storage-conflict) .timeline-shell > .timeline-panel .timeline-scroll,
+.timeline-app.in-game:has(.storage-conflict) .warmup-timeline .opening-track {
+  min-height: 100px;
+}
+
+/* A line break belongs before the team name, not between its words, if
+   the complete name can fit on the next line. */
+
+.timeline-app.in-game .match-heading .turn-team-name {
+  display: inline-block;
+  max-width: 100%;
+  vertical-align: baseline;
+  overflow-wrap: anywhere;
+}

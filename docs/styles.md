@@ -1,7 +1,6 @@
 # Estilos de H!tstr: guía de mantenimiento
 
-Los estilos se agrupan en `src/styles/`. La importación en `src/main.jsx` es
-explícita: el orden es parte del comportamiento. Esta aplicación evolucionó
+Los estilos se agrupan en `src/styles/`. El punto de montaje importa `src/styles/index.js`, único índice explícito: el orden es parte del comportamiento. Esta aplicación evolucionó
 por varias identidades visuales; algunas declaraciones de las primeras capas
 siguen proporcionando geometría o valores de respaldo. No invertir capas ni
 introducir `@layer` sin comprobar la cascada completa.
@@ -13,11 +12,30 @@ introducir `@layer` sin comprobar la cascada completa.
 | 1 | `base.css` | Reset, tipografía, elementos comunes, variables base |
 | 2 | `shared-layout.css` | Cabecera, paneles, catálogo, diálogos y estados PWA |
 | 3 | `timeline-base.css` | Estructura de equipos, controles, cartas y línea temporal |
-| 4 | `timeline-theme.css` | Geometría de pantallas, adaptación a la altura, reglas de fases y legado de tema |
+| 4 | `timeline/*.css` | Geometría de pantallas y fases, en el orden detallado abajo |
 | 5 | `festival.css` | Identidad, entradas y detalles gráficos |
 | 6 | `stages.css` | Variantes de mazos y estampados de época |
 | 7 | `actions.css` | Jerarquía de controles e interacción |
 | 8 | `night.css` | Paleta vigente Escenario nocturno, superficies, contraste y focos |
+
+### Módulos de geometría de partida
+
+El antiguo `timeline-theme.css` se dividió manteniendo exactamente el orden
+histórico de sus bloques:
+
+1. `timeline/theme-fallback.css`: base compartida y valores visuales de respaldo.
+2. `timeline/team-identity.css`: paleta de equipos, editor, colores heredados.
+3. `timeline/game-compact.css`: composición del juego y tamaños compactos.
+4. `timeline/wizard.css`: portada y configuración de equipos, excepciones de altura.
+5. `timeline/deck-builder.css`: formulario de creación/importación.
+6. `timeline/warmup.css`: carta inicial y su revelación.
+7. `timeline/game-viewport.css`: ajustes finales de altura visible, scroll interno y encabezado.
+8. `timeline/song-card.css`: cara de la carta conocida, jerarquía tipográfica y espaciado.
+
+`game-compact.css` precede a `game-viewport.css` porque la segunda establece
+ajustes de altura posteriores; no es una invitación a añadir una capa más.
+Para reducir reglas redundantes, analizar las condiciones media y la
+especificidad antes de mover declaraciones entre módulos.
 
 La última hoja define el acabado visual aprobado. El atributo `data-stage`
 distingue festival, Legacy, Hits, Generación 66 y mazos propios; las variables

@@ -62,7 +62,7 @@ enlace evita que Android suspenda la PWA antes de conservar el turno.
 
 ## Pantalla pequeña primero
 
-Las ocho hojas CSS viven en `src/styles/`. Consulta la [guía de estilos](styles.md) para entender las capas y cómo modificarlas con seguridad. El punto de montaje importa los estilos desde fundamentos hasta el acabado
+Las hojas CSS viven en `src/styles/` y el índice `src/styles/index.js` explicita la cascada. Los módulos de geometría de partida están en `styles/timeline/`. Consulta la [guía de estilos](styles.md) para entender las capas y cómo modificarlas con seguridad. El punto de montaje importa los estilos desde fundamentos hasta el acabado
 Escenario nocturno en un orden deliberado. Las capas actuales conservan reglas
 anteriores que se están consolidando de forma incremental, con regresión visual.
 La altura visible se adapta al viewport con `visualViewport` (y el viewport de
