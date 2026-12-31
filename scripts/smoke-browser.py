@@ -9,6 +9,14 @@ ROOT=Path(__file__).resolve().parents[1]
 class QuietHandler(SimpleHTTPRequestHandler):
     def log_message(self,*_): pass
 
+    def do_GET(self):
+        # A controlled origin outage makes the offline cache check independent
+        # of Chromium's platform-specific offline-network emulation.
+        if self.server.origin_unavailable:
+            self.send_error(503, 'Test origin unavailable')
+            return
+        super().do_GET()
+
 def saved(page):
     return json.loads(page.evaluate("localStorage.getItem('hitsterbrainz.v3')"))
 
@@ -50,7 +58,7 @@ def check_turn_layout(page):
                     assert info['allCentered'],info
                     if not info['overflow']:assert abs(info['top']-info['bottom'])<=3,info
 
-def run_game(context,url,tracks,axe_path=None,qr_path=None):
+def run_game(context,url,tracks,server,axe_path=None,qr_path=None):
     page=context.new_page()
     errors=[]
     page.on("pageerror",lambda e: errors.append(str(e)))
@@ -303,15 +311,44 @@ def run_game(context,url,tracks,axe_path=None,qr_path=None):
     stale.get_by_role('button',name='Cargar datos guardados').click()
     expect(stale.get_by_text('Otra ventana cambió los datos')).not_to_be_visible()
     stale.close()
-    # Offline shell and saved turn.
+    # Two distinct contracts: the service worker loads the saved game when
+    # the origin is unavailable, and the UI reacts to the browser's network
+    # status signal. Chromium headless versions differ in whether set_offline
+    # changes navigator.onLine on reload, so explicitly model that signal.
     page.wait_for_function('Boolean(navigator.serviceWorker.controller)')
+    page.add_init_script("""if (sessionStorage.getItem('qa-offline') === '1') {
+        Object.defineProperty(navigator,'onLine',{configurable:true,get:()=>false});
+    }""")
+    # A query-string variant is intentionally absent from the precache.
+    assert page.evaluate("""async()=> {
+        const r=await fetch(new URL('index.html?qa-offline-probe=1',location.href),{cache:'no-store'});
+        return r.ok;
+    }"""), 'The uncached probe must be reachable before the outage'
+    offline_snapshot=saved(page)
+    page.evaluate("sessionStorage.setItem('qa-offline','1')")
+    server.origin_unavailable=True
     context.set_offline(True)
     try:
-        page.reload()
+        response=page.reload()
+        assert response and response.from_service_worker, 'Offline navigation must use the service worker'
+        assert page.evaluate("""async()=> {
+            try {
+                const r=await fetch(new URL('index.html?qa-offline-probe=1',location.href),{cache:'no-store'});
+                return !r.ok;
+            } catch { return true; }
+        }"""), 'The uncached origin must be unavailable'
         expect(page.get_by_text('Sin conexión',exact=True)).to_be_visible()
-        assert saved(page)['match']['current']==next_state['match']['current']
+        assert saved(page)==offline_snapshot, 'Offline reload must preserve all persisted data'
         check_turn_color(saved(page)['match'])
-    finally:context.set_offline(False)
+    finally:
+        server.origin_unavailable=False
+        context.set_offline(False)
+        page.evaluate("""()=>{
+            sessionStorage.removeItem('qa-offline');
+            delete navigator.onLine;
+            window.dispatchEvent(new Event('online'));
+        }""")
+    expect(page.get_by_text('Sin conexión',exact=True)).not_to_be_visible()
     # Backup restore and old history protection.
     page.get_by_role('button',name='Mis mazos').click()
     expect(page.get_by_role('heading',name='Tus mazos.')).to_be_visible()
@@ -524,6 +561,7 @@ def main():
     with tempfile.TemporaryDirectory() as tmp:
         shutil.copytree(dist,Path(tmp)/'hitsterfy')
         server=ThreadingHTTPServer(('127.0.0.1',0),partial(QuietHandler,directory=tmp))
+        server.origin_unavailable=False
         threading.Thread(target=server.serve_forever,daemon=True).start()
         url=f'http://127.0.0.1:{server.server_port}/hitsterfy/'
         try:
@@ -532,7 +570,7 @@ def main():
                     browser=pw.chromium.launch(headless=True,executable_path=args.browser_executable,args=args.browser_arg)
                     try:
                         context=browser.new_context(viewport={'width':width,'height':height})
-                        run_game(context,url,tracks,args.axe_path,args.qr_path)
+                        run_game(context,url,tracks,server,args.axe_path,args.qr_path)
                         print(f'{width}×{height}: PASS — QR, línea temporal, fichas, turnos, historial, copia y offline')
                     finally:browser.close()
                 browser=pw.chromium.launch(headless=True,executable_path=args.browser_executable,args=args.browser_arg)
