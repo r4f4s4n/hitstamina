@@ -33,7 +33,7 @@ test('only the selected deck is reset; the other game history and active game ar
  assert.equal(s.game,legacyGame);
  s=resetDeckHistory(s,legacyDeck.id);
  assert.equal(s.game,null);
- assert.equal(deckProgress(s,legacyDeck).remaining,378);
+ assert.equal(deckProgress(s,legacyDeck).remaining,999);
 });
 test('exhausted deck prevents restart until explicit reset; no implicit repetitions',()=>{
  let s=startGame(freshState(),demoDeck,fixed);

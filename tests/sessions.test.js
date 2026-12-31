@@ -20,7 +20,7 @@ test('short games use only their own round count, never consume unplayed songs a
   assert.equal(deckProgress(state, hitsDeck).used, 0);
   for (let i = 0; i < 10; i++) state = finishCurrentRound(state, 'skipped');
   assert.equal(state.game.index, 10);
-  assert.equal(deckProgress(state, hitsDeck).remaining, 249);
+  assert.equal(deckProgress(state, hitsDeck).remaining, hitsDeck.tracks.length - 10);
   state = startGame(state, hitsDeck, () => 0, 20);
   assert.equal(state.game.order.length, 20);
   assert.ok(state.game.order.every((id) => !first.includes(id)));
@@ -58,7 +58,7 @@ test('ending early preserves scored rounds and excludes the unplayed remainder',
   assert.equal(state.game.index, 1);
   assert.deepEqual(state.game.results, [{ id: order[0], outcome: 'correct' }]);
   assert.deepEqual(state.history.hits, [order[0]]);
-  assert.equal(deckProgress(state, hitsDeck).remaining, 258);
+  assert.equal(deckProgress(state, hitsDeck).remaining, hitsDeck.tracks.length - 1);
   assert.deepEqual(readState({ getItem: () => JSON.stringify(state) }), state);
   assert.deepEqual(parseBackup(exportBackup(state)).state, state);
   assert.equal(endGame(state), state);

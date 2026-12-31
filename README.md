@@ -19,10 +19,10 @@ Juego musical cronológico por equipos, diseñado para smartphone, de uso person
 
 ## Catálogo
 
-- Legacy: 378 cartas.
-- Hits: 259 cartas.
-- Generación 66: 334 cartas, pensadas para público español nacido alrededor de 1966.
-- Total: 637 identificadores distintos, 971 entradas entre mazos. Los tres se conservan; historiales independientes.
+- Legacy: 999 cartas. Reúne las 378 originales, 362 incorporaciones y las 259 canciones que antes solo estaban en Hits o Generación 66.
+- Hits: 300 cartas.
+- Generación 66: 368 cartas, pensadas para público español nacido alrededor de 1966.
+- Total: 999 identificadores distintos, 1.667 entradas entre mazos. Hits y Generación 66 comparten 137 canciones. Los tres se conservan; historiales independientes.
 - Todos los identificadores tienen un enlace asociado a YouTube Music obtenido de metadatos de resultados públicos de artistas/discográficas. Los enlaces y sus fuentes se documentan en `src/data/youtube-links.js` y `src/data/youtube-link-sources.json`. La disponibilidad y el inicio automático en el dispositivo no se han certificado.
 - Se ha corregido una atribución anterior: «No te fallaré», Los Lunes Que Quedan, con referencia al álbum publicado en 2000 ([MusicBrainz](https://musicbrainz.org/release/3b0bdf81-20e7-4998-ab41-dfb4ebbf2a7d/disc/1), [edición del álbum](https://www.ultimahora.es/noticias/cultura/2000/06/13/908119/los-lunes-que-quedan-presento-el-sabado-en-palma-su-ultimo-disco.html)); se mantiene su ID anterior para no perder historial.
 - Las fechas de los mazos incorporados son referencias editoriales de las publicaciones originales, no una certificación exhaustiva de todas las ediciones.
