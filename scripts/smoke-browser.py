@@ -50,6 +50,7 @@ def check_turn_layout(page):
                 assert cr['y']>=r['y']-1 and cr['y']+cr['height']<=r['y']+r['height']+1,(info,cr)
                 assert card.locator('strong').first.evaluate("(e)=>getComputedStyle(e).textAlign")=='center'
                 if 'song-card' in card.get_attribute('class'):
+                    assert card.evaluate('(e)=>e.tabIndex')==0, 'Song cards must be reachable for keyboard scrolling'
                     info=card.evaluate("""e=>{
                       const r=e.getBoundingClientRect(), children=[...e.children];
                       const first=children[0].getBoundingClientRect(),last=children.at(-1).getBoundingClientRect();

@@ -308,3 +308,10 @@
 .timeline-app[data-stage] .wizard-deck.selected:not(:disabled) { box-shadow: inset 0 0 0 1px var(--stage-a), inset 0 2px 4px #020d1375; }
 .timeline-app[data-stage] .wizard-deck:not(.selected):not(:disabled) { box-shadow:var(--action-secondary-relief); }
 .timeline-app[data-stage] .time-card::before { opacity:.09; }
+
+/* A song card may scroll internally when its metadata is long. Keep it
+   keyboard-reachable, with a focus ring that stays inside the card. */
+.timeline-app .song-card:focus-visible {
+  outline: 3px solid var(--ink);
+  outline-offset: -5px;
+}

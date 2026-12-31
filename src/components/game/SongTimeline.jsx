@@ -6,7 +6,7 @@ import { gapLabel } from './timelineLabels.js';
 
 export function KnownCard({ track, opening = false }) {
   return (
-    <article className="time-card song-card" data-era={festivalEra(track.year)}>
+    <article className="time-card song-card" data-era={festivalEra(track.year)} tabIndex={0}>
       <strong>{track.year}</strong>
       {opening ? <h2 className="opening-card-title" id="screen-heading" tabIndex={-1}>{track.title}</h2> : <span>{track.title}</span>}
       <small>{track.artist}</small>
