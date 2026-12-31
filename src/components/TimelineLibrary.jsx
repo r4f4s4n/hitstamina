@@ -1,60 +1,35 @@
 import { useRef, useState } from 'react';
-import { pending, clearHistory, playable } from '../timeline.js';
+import { pending, clearHistory } from '../timeline.js';
 import {
   isOfficial,
   createDeck,
   makeTrack,
   setLink,
   editCustomTrack,
-  exportV3,
-  importV3,
 } from '../v3state.js';
 import { playbackLink } from '../youtube.js';
 import { downloadFile } from '../browser.js';
 import DeckCreation from './DeckCreation.jsx';
 import { festivalStage } from '../festival.js';
+import { normalizeSearch } from './library/catalogFilters.js';
+import { useCatalogFilters } from './library/useCatalogFilters.js';
+import CatalogBrowser from './library/CatalogBrowser.jsx';
+import LibraryBackup from './library/LibraryBackup.jsx';
 
 const blank = { title: '', artist: '', year: '', youtubeUrl: '' };
-const norm = (x) =>
-  String(x)
-    .normalize('NFD')
-    .replace(/\p{Diacritic}/gu, '')
-    .toLowerCase();
 export default function TimelineLibrary({ state, update, blocked, onBack }) {
   const deck = state.decks.find((d) => d.id === state.selectedId) || state.decks[0];
-  const [query, setQuery] = useState(''),
-    [filter, setFilter] = useState('all'),
-    [decade, setDecade] = useState('all'),
-    [page, setPage] = useState(0),
-    [expanded, setExpanded] = useState(false);
+  const [expanded, setExpanded] = useState(false);
   const [notice, setNotice] = useState(''),
     [error, setError] = useState('');
   const [rename, setRename] = useState(''),
     [editing, setEditing] = useState(null),
     [link, setLinkValue] = useState(''),
     [form, setForm] = useState(blank),
-    [editingMeta, setEditingMeta] = useState(null),
-    [restoring, setRestoring] = useState(null);
-  const backupFile = useRef(null),
-    createDialog = useRef(null);
+    [editingMeta, setEditingMeta] = useState(null);
+  const createDialog = useRef(null);
   const used = new Set(state.history[deck.id] || []);
-  const decades = [
-    ...new Set(deck.tracks.filter(playable).map((t) => Math.floor(t.year / 10) * 10)),
-  ].sort((a, b) => a - b);
-  const filtered = deck.tracks.filter(
-    (t) =>
-      norm(t.title + ' ' + t.artist + ' ' + (t.year || '')).includes(norm(query)) &&
-      (filter === 'all' ||
-        (filter === 'used'
-          ? used.has(t.id)
-          : filter === 'remaining'
-            ? !used.has(t.id) && playable(t)
-            : filter === 'direct'
-              ? playbackLink(t).direct
-              : !playbackLink(t).direct)) &&
-      (decade === 'all' || Math.floor(t.year / 10) * 10 === Number(decade)),
-  );
-  const actualPage = Math.min(page, Math.max(0, Math.ceil(filtered.length / 30) - 1));
+  const catalog = useCatalogFilters(deck.tracks, used);
   function apply(action, message) {
     try {
       setError('');
@@ -70,10 +45,7 @@ export default function TimelineLibrary({ state, update, blocked, onBack }) {
   function select(id) {
     if (apply((s) => ({ ...s, selectedId: id }), '')) {
       setExpanded(false);
-      setPage(0);
-      setQuery('');
-      setFilter('all');
-      setDecade('all');
+      catalog.reset();
       setEditing(null);
       setEditingMeta(null);
       setForm(blank);
@@ -86,25 +58,9 @@ export default function TimelineLibrary({ state, update, blocked, onBack }) {
     setEditing(null);
     setEditingMeta(null);
     setForm(blank);
-    setQuery('');
-    setFilter('all');
-    setDecade('all');
-    setPage(0);
+    catalog.reset();
     setRename('');
     return true;
-  }
-  async function file(e) {
-    const f = e.target.files?.[0];
-    e.target.value = '';
-    if (!f) return;
-    try {
-      if (f.size > 5_000_000) throw Error('Archivo demasiado grande');
-      setRestoring(importV3(await f.text()));
-      setError('');
-    } catch (e) {
-      setError(e.message);
-      setRestoring(null);
-    }
   }
   function saveLink(t) {
     if (apply((s) => setLink(s, deck.id, t.id, link), 'Enlace actualizado.')) setEditing(null);
@@ -154,7 +110,7 @@ export default function TimelineLibrary({ state, update, blocked, onBack }) {
       }
       if (
         deck.tracks.some(
-          (t) => norm(t.title + ' ' + t.artist) === norm(track.title + ' ' + track.artist),
+          (t) => normalizeSearch(t.title + ' ' + t.artist) === normalizeSearch(track.title + ' ' + track.artist),
         )
       )
         throw Error('La canción ya existe');
@@ -174,6 +130,17 @@ export default function TimelineLibrary({ state, update, blocked, onBack }) {
       setError(e.message);
     }
   }
+  function editTrack(track) {
+    setEditingMeta(track.id);
+    setForm({
+      title: track.title,
+      artist: track.artist,
+      year: track.year || '',
+      youtubeUrl: track.youtubeUrl || '',
+    });
+    requestAnimationFrame(() => document.getElementById('manual-v3')?.scrollIntoView());
+  }
+
   function removeSong(t) {
     const m = state.match,
       affected =
@@ -327,153 +294,25 @@ export default function TimelineLibrary({ state, update, blocked, onBack }) {
           </div>
         )}
         {expanded && (
-          <section className="catalog-browser">
-            <h3>Canciones de {deck.name}</h3>
-            <div className="catalog-filters">
-              <label className="catalog-query">
-                Buscar canción
-                <input
-                  type="search"
-                  value={query}
-                  onChange={(e) => {
-                    setQuery(e.target.value);
-                    setPage(0);
-                  }}
-                />
-              </label>
-              <label>
-                Estado
-                <select
-                  value={filter}
-                  onChange={(e) => {
-                    setFilter(e.target.value);
-                    setPage(0);
-                  }}
-                >
-                  <option value="all">Todas</option>
-                  <option value="remaining">Pendientes</option>
-                  <option value="used">Utilizadas</option>
-                  <option value="direct">Enlace asociado</option>
-                  <option value="search">Solo búsqueda</option>
-                </select>
-              </label>
-              <label>
-                Década
-                <select
-                  value={decade}
-                  onChange={(e) => {
-                    setDecade(e.target.value);
-                    setPage(0);
-                  }}
-                >
-                  <option value="all">Todas</option>
-                  {decades.map((d) => (
-                    <option key={d}>{d}</option>
-                  ))}
-                </select>
-              </label>
-            </div>
-            <p>{filtered.length} canciones</p>
-            <ul className="track-list catalog-tracks">
-              {filtered.slice(actualPage * 30, actualPage * 30 + 30).map((t) => (
-                <li className="track" key={t.id}>
-                  <div className="track-details">
-                    <strong>{t.title}</strong>
-                    <small>
-                      {t.artist} · {t.year || 'Sin año'}
-                    </small>
-                    <small>
-                      {used.has(t.id) ? 'Utilizada' : 'Pendiente'} ·{' '}
-                      {playbackLink(t).direct ? 'Enlace asociado' : 'Búsqueda'}
-                    </small>
-                  </div>
-                  <div className="row wrap">
-                    <button
-                      className="small"
-                      disabled={blocked}
-                      onClick={() => {
-                        setEditing(t.id);
-                        setLinkValue(t.youtubeUrl || '');
-                      }}
-                    >
-                      Editar enlace
-                    </button>
-                    {!isOfficial(deck.id) && (
-                      <>
-                        <button
-                          className="small"
-                          disabled={blocked}
-                          onClick={() => {
-                            setEditingMeta(t.id);
-                            setForm({
-                              title: t.title,
-                              artist: t.artist,
-                              year: t.year || '',
-                              youtubeUrl: t.youtubeUrl || '',
-                            });
-                            requestAnimationFrame(() =>
-                              document.getElementById('manual-v3')?.scrollIntoView(),
-                            );
-                          }}
-                        >
-                          Editar canción
-                        </button>
-                        <button
-                          className="small danger"
-                          disabled={blocked}
-                          onClick={() => removeSong(t)}
-                        >
-                          Quitar
-                        </button>
-                      </>
-                    )}
-                  </div>
-                  {editing === t.id && (
-                    <div className="link-editor">
-                      <label>
-                        Enlace a YouTube Music
-                        <input
-                          type="url"
-                          value={link}
-                          placeholder="https://music.youtube.com/watch?v=…"
-                          onChange={(e) => setLinkValue(e.target.value)}
-                        />
-                      </label>
-                      <div className="row wrap">
-                        <button className="primary" disabled={blocked} onClick={() => saveLink(t)}>
-                          Guardar enlace
-                        </button>
-                        <button className="secondary" onClick={() => setEditing(null)}>
-                          Cancelar
-                        </button>
-                      </div>
-                    </div>
-                  )}
-                </li>
-              ))}
-            </ul>
-            {filtered.length > 30 && (
-              <div className="catalog-pagination">
-                <button
-                  className="secondary"
-                  disabled={actualPage === 0}
-                  onClick={() => setPage(actualPage - 1)}
-                >
-                  Anterior
-                </button>
-                <span>
-                  {actualPage + 1}/{Math.ceil(filtered.length / 30)}
-                </span>
-                <button
-                  className="secondary"
-                  disabled={(actualPage + 1) * 30 >= filtered.length}
-                  onClick={() => setPage(actualPage + 1)}
-                >
-                  Siguiente
-                </button>
-              </div>
-            )}
-          </section>
+          <CatalogBrowser
+            deck={deck}
+            used={used}
+            blocked={blocked}
+            catalog={catalog}
+            linkEditor={{
+              trackId: editing,
+              value: link,
+              onEdit: (track) => {
+                setEditing(track.id);
+                setLinkValue(track.youtubeUrl || '');
+              },
+              onChange: setLinkValue,
+              onSave: saveLink,
+              onCancel: () => setEditing(null),
+            }}
+            onEditTrack={editTrack}
+            onRemoveTrack={removeSong}
+          />
         )}
       </section>
       <DeckCreation dialogRef={createDialog} blocked={blocked} onSave={saveDeck} />
@@ -516,66 +355,15 @@ export default function TimelineLibrary({ state, update, blocked, onBack }) {
           </form>
         </section>
       )}
-      <section className="panel" id="backup">
-        <span className="eyebrow">TUS DATOS</span>
-        <h2>Copia de seguridad</h2>
-        <p>
-          Guarda mazos propios, enlaces, historial y partida. También puede importar una copia de la
-          versión 2.0 y conservar los mazos e historial.
-        </p>
-        <div className="row wrap">
-          <button
-            className="primary"
-            onClick={() => downloadFile('hitsterbrainz-3-copia.json', exportV3(state))}
-          >
-            Descargar copia
-          </button>
-          <input
-            ref={backupFile}
-            hidden
-            type="file"
-            accept=".json"
-            onChange={file}
-          />
-          <button
-            className="secondary"
-            disabled={blocked}
-            onClick={() => backupFile.current.click()}
-          >
-            Importar copia
-          </button>
-        </div>
-        {restoring && (
-          <div className="preview">
-            <p>
-              {restoring.decks.length} mazos · {Object.values(restoring.history).flat().length}{' '}
-              cartas utilizadas.
-            </p>
-            <button
-              className="primary"
-              disabled={blocked}
-              onClick={() => {
-                if (
-                  window.confirm('¿Sustituir los datos locales por esta copia?') &&
-                  update(restoring, { requireSaved: true })
-                ) {
-                  setRestoring(null);
-                  setNotice('Copia restaurada.');
-                  setExpanded(false);
-                  setEditing(null);
-                  setEditingMeta(null);
-                  setForm(blank);
-                }
-              }}
-            >
-              Restaurar copia
-            </button>
-            <button className="secondary" onClick={() => setRestoring(null)}>
-              Cancelar
-            </button>
-          </div>
-        )}
-      </section>
+      <LibraryBackup state={state} update={update} blocked={blocked} onError={setError}
+        onRestored={() => {
+          setNotice('Copia restaurada.');
+          setExpanded(false);
+          setEditing(null);
+          setEditingMeta(null);
+          setForm(blank);
+        }}
+      />
       {error && (
         <p className="alert error" role="alert">
           {error}

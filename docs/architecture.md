@@ -25,6 +25,9 @@ src/main.jsx
         game/roundOptions.js    ← selectores de presentación puros
       TimelineLibrary.jsx      ← gestionar mazos, enlaces, historial y copias
         DeckCreation.jsx       ← importar mazo / prompt de IA
+        library/CatalogBrowser.jsx ← consulta, edición de enlace y paginación
+        library/LibraryBackup.jsx  ← exportar, previsualizar y restaurar copias
+        library/useCatalogFilters.js / catalogFilters.js ← estado local y selección pura
       RulesDialog.jsx          ← ayuda
       GameDialog.jsx / ConfirmDialog.jsx
       PwaStatus.jsx            ← offline y actualización
@@ -48,6 +51,8 @@ pruebas compatibles se conservan en `v3` para no romper migraciones.
 | PWA | `pwa.js`, `scripts/build-sw.mjs`, `scripts/sw-runtime.js` | Instalar, caché offline y actualización |
 
 Los componentes bajo `components/game/` separan presentación y efectos locales de los cambios en el dominio: la reproducción externa recibe `onUse` para guardar antes de salir; la línea temporal recibe `onPlace` sin resolver reglas; el marcador lee los datos de partida. Sus clases CSS se mantienen. La carta 0 se renderiza en `WarmupRound`; el panel de desafíos y el de aciertos usan selectores puros en `roundOptions.js` para mostrar opciones, mientras `timeline.js` sigue validando y ejecutando cada acción. Los componentes de fase conservan el estado local de sus formularios, sin incorporarlo al estado persistente.
+
+En la biblioteca, los filtros tienen su propio hook y sobreviven al plegar el catálogo; el cambio explícito de mazo los reinicia. `catalogPage` deriva la página visible de los datos sin mutarlos y `LibraryBackup` conserva la copia candidata hasta confirmar el guardado. La biblioteca coordina acciones y mensajes, no la interpretación de la copia.
 
 Flujo de una jugada: **evento de UI → acción del dominio → nueva instantánea
 de estado → persistencia síncrona → React muestra el resultado**. Por ejemplo,
