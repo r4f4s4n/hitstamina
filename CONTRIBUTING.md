@@ -108,3 +108,21 @@ abre Android ni ocultar la pantalla de un reproductor externo. El enlace/QR
 es una frontera explícita. El navegador de QA simula los dispositivos y
 comprueba geometría y comportamiento; no sustituye una comprobación en
 un teléfono real ni garantiza el audio de servicios externos.
+
+## Regresión diferencial de reglas
+
+Si el cambio pretende conservar las reglas, también puedes comparar el código
+de dominio actual con un checkout anterior de `v3` de confianza:
+
+```sh
+node scripts/compare-state.mjs ../hitsterbrainz-source-reference
+```
+
+El directorio debe contener `src/` y `package.json` de la referencia. Solo usa
+código conocido de tu propio repositorio: Node importará los módulos de esa
+versión para ejecutarlos. Se simulan partidas de los tres mazos en cuatro
+configuraciones con semillas fijas. Cada acción compara el estado resultante,
+la instantánea persistida y su recuperación, y periódicamente restaura copias
+entre versiones. No depende del navegador ni de un servicio externo; es una
+comprobación adicional para refactorizaciones, no para cambios intencionados de
+reglas o catálogo.
