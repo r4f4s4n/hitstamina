@@ -78,3 +78,19 @@ innecesaria aún puede determinar la especificidad del selector. No eliminarla
 sin comprobar también esa especificidad. Para declaraciones idénticas,
 comparar selector, cadena de condiciones, propiedad, valor y prioridad;
 conservar la última en la cascada.
+
+## Marca Hitstamina
+
+La silueta H integra el altavoz, luces RGB y el estornudo. Las letras son
+contornos vectoriales de la propuesta aprobada, sin depender de fuentes
+externas. El mismo símbolo se compone en el wordmark y los iconos.
+
+```sh
+node scripts/build-brand-vectors.mjs
+python scripts/render-brand-icons.py
+```
+
+El icono adaptable conserva el símbolo dentro del área circular segura de
+Android; el icono normal aprovecha más superficie de la cuadrícula. La
+cabecera limita alto y ancho del wordmark, preservando los controles táctiles
+y la altura útil del juego.

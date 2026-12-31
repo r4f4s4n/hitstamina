@@ -22,6 +22,15 @@ def saved(page):
 
 def check_layout(page):
     assert page.evaluate("document.documentElement.scrollWidth <= innerWidth"), "Horizontal overflow"
+    # The wide Hitstamina lockup must not obscure help/navigation at phone widths.
+    header = page.locator('.top-inner').bounding_box()
+    logo = page.locator('.brand-wordmark')
+    expect(logo).to_be_visible()
+    assert logo.evaluate('(img)=>img.complete && img.naturalWidth > 0')
+    mark = logo.bounding_box()
+    controls = page.locator('.top-controls').bounding_box()
+    assert mark['x'] >= header['x']-1 and mark['x']+mark['width'] <= controls['x']+1,(mark, controls)
+    assert mark['y'] >= header['y']-1 and mark['y']+mark['height'] <= header['y']+header['height']+1,(mark, header)
 
 def check_turn_layout(page):
     check_layout(page)
