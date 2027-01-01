@@ -82,7 +82,7 @@ test('Hits and Generación 66 share 137 recordings and have no duplicates', () =
   assert.equal([...hitIds].filter(id => generacionIds.has(id)).length, 137);
 });
 
-test('King Gizzard combines 29 studio albums, references and Universo musical, with distinct recordings', async () => {
+test('Gizzverse combines 29 studio albums, references and Universo musical, with distinct recordings', async () => {
   const { songAliases } = await import('../src/globalHistory.js');
   const [legacy,,,king] = freshV3().decks;
   const counts = new Map();

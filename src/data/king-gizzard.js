@@ -1,3 +1,4 @@
+import { gizzverse } from './gizzverse.js';
 // Track list and attribution in docs/king-gizzard.md. Shared songs retain their original IDs.
 import { universeRows, recordingIds } from './king-universo.js';
 import { catalogTrack, legacyDeck } from './legacy.js';
@@ -427,8 +428,7 @@ function track(row, album = '', credit) {
 }
 
 export const kingDeck = {
-  id: 'king-gizzard',
-  name: 'King Gizzard',
+  ...gizzverse,
   tracks: [
     ...albums.flatMap(([album, artist, rows]) => rows.map(row => track(row, album, artist))),
     ...influences.map(row => track(row)),

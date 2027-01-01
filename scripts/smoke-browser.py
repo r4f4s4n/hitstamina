@@ -748,7 +748,7 @@ def run_stage_identity(context, url, axe_path=None):
         ('Legacy','legacy','#7ce4d3'),
         ('Hits','hits','#efaaff'),
         ('Generación 66','generation','#ffc398'),
-        ('King Gizzard','gizzard','#c2f577'),
+        ('Gizzverse','gizzard','#c2f577'),
     ]
     def assert_stage(stage,accent):
         expect(root).to_have_attribute('data-stage',stage)
@@ -826,7 +826,7 @@ def main():
                 try:
                     context=browser.new_context(viewport={'width':412,'height':846},is_mobile=True,has_touch=True,device_scale_factor=2.25)
                     run_stage_identity(context,url,args.axe_path)
-                    print('Stage identity: PASS — Legacy, Hits, Generación 66, King Gizzard, library and resume')
+                    print('Stage identity: PASS — Legacy, Hits, Generación 66, Gizzverse, library and resume')
                 finally:browser.close()
         finally:server.shutdown();server.server_close()
 if __name__=='__main__':main()
