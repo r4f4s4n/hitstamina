@@ -1,3 +1,4 @@
+import { SendRecords } from './ArchiveTransfer.jsx';
 import { FinishMembers } from './Members.jsx';
 import { namesOf } from '../matchArchive.js';
 import { ShareHistory } from './ShareHistory.jsx';
@@ -69,6 +70,7 @@ export default function TimelineGame({ state, update, blocked, onLibrary, onSetu
           <PlayerStrip match={match} />
           {match.players.map(p=>namesOf(p).length ? <p className="roster-note" key={p.id}>{p.name} · {namesOf(p).join(', ')}</p> : null)}
           {match.archiveId && <FinishMembers {...{state,update,blocked}} />}
+          {match.archiveId && <SendRecords records={state.archive.filter(r=>r.id===match.archiveId)} blocked={blocked}/>}
           <ShareHistory state={state} blocked={blocked} />
           <Corrections {...{ match, deck, update, blocked }} />
           <button className="primary large wide" disabled={blocked} onClick={onSetup}>

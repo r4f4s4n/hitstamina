@@ -1,3 +1,4 @@
+import { ArchiveActions, SendRecords } from './ArchiveTransfer.jsx';
 import { useState } from 'react';
 import { localDay, namesOf, newId, performance, saveEntry } from '../matchArchive.js';
 import { teamLabel, teamNameKey } from '../teamNames.js';
@@ -104,6 +105,7 @@ function Result({r,state,blocked,edit,replay}) {
       <button className="secondary" disabled={blocked} onClick={edit}>Editar partida</button>
       {deck && players.length>0 && <button className="primary" disabled={blocked} onClick={()=>replay(r)}>Revancha</button>}
     </div>
+    <SendRecords records={[r]} blocked={blocked}/>
     <ShareHistory state={share} blocked={blocked} />
   </article>;
 }
@@ -119,6 +121,7 @@ export default function Archive({state,update,blocked,back,replay}) {
       <nav className="row wrap">{['Partidas','Ranking','Estadísticas'].map(t=>
         <button key={t} aria-pressed={view===t} className={view===t?'primary':'secondary'} onClick={()=>setView(t)}>{t}</button>)}</nav>
       {view==='Partidas' && <>
+        <ArchiveActions list={list} blocked={blocked}/>
         {state.match?.deckId === 'generacion1966' && !state.match.archiveId && !state.archive.some(r=>r.recovered) &&
           <button className="secondary wide" onClick={()=>{location.hash='recuperar';}}>Recuperar Nochevieja</button>}
         <button className="secondary wide" disabled={blocked} onClick={()=>setEdit(true)}>Registrar partida anterior</button>

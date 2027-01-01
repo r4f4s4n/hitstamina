@@ -92,6 +92,10 @@ export function readShare(fragment) {
 
 export function previewShare(state, fragment) {
   const { label, tracks } = readShare(fragment);
+  return previewTracks(state, tracks, label);
+}
+
+export function previewTracks(state, tracks, label) {
   const local = new Map();
   for (const d of state.decks) for (const t of d.tracks) {
     if (t.youtubeUrl) local.set(t.youtubeUrl, t);
