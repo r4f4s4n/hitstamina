@@ -482,8 +482,8 @@ def run_game(context,url,tracks,server,axe_path=None,qr_path=None):
     field.press('Enter')
     members.get_by_role('button',name='Guardar integrantes').click()
     assert saved(page)['archive'][0]['players'][0]['members']==['Ana','Laura']
-    page.get_by_role('button',name='Compartir partida',exact=True).click()
-    share=page.get_by_role('dialog',name='Compartir partida')
+    page.get_by_role('button',name='Compartir solo canciones',exact=True).click()
+    share=page.get_by_role('dialog',name='Compartir solo canciones')
     qr=share.get_by_role('img')
     expect(qr).to_be_visible()
     check_layout(page);axe()
@@ -523,6 +523,28 @@ def run_game(context,url,tracks,server,axe_path=None,qr_path=None):
         assert saved(other)==imported
         guest.close()
     share.get_by_role('button',name='Cerrar').click()
+    page.get_by_role('button',name='Compartir partida completa').click()
+    transfer=page.get_by_role('dialog',name='Compartir partidas')
+    expect(transfer.get_by_role('img')).to_be_visible()
+    check_layout(page);axe()
+    if context.browser:
+        full=transfer.get_by_role('link').evaluate(
+            "a=>new URL(a.href).searchParams.get('text').split('\\n').pop()")
+        assert full.startswith(url+'#partidas=')
+        guest=context.browser.new_context(viewport=page.viewport_size)
+        other=guest.new_page()
+        other.goto(full)
+        accept=other.get_by_role('button',name='Confirmar importación')
+        expect(accept).to_be_visible()
+        assert other.evaluate("localStorage.getItem('hitsterbrainz.v3')") is None
+        accept.click()
+        other.get_by_role('button',name='Ver histórico').click()
+        assert not other.evaluate('location.hash')
+        assert saved(other)['archive']==saved(page)['archive']
+        other.goto(full)
+        expect(other.get_by_text('No hay cambios que guardar.')).to_be_visible()
+        guest.close()
+    transfer.get_by_role('button',name='Cerrar').click()
     page.get_by_role('button',name='Nueva partida').click()
     page.get_by_role('button',name='Histórico',exact=True).click()
     expect(page.get_by_text('Ana · Laura',exact=True)).to_be_visible()

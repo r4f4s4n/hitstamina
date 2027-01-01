@@ -4,7 +4,7 @@ import { previewShare, shareLinks, readShare } from '../shareHistory.js';
 import GameDialog from './GameDialog.jsx';
 import './sharing.css';
 
-function SharePart({ part, index, length }) {
+export function SharePart({ part, index, length, archive = false }) {
   const [qr, setQr] = useState('');
   const [notice, setNotice] = useState('');
   const [manual, setManual] = useState(false);
@@ -15,7 +15,7 @@ function SharePart({ part, index, length }) {
       .catch(() => { if (live) setNotice('No se pudo crear el QR. Comparte el enlace.'); });
     return () => { live = false; };
   }, [part.url]);
-  const text = 'Hitstamina · Canciones utilizadas' + (length > 1 ? ' · ' + (index + 1) + '/' + length : '');
+  const text = archive ? 'Hitstamina · Partidas compartidas' : 'Hitstamina · Canciones utilizadas' + (length > 1 ? ' · ' + (index + 1) + '/' + length : '');
   async function copy() {
     try {
       await navigator.clipboard.writeText(part.url);
@@ -27,7 +27,7 @@ function SharePart({ part, index, length }) {
     catch (e) { if (e.name !== 'AbortError') setManual(true); }
   }
   return <>
-    {qr && <img className="share-qr" alt="QR para incorporar canciones al historial" src={qr} />}
+    {qr && <img className="share-qr" alt={archive ? 'QR de partidas completas' : 'QR para incorporar canciones al historial'} src={qr} />}
     <p>Escanea con la cámara del móvil o envía el enlace al grupo.</p>
     {navigator.share && <button className="primary" onClick={send}>Compartir enlace</button>}
     <a className="secondary" target="_blank" rel="noopener noreferrer"
@@ -42,7 +42,7 @@ export function ShareHistory({ state, full = false, blocked }) {
   const dialog = useRef(null);
   const [data, setData] = useState(null);
   const [index, setIndex] = useState(0);
-  const title = full ? 'Compartir historial completo' : 'Compartir partida';
+  const title = full ? 'Compartir todas las canciones usadas' : 'Compartir solo canciones';
   const links = data?.links || [];
   if (!full && !state.match?.sharedIds?.length) return null;
   return <>
@@ -81,7 +81,7 @@ export function PasteShare() {
     const value = input.value.trim();
     const hash = value.slice(value.indexOf('#'));
     try {
-      readShare(hash);
+      if (!hash.startsWith('#partidas=')) readShare(hash);
       input.value = '';
       setInvalid(false);
       location.hash = hash;

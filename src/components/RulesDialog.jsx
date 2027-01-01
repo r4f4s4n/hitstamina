@@ -41,7 +41,8 @@ export default function RulesDialog({ dialogRef }) {
         <section>
           <h3>7 · Entre partidas</h3>
           <p>En Histórico puedes editar resultados anteriores, organizar la revancha y consultar estadísticas. Añade integrantes al configurar los equipos, al terminar o más tarde. Cada integrante del equipo ganador recibe una victoria. El ranking solo cuenta partidas competitivas con ganador.</p>
-          <p>Al terminar, pulsa «Compartir partida». Cada participante puede escanear el QR con la cámara o abrir el enlace y confirmar las canciones nuevas. En Mis mazos también puedes compartir todo tu historial. Los enlaces no incluyen nombres ni resultados.</p>
+          <p>En Histórico puedes compartir una partida, varias o todas por QR, enlace o archivo. Incluyen nombres y resultados. Al importar, revisa las partidas y elige si quieres marcar sus canciones como escuchadas.</p>
+          <p>Para evitar repeticiones sin enviar nombres ni resultados, elige «Compartir solo canciones» al terminar o «Compartir todas las canciones usadas» en Mis mazos.</p>
           <p>Las canciones utilizadas no vuelven a salir en ningún mazo del dispositivo hasta que reiniciéis el historial global desde Mis mazos. La partida se guarda automáticamente en este dispositivo.</p>
         </section>
       </div>

@@ -1,3 +1,4 @@
+import { ReceiveRecords } from './ArchiveTransfer.jsx';
 import Archive from './Archive.jsx';
 import Recovery from './Recovery.jsx';
 import { rematch } from '../matchArchive.js';
@@ -159,6 +160,7 @@ export default function TimelineApp() {
         <TimelineHome onArchive={archive} state={state} blocked={conflict} onSelect={(id) => update((s) => ({ ...s, selectedId: id }))}
           onNext={() => setView('setup')} onResume={() => setView('game')} />
       )}
+      <ReceiveRecords state={state} blocked={conflict} update={update} onArchive={archive}/>
       <ReceiveHistory state={state} blocked={conflict} update={update} />
       <RulesDialog dialogRef={rulesDialog} />
       {canInstall && view === 'decks' && (

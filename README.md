@@ -31,9 +31,15 @@ Los nombres son opcionales. Se pueden introducir separados por comas al editar u
 
 Abre la aplicación con el fragmento `#recuperar` en el mismo perfil que utilizaste para jugar. La vista no modifica datos hasta que se confirma. Compara el historial antiguo de Generación 66 con el reparto y el montón. El límite entre partidas es una estimación que exige confirmar que se jugaron exactamente dos partidas sin cambios de cartas iniciales. Sin evidencia suficiente, permite guardar solo el último marcador y las cartas conservadas. La recuperación añade la sección de histórico sin sustituir el resto del almacenamiento. El parche no puede acceder a perfiles distintos ni recuperar datos borrados.
 
+## Compartir partidas
+
+En **Histórico → Partidas**, elige **Compartir histórico completo**, **Seleccionar partidas** o **Compartir partida completa** en el resultado concreto. Esta última opción también aparece al terminar. El envío contiene nombres, resultados, estadísticas y canciones de las partidas seleccionadas. Cualquiera que tenga el enlace, QR o archivo puede leerlos. No incluye el resto del mazo ni permite continuar la partida.
+
+Abre el enlace o usa **Histórico → Importar partidas** para pegarlo o elegir el JSON. Si el envío no cabe en un enlace, comparte el archivo (hasta 5 MB por lote). Revisa las nuevas, elige si quieres evitar que vuelvan a sonar sus canciones y confirma. El ranking se calcula en cada dispositivo. Las copias idénticas se omiten, los cambios sobre la misma partida requieren elegir qué versión conservar. Dos partidas anotadas por separado tienen identificadores distintos. Para enviar cambios posteriores, comparte otra vez.
+
 ## Compartir canciones
 
-Al finalizar una partida nueva, pulsa **Compartir partida** antes de iniciar la siguiente. Enseña el QR para que lo lean con la cámara o envía el enlace por WhatsApp. En **Mis mazos → Compartir canciones** se puede compartir el historial completo, que también incluye partidas antiguas. Si el enlace se abre en un navegador distinto, pégalo en la instalación que usas para jugar y pulsa **Revisar enlace**.
+Al finalizar una partida nueva, pulsa **Compartir solo canciones** antes de iniciar la siguiente. Enseña el QR para que lo lean con la cámara o envía el enlace por WhatsApp. En **Mis mazos → Compartir todas las canciones usadas** se puede compartir el historial completo, que también incluye partidas antiguas. Si el enlace se abre en un navegador distinto, pégalo en la instalación que usas para jugar y pulsa **Revisar enlace**.
 
 Se muestran los totales antes de confirmar. Solo se incorporan las canciones nuevas. Se conserva el turno actual y se evitan repeticiones en los siguientes sorteos. No se copian mazos, equipos, resultados ni la partida guardada. No hay cuentas ni sincronización en segundo plano. La aplicación registra aperturas, QR y cartas utilizadas, sin comprobar si el audio llegó a sonar.
 

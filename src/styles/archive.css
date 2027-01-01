@@ -22,3 +22,8 @@
 .timeline-app .archive > nav { margin-bottom: 12px; }
 .timeline-app .archive > .panel { margin-top: 14px; }
 .timeline-app .archive .panel :is(input:not([type=checkbox]),select) { max-width: 100%; }
+.archive-choice { max-height: 43dvh; overflow-y: auto; }
+.archive-choice label,.history-share .sync-songs { display:flex; gap:12px; align-items:flex-start; padding:14px 4px; border-top:1px solid var(--line); cursor:pointer; overflow-wrap:anywhere; }
+.history-share input[type=checkbox] { flex:0 0 22px; width:22px; height:22px; margin:0; }
+.history-share input[type=file] { max-width:100%; }
+.history-share details { overflow-wrap:anywhere; }
