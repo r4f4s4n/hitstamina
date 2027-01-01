@@ -82,7 +82,7 @@ test('Hits and Generación 66 share 137 recordings and have no duplicates', () =
   assert.equal([...hitIds].filter(id => generacionIds.has(id)).length, 137);
 });
 
-test('King Gizzard covers 29 studio albums plus 67 references, with distinct recordings', async () => {
+test('King Gizzard combines 29 studio albums, references and Universo musical, with distinct recordings', async () => {
   const { songAliases } = await import('../src/globalHistory.js');
   const [legacy,,,king] = freshV3().decks;
   const counts = new Map();
@@ -91,12 +91,28 @@ test('King Gizzard covers 29 studio albums plus 67 references, with distinct rec
     assert.ok(t.artist && t.title && Number.isInteger(t.year));
     assert.equal(youtubeTrackUrl(t.youtubeUrl), t.youtubeUrl);
   }
-  assert.equal(counts.get(''), 67);
+  assert.equal(counts.get(''), 67 + 838);
   counts.delete('');
   assert.deepEqual([...counts.values()], [8,8,10,10,14,8,7,2,7,16,2,10,9,10,9,9,11,10,13,21,9,9,12,4,10,12,8,10,12]);
   const all = [...legacy.tracks,...king.tracks];
-  assert.equal(new Set(all.map(t=>t.youtubeUrl)).size, 1331);
-  assert.equal(new Set(all.map(t=>songAliases(t).find(a=>a.startsWith('song:')))).size, 1331);
+  assert.equal(new Set(all.map(t=>t.youtubeUrl)).size, 2167);
+  assert.equal(new Set(all.map(t=>songAliases(t).find(a=>a.startsWith('song:')))).size, 2167);
   for (const title of ['Nuclear Fusion','Rattlesnake'])
     assert.equal(king.tracks.find(t=>t.title===title).year, 2016);
+});
+
+test('Universo musical keeps shared IDs, direct links and distinct recording metadata', () => {
+  const [legacy,,,king] = freshV3().decks;
+  const byId = new Map(legacy.tracks.map(t=>[t.id,t]));
+  const shared = king.tracks.filter(t=>byId.has(t.id));
+  assert.equal(shared.length,17);
+  for (const t of shared) {
+    assert.equal(t.youtubeUrl,byId.get(t.id).youtubeUrl);
+    assert.equal(t.year,byId.get(t.id).year);
+  }
+  const recordings = king.tracks.filter(t=>t.mbid);
+  assert.equal(recordings.length,402);
+  assert.equal(new Set(recordings.map(t=>t.mbid)).size,402);
+  for (const t of recordings)
+    assert.equal(t.musicbrainzUrl,'https://musicbrainz.org/recording/'+t.mbid);
 });

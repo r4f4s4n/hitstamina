@@ -1,6 +1,12 @@
 # King Gizzard · guía de fuentes con spoilers
 
-## Qué entra en el mazo
+## Fusión con Universo musical
+
+El mazo actual contiene 1.185 cartas. De las 1.120 de Universo musical, 282 coinciden con la selección original y 838 son incorporaciones. Se conservan 65 cartas exclusivas de la selección anterior, incluidas las siete mezclas extendidas y la narración de vinilo.
+
+En las coincidencias se mantienen los identificadores, enlaces y fechas publicados, con los MBID adicionales aportados por el archivo. Dos incorporaciones reutilizan también cartas de Legacy. Los 402 MBID del conjunto incluyen 396 aportados por Universo musical. Los enlaces y metadatos del archivo se importaron sin comprobación externa. Las fuentes de abajo corresponden a la selección inicial. Los artistas adicionales forman parte del universo musical ampliado y su inclusión no acredita por sí sola una influencia declarada.
+
+## Selección original
 
 El [catálogo de la banda](https://kinggizzardandthelizardwizard.com/releases) clasifica 29 álbumes como discos de estudio al 1 de enero de 2027. Se incluyen 272 cortes ordinarios, las siete mezclas extendidas de The Silver Cord y la narración adicional de la edición en vinilo de PetroDragonic Apocalypse. Se excluyen EP, recopilatorios, directos y álbumes de remezclas independientes. Los enlaces de cada fila llevan al listado oficial.
 
@@ -113,7 +119,7 @@ Cada fila incluye una fuente del vínculo. «Representativa» significa que eleg
 | Antony and the Johnsons | Hope There's Someone | Representativa | [Discos elegidos en Amoeba, What’s in My Bag?](https://www.youtube.com/watch?v=e8oexqhDaEo) |
 | Les Baxter | Quiet Village | Representativa | [Discos elegidos en Amoeba, What’s in My Bag?](https://www.youtube.com/watch?v=e8oexqhDaEo) |
 
-## Reproducción y límites
+## Reproducción y límites de la selección original
 
 [Datos de las cartas](../src/data/king-gizzard.js). Los identificadores de vídeo proceden de resultados públicos de YouTube o de vídeos enlazados en las fuentes. Las 15 cartas compartidas conservan el identificador, la fecha y el enlace de Legacy. Los enlaces apuntan a YouTube Music. Algunos corresponden a vídeos musicales, remasterizaciones o subidas de terceros, incluida la pista exclusiva de vinilo. La disponibilidad varía según región, cuenta y dispositivo. Las pruebas automáticas validan las asociaciones y el formato sin reproducir audio.
 
