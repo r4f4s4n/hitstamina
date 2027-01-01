@@ -1,4 +1,4 @@
-import { playable } from './timeline.js';
+import { playable, validUndo } from './timeline.js';
 import { assignPlayerColors } from './playerColors.js';
 import { record, text } from './stateShape.js';
 
@@ -102,8 +102,17 @@ export function recoverMatch(m, decks, history) {
   for (const id of cardIds) used.add(id);
   if (['reveal', 'result'].includes(m.phase) || m.result?.trackId === m.current)
     used.add(m.current);
+  // Ignore corrupt correction data without losing an otherwise playable save.
+  const hidden = new Set(m.pile);
+  if (!m.result) hidden.add(m.current);
+  const resolved = Array.isArray(m.resolved)
+    ? [...new Set(m.resolved.filter((id) => ids.has(id) && used.has(id) && !hidden.has(id)))]
+    : m.result ? [m.result.trackId] : [];
+  const match = { ...m, resolved, players: assignPlayerColors(m.players) };
+  if (!validUndo(match) || match.players.some((p) => p.cards.length === 1 && p.cards[0] === m.undo.id))
+    match.undo = null;
   return {
-    match: { ...m, players: assignPlayerColors(m.players) },
+    match,
     usedIds: [...used],
   };
 }

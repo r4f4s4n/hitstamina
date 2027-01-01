@@ -1,3 +1,4 @@
+import Quesito from './Quesito.jsx';
 import {
   activePlayer, byId, activeSongId, markUsed, warmupEligible, revealWarmup, resolveWarmup,
 } from '../../timeline.js';
@@ -28,7 +29,7 @@ function WarmupTimeline({ track, revealing }) {
         {revealing ? (
           <><strong>¿Habéis acertado artista y título antes de revelar?</strong><p>La carta se añade a vuestra línea en ambos casos.</p></>
         ) : (
-          <><strong>Gana tu segunda ficha</strong><p>Acertad artista y título. Esta carta será vuestra en cualquier caso.</p></>
+          <><strong>Gana tu segundo quesito</strong><p>Acertad artista y título. Esta carta será vuestra en cualquier caso.</p></>
         )}
       </div>
     </section>
@@ -49,7 +50,7 @@ export default function WarmupRound({ match, deck, update, blocked, finishContro
           <h1 id={revealing ? undefined : 'screen-heading'} tabIndex={-1}><TurnTeamName name={player.name} /></h1>
           <p>Ronda de calentamiento · Original</p>
         </div>
-        <div className="turn-chip"><strong>◆ {player.tokens}</strong><span>ficha</span></div>
+        <div className="turn-chip"><strong><Quesito /> {player.tokens}</strong><span>quesito</span></div>
       </div>
       <PlayerStrip match={match} />
       {!revealing && <Playback key={track.id} track={track} blocked={blocked} warmup onUse={() => update(markUsed)} />}
@@ -58,7 +59,7 @@ export default function WarmupRound({ match, deck, update, blocked, finishContro
         <div className="warmup-confirmations">
           <div className="warmup-actions">
             <button className="primary large wide" disabled={blocked} onClick={() => update((s) => resolveWarmup(s, true))}>
-              ¡Sí! +1 ficha
+              ¡Sí! +1 quesito
             </button>
             <button className="secondary large wide" disabled={blocked} onClick={() => update((s) => resolveWarmup(s, false))}>
               No, solo la carta

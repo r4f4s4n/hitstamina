@@ -160,7 +160,7 @@ export default function TimelineSetup({ state, onStart, onBack, blocked, draft, 
             <option value="5">5 (rápida)</option><option value="10">10 (original)</option><option value="15">15 (larga)</option>
           </select>
         </label>
-        {!coop && <label className="check-label"><input type="checkbox" checked={tokens} onChange={(e) => change({ tokens: e.target.checked })} /> Fichas y desafíos en Original (carta 0)</label>}
+        {!coop && <label className="check-label"><input type="checkbox" checked={tokens} onChange={(e) => change({ tokens: e.target.checked })} /> Quesitos y retos en Original (carta 0)</label>}
       </div>
       <div className="wizard-actions">
         {!canStart && <p className="hint" role="status">No quedan suficientes canciones para esta configuración.</p>}

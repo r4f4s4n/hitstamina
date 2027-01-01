@@ -1,3 +1,5 @@
+import Quesito from './game/Quesito.jsx';
+import Corrections from './game/Corrections.jsx';
 import { useEffect, useRef } from 'react';
 import {
   deckFor, byId, activePlayer, lockSlot, undoSlot, markUsed, revealCard,
@@ -51,7 +53,7 @@ export default function TimelineGame({ state, update, blocked, onLibrary, onSetu
             {winner
               ? `¡${teamLabel(winner.name)} gana!`
               : match.reason === 'tokens'
-                ? 'Os habéis quedado sin fichas'
+                ? 'Os habéis quedado sin quesitos'
                 : match.reason === 'exhausted'
                   ? 'Mazo agotado'
                   : 'Partida finalizada'}
@@ -62,6 +64,7 @@ export default function TimelineGame({ state, update, blocked, onLibrary, onSetu
               : 'Las canciones utilizadas quedan guardadas.'}
           </p>
           <PlayerStrip match={match} />
+          <Corrections {...{ match, deck, update, blocked }} />
           <button className="primary large wide" disabled={blocked} onClick={onSetup}>
             Nueva partida
           </button>
@@ -90,7 +93,7 @@ export default function TimelineGame({ state, update, blocked, onLibrary, onSetu
           <strong>
             {player.cards.length}/{match.goal}
           </strong>
-          <span>◆ {player.tokens}</span>
+          <span aria-label={player.tokens + (player.tokens === 1 ? ' quesito' : ' quesitos')} role="img"><Quesito /> {player.tokens}</span>
         </div>
       </div>
       <PlayerStrip match={match} />
@@ -126,7 +129,7 @@ export default function TimelineGame({ state, update, blocked, onLibrary, onSetu
           <p className="hint challenge-hint">
             {player.mode === 'pro' || player.mode === 'expert'
               ? 'Decid artista y título' + (player.mode === 'expert' ? ' y año exacto' : '') + ' antes de revelar.'
-              : match.tokens && !match.coop ? 'Artista y título acertados: +1 ficha.' : ''}
+              : match.tokens && !match.coop ? 'Artista y título acertados: +1 quesito.' : ''}
           </p>
           <div className="round-actions">
             <button className="primary" disabled={blocked} onClick={() => update(revealCard)}>Revelar carta</button>

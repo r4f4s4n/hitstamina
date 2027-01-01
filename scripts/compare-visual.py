@@ -79,7 +79,7 @@ def capture(browser, url, width, height, deck):
             expect(page.locator(".warmup-timeline .song-card")).to_be_visible()
             if index == 0:
                 shot("warmup-reveal")
-            page.get_by_role("button", name="¡Sí! +1 ficha" if index == 0 else "No, solo la carta").click()
+            page.get_by_role("button", name="¡Sí! +1" if index == 0 else "No, solo la carta").click()
         expect(page.locator(".slot-button").first).to_be_visible()
         shot("place")
         page.get_by_role("button", name="Código QR").click()

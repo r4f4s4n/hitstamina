@@ -122,7 +122,7 @@ def run_game(context,url,tracks,server,axe_path=None,qr_path=None):
     page.get_by_role('button',name='Cómo se juega').click()
     rules=page.get_by_role('dialog',name='Cómo se juega')
     expect(rules).to_be_visible()
-    expect(rules.get_by_role('heading',name='4 · Fichas')).to_have_count(1)
+    expect(rules.get_by_role('heading',name='4 · Quesitos')).to_have_count(1)
     axe()
     page.keyboard.press('Escape')
     expect(rules).not_to_be_visible()
@@ -252,13 +252,13 @@ def run_game(context,url,tracks,server,axe_path=None,qr_path=None):
         expect(page.locator('.opening-card-back')).to_have_count(0)
         expect(page.get_by_role('progressbar').nth(index)).to_have_attribute('aria-valuenow','0')
         check_turn_layout(page);axe()
-        assert shadow(page.get_by_role('button',name='¡Sí! +1 ficha')) == shadow(page.get_by_role('button',name='No, solo la carta'))
+        assert shadow(page.get_by_role('button',name='¡Sí! +1 quesito')) == shadow(page.get_by_role('button',name='No, solo la carta'))
         if index==0:
             # Reload at the decision point: the answer and token count persist.
             page.reload()
             expect(page.get_by_role('heading',name=deck[seed]['title'],exact=True)).to_be_visible()
             assert saved(page)['match']['phase']=='warmupReveal'
-        page.get_by_role('button',name='¡Sí! +1 ficha' if index==0 else 'No, solo la carta').click()
+        page.get_by_role('button',name='¡Sí! +1 quesito' if index==0 else 'No, solo la carta').click()
     m=saved(page)['match']
     assert m['phase']=='place' and m['round']==1 and m['current']==normal_id
     assert [p['tokens'] for p in m['players']]==[2,1]
@@ -312,11 +312,11 @@ def run_game(context,url,tracks,server,axe_path=None,qr_path=None):
     assert_raised(reveal)
     assert shadow(page.get_by_role('link',name='Abrir canción',exact=True))!=shadow(reveal)
     check_turn_layout(page);axe()
-    page.get_by_role('button',name='Desafiar',exact=True).click()
-    challenge=page.get_by_role('dialog',name='Desafiar · 1 ficha')
+    page.get_by_role('button',name='Reto',exact=True).click()
+    challenge=page.get_by_role('dialog',name='Reto · 1 quesito')
     expect(challenge).to_be_visible()
     axe()
-    challenge.get_by_role('button',name='Desafiar · 1 ficha',exact=True).click()
+    challenge.get_by_role('button',name='Reto · 1 quesito',exact=True).click()
     expect(challenge).not_to_be_visible()
     assert len(saved(page)['match']['challenges'])==1
     expect(page.get_by_role('button',name='Cambiar posición')).to_be_disabled()
@@ -335,6 +335,35 @@ def run_game(context,url,tracks,server,axe_path=None,qr_path=None):
     next_state=saved(page);assert next_state['match']['turn']==(m['turn']+1)%2
     assert next_state['match']['current']!=m['current']
     check_turn_color(next_state['match']);check_turn_layout(page);axe()
+    # Correct a discarded song, restore the team and replay the previous turn.
+    def correction(label):
+        page.get_by_role('button',name='Opciones',exact=True).click()
+        page.get_by_role('button',name='Corregir partida').click()
+        page.get_by_role('button',name=label,exact=True).click()
+        return page.get_by_role('dialog',name=label,exact=True)
+    cards=correction('Corregir cartas')
+    expect(cards.locator('select').first.locator('option')).to_have_count(1)
+    axe()
+    cards.get_by_label('Adjudicar a').select_option(value='')
+    cards.get_by_role('button',name='Guardar carta').click()
+    assert len(saved(page)['match']['players'][m['turn']]['cards'])==1
+    cards=correction('Corregir cartas')
+    cards.get_by_label('Adjudicar a').select_option(value=p['id'])
+    cards.get_by_role('button',name='Guardar carta').click()
+    tokens=correction('Corregir quesitos')
+    tokens.get_by_role('button',name='Quitar un quesito').nth(m['turn']).click()
+    tokens.get_by_role('button',name='Guardar quesitos').click()
+    assert saved(page)['match']['players'][m['turn']]['tokens']==p['tokens']
+    correction('Deshacer último turno').get_by_role('button',name='Confirmar y repetir turno').click()
+    assert saved(page)['match']['players']==m['players']
+    page.locator('.slot-button').nth(index).click()
+    page.get_by_role('button',name='Reto',exact=True).click()
+    page.get_by_role('button',name='Reto · 1 quesito',exact=True).click()
+    page.get_by_role('button',name='Revelar carta').click()
+    page.get_by_label('Artista y título acertados').check()
+    page.get_by_role('button',name='Comprobar colocación').click()
+    page.get_by_role('button',name='Siguiente turno').click()
+    assert saved(page)['match']['current']==next_state['match']['current']
     # Cross-tab, no stale write. The browser reloads its persisted state.
     stale=context.new_page();stale.goto(url)
     page.get_by_role('button',name='Código QR').click()
@@ -670,7 +699,7 @@ def main():
                     try:
                         context=browser.new_context(viewport={'width':width,'height':height})
                         run_game(context,url,tracks,server,args.axe_path,args.qr_path)
-                        print(f'{width}×{height}: PASS — QR, línea temporal, fichas, turnos, historial, copia y offline')
+                        print(f'{width}×{height}: PASS — QR, línea temporal, quesitos, turnos, historial, copia y offline')
                     finally:browser.close()
                 browser=pw.chromium.launch(headless=True,executable_path=args.browser_executable,args=args.browser_arg)
                 try:
