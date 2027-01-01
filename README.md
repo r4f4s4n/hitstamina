@@ -62,8 +62,8 @@ El fragmento del enlace contiene un mapa de bits del índice fijo de grabaciones
 - Legacy: 999 cartas. Reúne las 378 originales, 362 incorporaciones y las 259 canciones que antes solo estaban en Hits o Generación 66.
 - Hits: 300 cartas.
 - Generación 66: 368 cartas, pensadas para público español nacido alrededor de 1966.
-- King Gizzard reúne 1.185 cartas tras combinar las 347 originales con Universo musical (1.120 cartas, 282 en común). La [guía de fuentes](docs/king-gizzard.md) contiene spoilers.
-- Los cuatro mazos suman 2.852 entradas y 2.167 grabaciones distintas. Hits y Generación 66 comparten 137 canciones. King Gizzard comparte 17 con Legacy. El historial global evita repetirlas entre mazos.
+- Gizzverse reúne 1.185 cartas tras combinar las 347 originales con Universo musical (1.120 cartas, 282 en común). La [guía de fuentes](docs/king-gizzard.md) contiene spoilers.
+- Los cuatro mazos suman 2.852 entradas y 2.167 grabaciones distintas. Hits y Generación 66 comparten 137 canciones. Gizzverse comparte 17 con Legacy. El historial global evita repetirlas entre mazos.
 - Los enlaces de YouTube Music se guardan en `src/data/youtube-links.js`, `src/data/king-gizzard.js` y `src/data/king-universo.js`. La disponibilidad y el inicio automático dependen del dispositivo y la cuenta.
 - Se ha corregido una atribución anterior: «No te fallaré», Los Lunes Que Quedan, con referencia al álbum publicado en 2000 ([MusicBrainz](https://musicbrainz.org/release/3b0bdf81-20e7-4998-ab41-dfb4ebbf2a7d/disc/1), [edición del álbum](https://www.ultimahora.es/noticias/cultura/2000/06/13/908119/los-lunes-que-quedan-presento-el-sabado-en-palma-su-ultimo-disco.html)); se mantiene su ID anterior para no perder historial.
 - Las fechas de los mazos incorporados son referencias editoriales de las publicaciones originales, no una certificación exhaustiva de todas las ediciones.

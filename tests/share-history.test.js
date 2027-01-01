@@ -100,12 +100,12 @@ test('malformed, incomplete and oversized fragments are rejected', () => {
     assert.throws(()=>readShare(bad));
 });
 
-test('King Gizzard sharing keeps the original bitmap and video references together', () => {
+test('Gizzverse sharing keeps the original bitmap and video references together', () => {
   const s = freshV3(), deck = s.decks[3];
   const shared = deck.tracks.find(t=>shareIndex.includes(t.id));
   const ids = [deck.tracks[0].id, shared.id];
   const hash = fragment({...s,match:{deckId:deck.id,phase:'finished',sharedIds:ids}});
-  assert.equal(readShare(hash).label,'King Gizzard');
+  assert.equal(readShare(hash).label,'Gizzverse');
   const {added,next} = previewShare(freshV3(),hash);
   assert.equal(added,2);
   assert.equal(usedForDeck(next,deck).size,2);

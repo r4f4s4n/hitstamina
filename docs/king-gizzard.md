@@ -1,4 +1,4 @@
-# King Gizzard · guía de fuentes con spoilers
+# Gizzverse · guía de fuentes con spoilers
 
 ## Fusión con Universo musical
 

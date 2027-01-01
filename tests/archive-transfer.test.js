@@ -1,6 +1,6 @@
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
-import { freshV3 } from '../src/v3state.js';
+import { freshV3, normalizeV3 } from '../src/v3state.js';
 import { startMatch,endMatch,resolveCard,revealCard,lockSlot } from '../src/timeline.js';
 import { recordFrom,rankPeople } from '../src/matchArchive.js';
 import { exportRecords,readRecords,makeLink,readLink,mergeRecords,compareRecords } from '../src/archiveTransfer.js';
@@ -66,9 +66,17 @@ test('invalid input cannot inject duplicates, impossible winners or unrelated fi
   assert.throws(()=>readRecords(JSON.stringify(s)));
 });
 
-test('King Gizzard archives resolve new recordings without embedding the deck',()=>{
+test('Gizzverse archives resolve new recordings without embedding the deck',()=>{
   const deck=s.decks[3];
   const record={...recovered,deckId:deck.id,deckName:deck.name,sharedIds:[deck.tracks[0].id]};
   const result=mergeRecords(s,transfer([record]),new Set(),true);
   assert.equal(result.added,1);
+});
+
+test('Gizzverse updates old saves and shares without renaming custom decks or match titles',()=>{
+  const old={...recovered,deckId:'king-gizzard',deckName:'King Gizzard',title:'King Gizzard'};
+  const personal={...old,id:'rec-2',deckId:'custom-1'};
+  const expected=[{...old,deckName:'Gizzverse'},personal];
+  assert.deepEqual(normalizeV3({...s,archive:[old,personal]}).archive,expected);
+  assert.deepEqual(transfer([old,personal]),expected);
 });

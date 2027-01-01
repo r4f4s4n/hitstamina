@@ -1,3 +1,4 @@
+import { updateDeckName } from './data/gizzverse.js';
 import { validRecord } from './matchArchive.js';
 import {
   legacyDeck,
@@ -164,7 +165,7 @@ export function normalizeV3(raw) {
       if (used.length) state.history[d.id] = used;
     }
   }
-  if (Array.isArray(raw.archive)) state.archive = raw.archive.filter(validRecord);
+  if (Array.isArray(raw.archive)) state.archive = raw.archive.filter(validRecord).map(updateDeckName);
   const recovered = recoverMatch(raw.match, state.decks, state.history);
   if (recovered) {
     state.match = recovered.match;

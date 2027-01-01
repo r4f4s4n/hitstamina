@@ -1,3 +1,4 @@
+import { updateDeckName } from './data/gizzverse.js';
 import { validRecord, validatePeople } from './matchArchive.js';
 import { shareIndex } from './data/shareIndex.js';
 import { youtubeTrackUrl } from './youtube.js';
@@ -49,7 +50,7 @@ function clean(r) {
       return fields(t,'id title artist year youtubeUrl');
     });
   }
-  return entry;
+  return updateDeckName(entry);
 }
 
 function validate(list) {
