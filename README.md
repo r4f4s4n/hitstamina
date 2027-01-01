@@ -27,6 +27,8 @@ En Inicio → Histórico se conservan resultados locales, con edición de integr
 
 Los nombres son opcionales. Se pueden introducir separados por comas al editar un equipo, al finalizar o en el histórico. El ranking usa el nombre normalizado y solo cuenta partidas competitivas con ganador. Usa nombres distintos para dos personas que se llamen igual. Los tiempos incluyen descansos. Las estadísticas de turnos miden decisiones registradas, sin deducir autoría individual.
 
+En **Ranking → Filtrar jugadores**, selecciona los nombres para comparar solo las partidas competitivas con ganador en las que participaron todos ellos, incluso en equipos distintos o con más participantes. Se recalculan también las rachas y las estadísticas por mazo. **Ver todos** recupera el ranking general.
+
 ### Recuperación local de Nochevieja
 
 Abre la aplicación con el fragmento `#recuperar` en el mismo perfil que utilizaste para jugar. La vista no modifica datos hasta que se confirma. Compara el historial antiguo de Generación 66 con el reparto y el montón. El límite entre partidas es una estimación que exige confirmar que se jugaron exactamente dos partidas sin cambios de cartas iniciales. Sin evidencia suficiente, permite guardar solo el último marcador y las cartas conservadas. La recuperación añade la sección de histórico sin sustituir el resto del almacenamiento. El parche no puede acceder a perfiles distintos ni recuperar datos borrados.

@@ -2,7 +2,7 @@ import { test } from 'node:test';
 import assert from 'node:assert/strict';
 import { freshV3, snapshot, exportV3, importV3, V3_KEY } from '../src/v3state.js';
 import { createV3Session } from '../src/v3storage.js';
-import { rankPeople, saveEntry, rematch, performance } from '../src/matchArchive.js';
+import { filteredRanking, rankPeople, saveEntry, rematch, performance } from '../src/matchArchive.js';
 import { inspectGames, recoveredEntries } from '../src/recoverGames.js';
 import { correctCard, startMatch, clearHistory, correctTokens, buyCard, nextTurn, resolveCard, revealCard, lockSlot, undoTurn, endMatch } from '../src/timeline.js';
 import { shareLinks } from '../src/shareHistory.js';
@@ -106,4 +106,17 @@ test('ambiguous legacy boundary allows partial recovery only and wrong devices d
   assert.equal(recoveredEntries(s.getState(),false)[0].partial,true);
   assert.ok(inspectGames(freshV3()).error);
   assert.ok(inspectGames(play(freshV3())).error);
+});
+
+test('ranking filters displayed players and restricts all stats to shared games',()=>{
+  const game=(id,a,b)=>({id,date:'2026-12-31',winner:'a',players:[{id:'a',members:a},{id:'b',members:b}]});
+  const games=[game('1',['Ana'],['Luz']),game('2',['Ana'],['Luz']),game('3',['Luz','Raúl'],['Ana']),game('4',['Raúl'],['Eva'])];
+  const selected=[' ANA ','Raúl'];
+  const rows=(names,sort='wins')=>filteredRanking(games,names,sort);
+  assert.equal(rows([]).length,4);
+  assert.equal(rows([],'played')[0].name,'Ana');
+  assert.deepEqual(rows(selected).map(p=>[p.name,p.played,p.wins,p.best,p.rate]),[['Raúl',1,1,1,1],['Ana',1,0,0,0]]);
+  assert.equal(rows(['Raúl','Luz'])[1].wins,1);
+  assert.deepEqual(rows(['Eva','Ana']),[]);
+  assert.equal(rows(['Ana'])[0].wins,2);
 });

@@ -5,10 +5,8 @@
 .archive .panel h2 { font-size: 22px; }
 .archive .panel summary { padding: 10px 0; cursor: pointer; font-weight: 700; }
 .archive .panel li { margin-bottom: 8px; }
-.archive .panel .score-entry { border-left: 3px solid var(--player-color); padding-left: 10px; }
-.archive .panel .score-entry div { color: var(--muted); font-size: .9rem; }
 .archive .panel .check-label { align-items: flex-start; }
-.roster-section,.rank-person { border-top: 1px solid var(--line); padding-block: 12px; overflow-wrap:anywhere; }
+.roster-section { border-top: 1px solid var(--line); padding-block: 12px; overflow-wrap:anywhere; }
 .member-field { display: grid; grid-template-columns: minmax(0,1fr); gap: 6px; margin-block: 8px; }
 .member-line { display:flex; gap:8px; align-items:end; }
 .member-line :is(input,label) { min-width:0; width:100%; }
@@ -27,3 +25,81 @@
 .history-share input[type=checkbox] { flex:0 0 22px; width:22px; height:22px; margin:0; }
 .history-share input[type=file] { max-width:100%; }
 .history-share details { overflow-wrap:anywhere; }
+
+.timeline-app .archive-tabs {
+  display:grid; grid-template-columns:1fr 1fr 1.18fr; gap:4px;
+  padding:4px; background:#06191f; border:1px solid var(--line); border-radius:16px;
+}
+.timeline-app .archive-tabs button {
+  min-width:0; padding:6px 2px; font-size:clamp(13px,3.8vw,16px);
+  border:0; box-shadow:none; border-radius:11px;
+}
+.timeline-app .archive-tabs button[aria-pressed=false] { background:transparent; color:var(--muted); }
+.archive-toolbar { display:grid; grid-template-columns:1fr auto; align-items:center; }
+.archive-toolbar > strong { color:var(--muted); font-size:14px; }
+.archive-toolbar details[open] { grid-column:1/-1; }
+.archive-toolbar summary { justify-content:flex-end; font-size:15px; }
+.archive-toolbar:has(details[open]) > strong { display:none; }
+.ticket-actions,.ticket-scores,.rank-info,.rank-picker { display:grid; grid-template-columns:minmax(0,1fr); gap:9px; }
+.timeline-app .archive .result-ticket {
+  padding:0; overflow:hidden; gap:10px;
+  background:linear-gradient(135deg,color-mix(in srgb,var(--player-color) 8%,transparent),transparent 55%),#112831;
+}
+.ticket-head { position:relative; isolation:isolate; overflow:hidden; padding:16px 76px 2px 16px; }
+.ticket-head::after {
+  content:""; position:absolute; z-index:-1; right:-25px; top:-17px; width:102px; aspect-ratio:1;
+  border-radius:50%; border:1px solid #ffffff26; transform:rotate(-25deg);
+  background:radial-gradient(circle,#09212a 3%,var(--player-color) 4% 23%,transparent 24%),
+    repeating-radial-gradient(circle,#ffffff14 0 1px,transparent 1px 4px),
+    conic-gradient(#061821,#35515d,#061821 30% 50%,#35515d,#061821 80%);
+}
+.archive .ticket-head h2 { margin:5px 0; line-height:1.16; letter-spacing:-.03em; }
+.ticket-head p,.team-line small,.rank-person small { font-size:13px; font-weight:500; color:var(--muted); }
+.result-ticket > :is(.ticket-scores,.hint,strong) { margin-inline:15px; }
+.archive .result-ticket > p.hint { margin-inline:15px; font-size:12px; }
+.ticket-scores:empty { display:none; }
+.team-line {
+  display:flex; align-items:center; gap:10px; padding:9px 12px;
+  border-left:4px solid var(--player-color); border-radius:5px 10px 10px 5px;
+  background:linear-gradient(90deg,color-mix(in srgb,var(--player-color) 12%,transparent),#081d26);
+}
+.team-line > div { flex:1; min-width:0; }
+.team-line small,.rank-person small { display:block; margin-top:3px; }
+.cheese-total { font-size:14px; white-space:nowrap; }
+.ticket-score,.rank-number { text-align:center; font-size:24px; font-weight:850; line-height:1; color:var(--player-color); }
+.ticket-score small,.rank-number small { font-size:12px; }
+.ticket-details { border-top:1px dashed #52737e; padding:0 16px; }
+.ticket-details > summary { justify-content:center; font-size:14px; }
+.ticket-details .ticket-actions { padding:0 0 16px; }
+.ticket-actions .row button { flex:auto; }
+.archive > article + button { margin-top:18px; }
+
+.rank-controls,.chosen-players { display:flex; align-items:center; justify-content:space-between; gap:8px; flex-wrap:wrap; }
+.timeline-app .rank-controls :is(select,button) { width:auto; flex:auto; font-size:14px; padding:8px; min-height:44px; }
+.chosen-players span { flex:1; color:#f8da94; font-weight:700; font-size:14px; }
+.rank-picker { padding:4px; }
+.picker-list { max-height:40dvh; overflow-y:auto; overscroll-behavior:contain; }
+.picker-list label { display:flex; align-items:center; gap:12px; min-height:46px; cursor:pointer; font-size:15px; overflow-wrap:anywhere; }
+.picker-list label { padding:8px; border-top:1px solid var(--line); }
+.picker-list label:has(:checked) { background:#23404a; }
+.archive :is(.picker-list) input[type=checkbox] { width:21px; height:21px; flex:none; margin:0; accent-color:#ffbf93; }
+.rank-person { --medal:#b5cdd6; border-top:1px solid var(--line); }
+.rank-person:nth-child(1) { --medal:#ffda80; border:none; background:linear-gradient(110deg,#ffcf6a16,transparent); border-radius:12px; }
+.rank-person:nth-child(2) { --medal:#d9e8f4; }
+.rank-person:nth-child(3) { --medal:#ffaf85; }
+.archive .rank-person summary { display:grid; grid-template-columns:34px minmax(0,1fr) auto 10px; color:#f6fafc; gap:10px; padding:14px 5px; }
+.rank-person summary::before { grid-column:4; grid-row:1; color:var(--muted); }
+.position { border-radius:50%; aspect-ratio:1; display:grid; place-items:center; color:var(--medal); background:#09212a; font-size:15px; }
+.rank-person:nth-child(-n+3) .position { color:#10252c; background:var(--medal); box-shadow:inset 0 0 0 3px #0002; }
+.rank-number { color:var(--medal); font-size:21px; }
+.rank-info { padding:0 8px 14px; font-size:14px; }
+.rate-bar,.rate-bar span { display:block; border-radius:6px; height:5px; }
+.rate-bar { background:#06191f; margin-top:7px; }
+.rate-bar span { background:var(--medal); }
+.stat-trio { display:grid; grid-template-columns:repeat(3,1fr); text-align:center; background:#09212a; border-radius:12px; padding:12px 0; font-size:13px; color:var(--muted); }
+.stat-trio strong { display:block; font-size:24px; color:#ffda80; }
+.timeline-app .archive .rank-picker .picker-list label { display:flex; flex-direction:row; justify-content:flex-start; font-size:16px; }
+.timeline-app .archive .leaderboard .game-dialog-heading .dialog-close { width:44px; flex:none; }
+.timeline-app .archive .archive-tabs button { transition:none; }
+.timeline-app .archive .rank-picker .hint { margin:0; }
+.timeline-app .archive .rank-picker .picker-list { max-height:clamp(100px,40dvh,calc(100dvh - 360px)); }

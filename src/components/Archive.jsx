@@ -70,16 +70,25 @@ function Result({r,state,blocked,edit,replay}) {
   const winner = players.find(p=>p.id===r.winner);
   const share = {...state,match:{phase:'finished',deckId:r.deckId,sharedIds:r.sharedIds},
     decks:[{id:r.deckId,tracks}]};
-  return <article className="panel">
-    <span className="eyebrow">{r.date.split('-').reverse().join('/')} {r.started ? ' · '+new Date(r.started).toLocaleTimeString('es',{hour:'2-digit',minute:'2-digit'}) + ' · '+duration(elapsed(r)) : ''}</span>
-    <h2>{r.title || r.deckName}</h2>
-    <p>{r.title && r.deckName+' · '}{r.sharedIds.length ? r.sharedIds.length+' canciones' : 'Sin lista de canciones'}</p>
+  const accent=playerTheme(winner?.color,Math.max(0,r.players.indexOf(winner)));
+  return <article className="panel result-ticket" style={accent}>
+    <div className="ticket-head">
+      <span className="eyebrow">{r.date.split('-').reverse().join('/')} {r.started ? ' · '+new Date(r.started).toLocaleTimeString('es',{hour:'2-digit',minute:'2-digit'}) + ' · '+duration(elapsed(r)) : ''}</span>
+      <h2>{r.title || r.deckName}</h2>
+      <p>{r.title && r.deckName+' · '}{r.sharedIds.length ? r.sharedIds.length+' canciones' : 'Sin lista de canciones'}</p>
+    </div>
+    {!winner && <strong>Sin ganador registrado</strong>}
+    <div className="ticket-scores">{players.map(p=><div className="team-line" style={playerTheme(p.color,r.players.indexOf(p))} key={p.id}>
+      <div>
+        <strong>{p===winner && <span role="img" aria-label="Ganador">🏆 </span>}{p.name}</strong>
+        {!!namesOf(p).length && <small>{namesOf(p).join(' · ')}</small>}
+      </div>
+      {p.tokens!==null && <span className="cheese-total">🧀 {p.tokens}</span>}
+      <span className="ticket-score">{p.score}<small>{p.score===1?'carta':'cartas'}</small></span>
+    </div>)}</div>
     {r.recovered && <p className="hint">{r.partial?'Recuperación parcial · solo cartas conservadas':'Recuperada · reparto de canciones estimado'}</p>}
-    <strong>{winner?'🏆 '+teamLabel(winner.name):'Sin ganador registrado'}</strong>
-    {players.map((p,i)=><div className="score-entry" style={playerTheme(p.color,i)} key={p.id}>
-      <strong>{p.name}</strong> · {p.score} cartas {p.tokens!==null && ' · 🧀 '+p.tokens}
-      {!!namesOf(p).length && <div>{namesOf(p).join(' · ')}</div>}
-    </div>)}
+    <details className="ticket-details"><summary>Detalles y opciones</summary>
+    <div className="ticket-actions">
     {r.events && <details>
       <summary>Estadísticas por equipo</summary>
       {players.map(p=>{
@@ -107,28 +116,36 @@ function Result({r,state,blocked,edit,replay}) {
     </div>
     <SendRecords records={[r]} blocked={blocked}/>
     <ShareHistory state={share} blocked={blocked} />
+    </div></details>
   </article>;
 }
 
 export default function Archive({state,update,blocked,back,replay}) {
   const [view,setView] = useState('Partidas');
+  const [filter,setFilter]=useState({selected:[],sort:'wins'});
   const [edit,setEdit] = useState(null);
   const list = [...state.archive].sort((a,b)=>b.date.localeCompare(a.date) || (b.started||0)-(a.started||0) || b.id.localeCompare(a.id));
   return <main className="shell timeline-library archive" id="main-content">
     <button className="text-button" onClick={back}>← Volver</button>
     <h1 id="screen-heading" tabIndex={-1}>Histórico de partidas</h1>
     {edit ? <Editor record={edit===true?null:edit} {...{state,update,blocked}} close={()=>setEdit(null)}/> : <>
-      <nav className="row wrap">{['Partidas','Ranking','Estadísticas'].map(t=>
+      <nav className="archive-tabs" aria-label="Histórico">{['Partidas','Ranking','Estadísticas'].map(t=>
         <button key={t} aria-pressed={view===t} className={view===t?'primary':'secondary'} onClick={()=>setView(t)}>{t}</button>)}</nav>
       {view==='Partidas' && <>
-        <ArchiveActions list={list} blocked={blocked}/>
+        <div className="archive-toolbar">
+          <strong>{list.length} {list.length===1?'partida':'partidas'}</strong>
+          <details><summary>Compartir e importar</summary>
+            <div className="ticket-actions"><ArchiveActions list={list} blocked={blocked}/></div>
+          </details>
+        </div>
         {state.match?.deckId === 'generacion1966' && !state.match.archiveId && !state.archive.some(r=>r.recovered) &&
           <button className="secondary wide" onClick={()=>{location.hash='recuperar';}}>Recuperar Nochevieja</button>}
-        <button className="secondary wide" disabled={blocked} onClick={()=>setEdit(true)}>Registrar partida anterior</button>
+
         {!list.length && <p>Aquí se guardarán los resultados al terminar cada partida.</p>}
         {list.map(r=><Result key={r.id} {...{r,state,blocked,replay}} edit={()=>{setEdit(r);document.querySelector('.archive')?.scrollTo(0,0);}}/>)}
+        <button className="secondary wide" disabled={blocked} onClick={()=>setEdit(true)}>Registrar partida anterior</button>
       </>}
-      {view==='Ranking' && <Ranking records={list}/>}
+      {view==='Ranking' && <Ranking records={list} filter={filter} setFilter={setFilter}/>}
       {view==='Estadísticas' && <Stats records={list}/>}
     </>}
   </main>;
