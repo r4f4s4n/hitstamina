@@ -82,8 +82,43 @@ export function historyForState(state) {
 }
 export const globalKeys = (state) => new Set(historyForState(state).flat());
 export const songIsUsed = (keys, track) => songAliases(track).some((key) => keys.has(key));
-export function usedForDeck(state, deck) {
+// A reset grants one replay in this deck for each recording already heard.
+// Keep the global groups intact for outgoing shares and the other decks.
+export function deckKeys(state, deck) {
   const keys = globalKeys(state);
+  const replay = new Set(state.replays?.[deck.id]);
+  if (replay.size) {
+    for (const track of deck.tracks)
+      if (replay.has(track.id)) for (const key of songAliases(track)) keys.delete(key);
+  }
+  return keys;
+}
+
+// A fresh play consumes the same recording across all reset decks, even
+// when a custom deck uses a different track ID or an older corrected URL.
+export function consumeReplay(replays, decks, history, track) {
+  if (!replays || !Object.keys(replays).length) return replays;
+  const aliases = new Set(songAliases(track));
+  const group = history.find(row => row.some(key => aliases.has(key)));
+  const keys = group ? new Set(group) : aliases;
+  let next = replays;
+  for (const deck of decks) {
+    const ids = replays[deck.id];
+    if (!ids?.length) continue;
+    const available = new Set(ids);
+    for (const t of deck.tracks)
+      if (available.has(t.id) && songIsUsed(keys, t)) available.delete(t.id);
+    const remaining = [...available];
+    if (remaining.length === ids.length) continue;
+    if (next === replays) next = { ...replays };
+    if (remaining.length) next[deck.id] = remaining;
+    else delete next[deck.id];
+  }
+  return next;
+}
+
+export function usedForDeck(state, deck) {
+  const keys = deckKeys(state, deck);
   return new Set(deck.tracks.filter((track) => songIsUsed(keys, track)).map((track) => track.id));
 }
 

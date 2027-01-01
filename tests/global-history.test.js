@@ -2,7 +2,7 @@ import test from 'node:test';
 import assert from 'node:assert/strict';
 import { freshV3, normalizeV3, snapshot, exportV3, importV3, createDeck, editCustomTrack, setLink } from '../src/v3state.js';
 import { globalKeys, historyForState, songIsUsed, usedForDeck } from '../src/globalHistory.js';
-import { startMatch, markUsed, activeSongId, pending, clearHistory, skipCard, lockSlot, addChallenge } from '../src/timeline.js';
+import { startMatch, markUsed, activeSongId, pending, clearHistory, skipCard, resetDeck, lockSlot, addChallenge } from '../src/timeline.js';
 import { deleteCustomDeck, removeCustomTrack } from '../src/libraryActions.js';
 import { createV3Session } from '../src/v3storage.js';
 
@@ -207,4 +207,44 @@ test('migration replaces a never-opened reservation while preserving warmup, and
   assert.equal(reset.match.challenges.length,0);
   assert.equal(reset.match.players.find(p=>p.id===rival.id).tokens,rival.tokens);
   assert.equal(reset.match.turn,advanced.match.turn);
+});
+
+test('resetting one deck preserves other decks, archives, shares and unrelated saved matches',()=>{
+  const base=freshV3(), [legacy,hits]=base.decks;
+  const played=markUsed(play(base,hits));
+  const other=resetDeck(played,legacy.id);
+  assert.equal(other.match,played.match);
+  assert.equal(other.globalHistory,played.globalHistory);
+  assert.equal(other.archive,played.archive);
+  assert.equal(pending(other,legacy).length,999);
+  assert.equal(pending(other,hits).length,298);
+  const both=resetDeck(other,hits.id);
+  assert.equal(both.match,null);
+  assert.equal(pending(both,hits).length,300);
+  const resumed=importV3(exportV3(play(both,hits)));
+  assert.equal(resumed.match.current,hits.tracks[1].id);
+  assert.equal(pending(resumed,legacy).length,998);
+  assert.equal(pending(resumed,hits).length,299);
+  const replayed=markUsed(resumed);
+  assert.deepEqual(replayed.replays,{});
+  assert.equal(pending(replayed,legacy).length,997);
+  assert.equal(pending(replayed,hits).length,298);
+  assert.deepEqual(clearHistory(other).replays,{});
+});
+
+test('one-deck replay survives reload and is consumed across imported aliases',()=>{
+  const base=freshV3(), [,hits]=base.decks;
+  const played=markUsed(play(base,hits));
+  const custom=createDeck(played,'Otra copia',hits.tracks.slice(0,5).map((t,i)=>({...t,id:'copy-'+i})));
+  const copy=custom.decks.at(-1);
+  const local=normalizeV3(snapshot(resetDeck(custom,copy.id)));
+  assert.equal(pending(local,copy).length,5);
+  assert.equal(pending(local,hits).length,298);
+  assert.deepEqual(deleteCustomDeck(local,copy.id).replays,{});
+  assert.deepEqual(removeCustomTrack(local,copy.id,'copy-1').replays[copy.id],['copy-0']);
+  const both=resetDeck(local,hits.id);
+  assert.equal(pending(play(both,copy),hits).length,299);
+  const broken=JSON.parse(exportV3(local));
+  broken.state.replays[copy.id].push('unknown');
+  assert.throws(()=>importV3(JSON.stringify(broken)));
 });

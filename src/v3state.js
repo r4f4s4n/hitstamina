@@ -40,7 +40,7 @@ const official = [legacyDeck, hitsDeck, generacionDeck, kingDeck].map((d) => ({
 }));
 export const isOfficial = (id) => official.some((d) => d.id === id);
 export function freshV3() {
-  return { version: 3, decks: official, selectedId: 'hits', history: {}, globalHistory: [], archive: [], match: null, links: {} };
+  return { version: 3, decks: official, selectedId: 'hits', history: {}, globalHistory: [], replays: {}, archive: [], match: null, links: {} };
 }
 const uuid = () =>
   globalThis.crypto?.randomUUID?.() ||
@@ -171,6 +171,17 @@ export function normalizeV3(raw) {
     state.history[recovered.match.deckId] = recovered.usedIds;
   }
   state.globalHistory = mergeDeckHistory(normalizeGlobalHistory(raw.globalHistory), state.decks, state.history);
+  if (record(raw.replays)) {
+    const keys = globalKeys(state);
+    for (const deck of state.decks) {
+      const list = raw.replays[deck.id];
+      if (!Array.isArray(list)) continue;
+      const allowed = new Set(list);
+      for (const id of state.history[deck.id] || []) allowed.delete(id);
+      const ids = deck.tracks.filter(t => allowed.has(t.id) && songIsUsed(keys, t)).map(t => t.id);
+      if (ids.length) state.replays[deck.id] = ids;
+    }
+  }
   return reconcileMatchHistory(state);
 }
 export function migrateV2(raw) {
@@ -190,6 +201,7 @@ export function snapshot(state) {
     decks: state.decks.filter((d) => !isOfficial(d.id)),
     selectedId: state.selectedId,
     history: state.history,
+    ...(Object.keys(state.replays || {}).length ? { replays: state.replays } : {}),
     archive: state.archive || [],
     globalHistory: historyForState(state),
     links: state.links,
@@ -218,6 +230,7 @@ export function importV3(raw) {
     obj.state?.version !== 3 ||
     !Array.isArray(obj.state.decks) ||
     !record(obj.state.history) ||
+    (obj.state.replays !== undefined && !record(obj.state.replays)) ||
     (obj.state.archive !== undefined && (!Array.isArray(obj.state.archive) || !obj.state.archive.every(validRecord))) ||
     (obj.state.globalHistory !== undefined && !validGlobalHistory(obj.state.globalHistory)) ||
     !record(obj.state.links) ||
@@ -227,6 +240,8 @@ export function importV3(raw) {
   const state = normalizeV3(obj.state);
   if (
     state.selectedId !== obj.state.selectedId ||
+    Object.entries(obj.state.replays || {}).some(([id, list]) =>
+      !Array.isArray(list) || list.length !== state.replays[id]?.length) ||
     Object.entries(obj.state.links).some(([id, url]) => state.links[id] !== url) ||
     Object.entries(obj.state.history).some(
       ([id, list]) =>
