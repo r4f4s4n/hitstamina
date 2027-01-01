@@ -18,6 +18,7 @@ export function matchReferencesTrack(match, deckId, trackId) {
     match?.deckId === deckId &&
       (match.current === trackId ||
         match.pile.includes(trackId) ||
+        match.resolved?.includes(trackId) ||
         match.players.some((player) => player.cards.includes(trackId))),
   );
 }
@@ -102,6 +103,8 @@ export function startMatch(state, deck, config, random = Math.random) {
     winner: null,
     reason: null,
     round: 1,
+    resolved: [],
+    undo: null,
   };
   let next = { ...state, selectedId: deck.id, match };
   for (const p of players) next = markUsed(next, p.cards[0]);
@@ -214,6 +217,12 @@ export function resolveCard(state, knowledge = {}) {
     ...m,
     players,
     phase: 'result',
+    resolved: [...(m.resolved || []), track.id],
+    // Challenges already cost one token. Rebuild the balances before placement.
+    undo: {
+      id: track.id, turn: m.turn, round: m.round,
+      tokens: m.players.map((p) => p.tokens + Number(m.challenges.some((c) => c.playerId === p.id))),
+    },
     result: { wonBy, correctSlot, playerWon, trackId: track.id },
   };
   const winner = winnerOf(next);
@@ -259,7 +268,7 @@ export function skipCard(state, technical = false) {
         players: m.players.map((x) => (x.id === p.id ? { ...x, tokens: x.tokens - 1 } : x)),
       },
     };
-  return drawNext(next, m.turn);
+  return drawNext({ ...next, match: { ...next.match, undo: null } }, m.turn);
 }
 export function buyCard(state, playerId) {
   const m = state.match,
@@ -271,7 +280,8 @@ export function buyCard(state, playerId) {
   const players = m.players.map((x) =>
     x.id === p.id ? { ...x, tokens: x.tokens - 3, cards: ordered(x.cards, track, deck) } : x,
   );
-  const updated = { ...m, players, pile: m.pile.slice(1) };
+  const updated = { ...m, players, pile: m.pile.slice(1),
+    resolved: [...(m.resolved || []), track.id], undo: null };
   const winner = winnerOf(updated);
   return { ...next, match: winner ? finish(updated, winner.id, 'goal') : updated };
 }
@@ -283,4 +293,80 @@ export function clearHistory(state, id) {
   const history = { ...state.history };
   delete history[id];
   return { ...state, history, match: state.match?.deckId === id ? null : state.match };
+}
+
+export function canCorrect(m) {
+  return ['place', 'result'].includes(m?.phase) ||
+    (m?.phase === 'finished' && ['goal', 'tokens', 'exhausted'].includes(m.reason));
+}
+
+// A correction can decide a match or reopen one. A manual end stays final.
+function corrected(state, players, result = state.match.result) {
+  const m = state.match;
+  const winner = players.find((p) => p.cards.length >= m.goal);
+  const reason = winner ? 'goal' : m.coop && !players[0].tokens ? 'tokens' :
+    m.reason === 'exhausted' || m.wasExhausted ? 'exhausted' : null;
+  return { ...state, match: {
+    ...m, players, result, reason, winner: winner?.id ?? null,
+    phase: reason ? 'finished' : result ? 'result' : 'place',
+    wasExhausted: Boolean(m.wasExhausted || m.reason === 'exhausted'),
+    // Previously chosen slots may no longer exist after a transfer.
+    challenges: [], slot: null,
+  } };
+}
+
+export function correctCard(state, id, owner) {
+  const m = state.match;
+  if (!canCorrect(m) || !m.resolved?.includes(id) ||
+      (owner !== null && !m.players.some((p) => p.id === owner))) return state;
+  const previous = m.players.find((p) => p.cards.includes(id));
+  if ((previous?.id ?? null) === owner || previous?.cards.length === 1) return state;
+  const deck = deckFor(state);
+  const track = byId(deck, id);
+  if (!track || m.pile.includes(id) || (id === m.current && !m.result)) return state;
+  const players = m.players.map((p) => {
+    if (p === previous) return { ...p, cards: p.cards.filter((card) => card !== id) };
+    if (p.id === owner) return { ...p, cards: ordered(p.cards, track, deck) };
+    return p;
+  });
+  const result = m.result?.trackId === id
+    ? { ...m.result, wonBy: owner, playerWon: owner === activePlayer(m).id }
+    : m.result;
+  return corrected(state, players, result);
+}
+
+export const hasTokens = (m, p) => m.tokens || p.mode !== 'original';
+export function correctTokens(state, balances) {
+  const m = state.match;
+  if (!canCorrect(m) || !Array.isArray(balances) || balances.length !== m.players.length ||
+      m.players.some((p, i) => !Number.isInteger(balances[i]) || balances[i] < 0 ||
+        balances[i] > 5 || (!hasTokens(m, p) && balances[i] !== p.tokens))) return state;
+  return corrected(state, m.players.map((p, i) => ({ ...p, tokens: balances[i] })));
+}
+
+export function validUndo(m) {
+  const u = m.undo;
+  if (!u || !u.id || u.id !== m.resolved?.at(-1) || !Number.isInteger(u.turn) ||
+      !m.players[u.turn] || !Number.isInteger(u.round) || u.round < 1 ||
+      !Array.isArray(u.tokens) || u.tokens.length !== m.players.length ||
+      u.tokens.some((n, i) => !Number.isInteger(n) || n < 0 || n > 5 ||
+        (!hasTokens(m, m.players[i]) && n !== 0))) return false;
+  return m.result
+    ? u.id === m.current && u.turn === m.turn && u.round === m.round
+    : u.id !== m.current && u.round + 1 === m.round && (u.turn + 1) % m.players.length === m.turn;
+}
+
+export function undoTurn(state) {
+  const m = state.match;
+  if (!canCorrect(m) || !validUndo(m)) return state;
+  const u = m.undo;
+  return { ...state, match: {
+    ...m, turn: u.turn, round: u.round, current: u.id,
+    pile: m.result ? m.pile : [m.current, ...m.pile],
+    players: m.players.map((p, i) => ({
+      ...p, tokens: u.tokens[i], cards: p.cards.filter((id) => id !== u.id),
+    })),
+    phase: 'place', slot: null, challenges: [], result: null, winner: null, reason: null,
+    undo: null, resolved: m.resolved.slice(0, -1), wasExhausted: false,
+  } };
 }

@@ -15,7 +15,7 @@ import {
 } from '../src/v3state.js';
 import { createV3Session } from '../src/v3storage.js';
 import {
-  startMatch,
+  startMatch, correctCard, correctTokens, undoTurn, validUndo,
   isWarmup, activeSongId, visibleCardCount, revealWarmup, resolveWarmup, replaceWarmupCard,
   validSlot,
   lockSlot,
@@ -108,7 +108,7 @@ test('warmup technical replacement consumes the broken track but costs no token 
   assert.equal(s.match.turn, 1); // oldest actual seed after replacement
   assert.equal(s.match.current, 't2');
 });
-test('warmup applies only to original with fichas; preserves advanced and cooperative starts', () => {
+test('warmup applies only to original with quesitos; preserves advanced and cooperative starts', () => {
   const mixed = { ...config, players: [
     {name:'P',mode:'pro'}, {name:'O',mode:'original'}, {name:'E',mode:'expert'},
   ] };
@@ -431,4 +431,90 @@ test('legacy decks keep unlinked cards for editing but never deal them', () => {
   deck.tracks[0] = { ...deck.tracks[0], youtubeUrl: null };
   assert.equal(pending(state, deck).length, 3);
   assert.throws(() => startMatch(state, deck, { ...config, directOnly: false }), /suficientes/);
+});
+
+test('recover a discarded card several turns later, transfer and remove it without charging a second time', () => {
+  let s = nextTurn(resolveCard(revealCard(lockSlot(fixture(), 0))));
+  s = nextTurn(resolveCard(revealCard(lockSlot(s, 1))));
+  const before = s;
+  s = correctCard(normalizeV3(snapshot(s)), 't2', 'p1');
+  assert.deepEqual(s.match.players[1].cards, ['t2', 't1', 't3']);
+  assert.equal(s.match.winner, 'p1');
+  assert.deepEqual(s.history, before.history);
+  assert.equal(s.match.players[1].tokens, 2);
+  s = correctCard(importV3(exportV3(s)), 't2', 'p0');
+  assert.equal(s.match.phase, 'place');
+  assert.deepEqual(s.match.players.map(p => p.cards), [['t0', 't2'], ['t1', 't3']]);
+  s = correctCard(s, 't2', null);
+  assert.deepEqual(s.match.players, before.match.players);
+  assert.equal(s.match.current, before.match.current);
+  assert.deepEqual(s.match.pile, before.match.pile);
+});
+
+test('only settled songs are editable, including canjes but excluding skipped and hidden cards', () => {
+  let s = skipCard(fixture(), true);
+  s = buyCard(correctTokens(s, [3, 5]), 'p0');
+  assert.deepEqual(s.match.resolved, ['t4']);
+  for (const id of ['t0', 't1', 't2', 't3', 't5']) assert.equal(correctCard(s, id, 'p1'), s);
+  assert.equal(correctCard(s, 't4', 'bogus'), s);
+  assert.deepEqual(correctCard(s, 't4', 'p1').match.players[1].cards, ['t4', 't1']);
+  const inFlight = lockSlot(s, 0);
+  assert.equal(correctCard(inFlight, 't4', null), inFlight);
+  assert.equal(undoTurn(inFlight), inFlight);
+});
+
+test('undo after a successful reto restores both balances, same song and next draw after reload', () => {
+  const s = fixture();
+  const won = resolveCard(revealCard(addChallenge(lockSlot(s, 0), 'p1', 1)), {p0:{identity:true}});
+  assert.equal(won.match.result.wonBy, 'p1');
+  assert.deepEqual(won.match.players.map(p => p.tokens), [3, 1]);
+  for (const step of [won, nextTurn(won)]) {
+    const replay = undoTurn(normalizeV3(snapshot(step)));
+    assert.deepEqual(replay.match.players, s.match.players);
+    assert.deepEqual(replay.match.pile, s.match.pile);
+    assert.equal(replay.match.current, 't2');
+    assert.equal(replay.match.turn, 0);
+    assert.equal(replay.match.phase, 'place');
+    assert.deepEqual(replay.match.challenges, []);
+    assert.deepEqual(replay.history, won.history);
+    assert.equal(undoTurn(replay), replay);
+    assert.deepEqual(nextTurn(resolveCard(revealCard(lockSlot(replay, 1)))).match.current, 't3');
+  }
+  assert.ok(!validUndo(skipCard(nextTurn(won)).match));
+  assert.ok(!validUndo(buyCard(nextTurn(won), 'p0').match));
+});
+
+test('final result can be reassigned, reopened or undone', () => {
+  let s = resolveCard(revealCard(lockSlot(fixture(), 1)));
+  s = nextTurn(s);
+  s = correctCard(resolveCard(revealCard(lockSlot(s, 0))), 't3', 'p0');
+  assert.equal(s.match.phase, 'finished');
+  assert.equal(s.match.result.wonBy, 'p0');
+  const reopened = correctCard(s, 't3', null);
+  assert.equal(reopened.match.phase, 'result');
+  assert.equal(reopened.match.result.wonBy, null);
+  assert.equal(reopened.match.winner, null);
+  assert.equal(undoTurn(s).match.phase, 'place');
+});
+
+test('quesito boundaries, disabled teams, coop loss and recovery', () => {
+  const off = fixture({...config, tokens:false});
+  assert.equal(correctTokens(off,[1,0]), off);
+  const s = fixture({coop:true,goal:3});
+  for (const values of [[-1],[6],[1.5],[],[2,3]]) assert.equal(correctTokens(s,values),s);
+  const loss = correctTokens(s,[0]);
+  assert.equal(loss.match.reason, 'tokens');
+  assert.equal(correctTokens(loss,[5]).match.phase, 'place');
+});
+
+test('recovery filters hidden cards and malformed undo without discarding the match', () => {
+  const s = nextTurn(resolveCard(revealCard(lockSlot(fixture(), 0))));
+  s.match.resolved.push(s.match.current, ...s.match.pile, 'bogus');
+  s.match.undo.tokens = [-1, 8];
+  const restored = normalizeV3(snapshot(s));
+  assert.deepEqual(restored.match.resolved,['t2']);
+  assert.equal(restored.match.undo,null);
+  delete s.match.resolved;
+  delete s.match.undo;
+  assert.deepEqual(normalizeV3(snapshot(s)).match.resolved, []);
 });

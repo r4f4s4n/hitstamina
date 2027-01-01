@@ -6,16 +6,20 @@ Juego musical cronológico por equipos, diseñado para smartphone, de uso person
 
 ## Cómo jugar
 
-1. Elige mazo, equipos y dificultad. Cada equipo tiene un nombre aleatorio de los 41 disponibles, que puedes cambiar por otro de la lista o uno personalizado. Se reserva una carta inicial para cada equipo. En Original con fichas se escucha como carta 0: acertar artista y título concede la segunda ficha; la carta se queda siempre. La línea temporal muestra la carta 0 boca abajo y la descubre al revelar, sin huecos de colocación. Después empieza quien tiene la carta de año más antiguo.
+1. Elige mazo, equipos y dificultad. Cada equipo tiene un nombre aleatorio de los 41 disponibles, que puedes cambiar por otro de la lista o uno personalizado. Se reserva una carta inicial para cada equipo. En Original con quesitos se escucha como carta 0: acertar artista y título concede el segundo quesito; la carta se queda siempre. La línea temporal muestra la carta 0 boca abajo y la descubre al revelar, sin huecos de colocación. Después empieza quien tiene la carta de año más antiguo.
 2. En cada turno, abre la canción o escanea su QR en otro dispositivo. Toca un espacio de la línea temporal (antes, entre o después).
-3. Los rivales pueden gastar una ficha para proponer otro espacio. Revela la carta y valida la información verbal que hayan acertado (si procede).
-4. La app evalúa la colocación automáticamente, incluyendo años iguales. El equipo que acierta o el primer desafío válido gana la carta. El primer equipo que alcanza diez cartas gana.
+3. Los rivales pueden gastar un quesito para proponer otro espacio. Revela la carta y valida la información verbal que hayan acertado (si procede).
+4. La app evalúa la colocación automáticamente, incluyendo años iguales. El equipo que acierta o el primer equipo que acierte el reto gana la carta. El primer equipo que alcanza diez cartas gana.
 
-- **Original:** colocación cronológica; fichas opcionales (1 al comienzo; una por acertar el título y artista de la carta 0 o de tu turno, máximo 5).
-- **Pro:** además del orden, título y artista (5 fichas iniciales, sin ganar más).
-- **Experto:** también el año exacto (3 fichas iniciales, sin ganar más).
-- **Cooperativo:** un equipo y 5 fichas; cada error cuesta una. Se puede ajustar el objetivo de cartas a 5, 10 o 15.
-- En competitivo, una ficha permite cambiar de pista o desafiar un hueco distinto; tres fichas se canjean por una carta. La opción de pista no disponible permite reemplazar una canción sin penalización por fallo técnico.
+- **Original:** colocación cronológica; quesitos opcionales (1 al comienzo; uno por acertar el título y artista de la carta 0 o de tu turno, máximo 5).
+- **Pro:** además del orden, título y artista (5 quesitos iniciales, sin ganar más).
+- **Experto:** también el año exacto (3 quesitos iniciales, sin ganar más).
+- **Cooperativo:** un equipo y 5 quesitos; cada error cuesta uno. Se puede ajustar el objetivo de cartas a 5, 10 o 15.
+- En competitivo, un quesito permite cambiar de pista o retar un hueco distinto; tres quesitos se canjean por una carta. La opción de pista no disponible permite reemplazar una canción sin penalización por fallo técnico.
+
+## Corregir partida
+
+Desde Opciones, antes de colocar o tras resolver, y desde el resultado final, se pueden reasignar cartas resueltas o canjeadas y ajustar quesitos por separado. La carta inicial queda fija. El registro empieza al instalar esta versión y se guarda con la partida. Deshacer devuelve la última canción resuelta al equipo original para repetir la colocación y los retos. Restaura los saldos previos, mantiene el historial de escucha y deja la siguiente carta en el mazo. Un salto o canje posterior cierra esa posibilidad.
 
 ## Catálogo
 
@@ -37,7 +41,7 @@ Hitstamina tiene una identidad inspirada en los festivales. La H de Hitstamina e
 
 La portada permite elegir directamente el mazo y continuar a la configuración de equipos. Los nombres, colores y niveles se editan en una ventana por equipo; volver al mazo o a Mis mazos conserva la configuración en curso. El botón de ayuda (?) abre una guía de las reglas en cualquier pantalla. Los pasos mantienen las acciones principales a la vista; si hay muchos equipos o mazos, se desplaza únicamente la lista. Mis mazos tiene su propia zona desplazable para administrar canciones y copias.
 
-La vista de turno está compactada para móvil: marcador, reproducción y línea temporal, con el QR, copia de enlace, otras líneas, desafíos y acciones secundarias en ventanas emergentes. Las líneas largas se recorren horizontalmente; en pantallas especialmente bajas también se puede consultar la línea desde la vista de revelación o resultado.
+La vista de turno está compactada para móvil: marcador, reproducción y línea temporal, con el QR, copia de enlace, otras líneas, retos y acciones secundarias en ventanas emergentes. Las líneas largas se recorren horizontalmente; en pantallas especialmente bajas también se puede consultar la línea desde la vista de revelación o resultado.
 
 ## Persistencia y actualización
 

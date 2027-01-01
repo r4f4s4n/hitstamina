@@ -15,9 +15,9 @@ export default function ChallengePanel({ match, deck, update, blocked }) {
   return (
     <>
       <button className="secondary" aria-haspopup="dialog" disabled={blocked || (!rivals.length || !slots.length) && !match.challenges.length} onClick={() => challengeDialog.current?.showModal()}>
-        Desafiar{match.challenges.length ? ` (${match.challenges.length})` : ''}
+        Reto{match.challenges.length ? ` (${match.challenges.length})` : ''}
       </button>
-      <GameDialog dialogRef={challengeDialog} title="Desafiar · 1 ficha">
+      <GameDialog dialogRef={challengeDialog} title="Reto · 1 quesito">
       <p className="hint">Propón otro hueco en la línea temporal del equipo en turno.</p>
       {match.challenges.length > 0 && (
         <ul className="challenge-list">
@@ -36,7 +36,7 @@ export default function ChallengePanel({ match, deck, update, blocked }) {
             <select value={player?.id || ''} onChange={(e) => setWho(e.target.value)}>
               {rivals.map((p) => (
                 <option key={p.id} value={p.id}>
-                  {teamLabel(p.name)} ({p.tokens} fichas)
+                  {teamLabel(p.name)} ({p.tokens} {p.tokens === 1 ? 'quesito' : 'quesitos'})
                 </option>
               ))}
             </select>
@@ -56,11 +56,11 @@ export default function ChallengePanel({ match, deck, update, blocked }) {
             disabled={blocked}
             onClick={() => { if (update((s) => addChallenge(s, player.id, position))) challengeDialog.current?.close(); }}
           >
-            Desafiar · 1 ficha
+            Reto · 1 quesito
           </button>
         </div>
       ) : (
-        <p className="hint">No hay más desafíos disponibles.</p>
+        <p className="hint">No hay más retos disponibles.</p>
       )}
       </GameDialog>
     </>

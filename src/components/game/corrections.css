@@ -1,0 +1,18 @@
+.correction-panel {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  gap: .75rem;
+  text-align: left;
+  overflow-wrap: anywhere;
+}
+.correction-panel select { width: 100%; min-width: 0; text-overflow: ellipsis; }
+.correction-panel p { margin: 0; }
+.correction-song { font-weight: 750; }
+.balance-row {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) 44px auto 44px;
+  gap: .5rem;
+  align-items: center;
+}
+.balance-row output { white-space: nowrap; font-variant-numeric: tabular-nums; }
+.balance-row button.secondary { padding: 0; min-height: 44px; font-size: 1.25rem; }

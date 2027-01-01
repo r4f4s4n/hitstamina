@@ -1,3 +1,4 @@
+import Quesito from './Quesito.jsx';
 import { useEffect, useRef } from 'react';
 import { visibleCardCount } from '../../timeline.js';
 import { playerTheme } from '../../playerColors.js';
@@ -37,7 +38,7 @@ export function PlayerStrip({ match }) {
             {visibleCardCount(match, p, i)}
             <small>/{match.goal}</small>
           </strong>
-          <span className="player-tokens">◆ {p.tokens} {p.tokens === 1 ? 'ficha' : 'fichas'}</span>
+          <span className="player-tokens"><Quesito /> {p.tokens} {p.tokens === 1 ? 'quesito' : 'quesitos'}</span>
           <div
             className="player-progress"
             role="progressbar"
