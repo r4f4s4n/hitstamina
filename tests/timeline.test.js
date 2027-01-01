@@ -335,10 +335,10 @@ test('all official catalogue cards have a safe direct YouTube Music association 
   assert.deepEqual(s.decks.map((d) => [d.id, d.name]), [['legacy', 'Legacy'], ['hits', 'Hits'], ['generacion1966', 'Generación 66'], ['king-gizzard', 'King Gizzard']]);
   assert.deepEqual(
     s.decks.map((d) => d.tracks.length),
-    [999, 300, 368, 347],
+    [999, 300, 368, 1185],
   );
   const ids = new Map(s.decks.flatMap((d) => d.tracks.map((t) => [t.id, t])));
-  assert.equal(ids.size, 1331);
+  assert.equal(ids.size, 2167);
   for (const t of ids.values()) assert.ok(playbackLink(t).direct, t.title);
 });
 test('MusicBrainz JSON import recognises credits, original year and explicit streaming links', () => {

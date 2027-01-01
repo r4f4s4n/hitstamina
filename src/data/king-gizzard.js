@@ -1,4 +1,5 @@
 // Track list and attribution in docs/king-gizzard.md. Shared songs retain their original IDs.
+import { universeRows, recordingIds } from './king-universo.js';
 import { catalogTrack, legacyDeck } from './legacy.js';
 
 const band = 'King Gizzard & The Lizard Wizard';
@@ -416,10 +417,12 @@ const influences = [
 const shared = new Map(legacyDeck.tracks.map(t => [t.id, t]));
 export const kingLinks = {};
 function track(row, album = '', credit) {
-  if (typeof row === 'string') return { ...shared.get(row), album };
-  const [year, title, video, artist = credit] = row;
-  const song = catalogTrack([year, title, artist], 'gizz');
-  kingLinks[song.id] = 'https://music.youtube.com/watch?v=' + video;
+  const reused = typeof row === 'string';
+  const [year, title, video, artist = credit, recording] = reused ? [] : row;
+  const song = reused ? shared.get(row) : catalogTrack([year, title, artist], 'gizz');
+  if (!reused) kingLinks[song.id] = 'https://music.youtube.com/watch?v=' + video;
+  const mbid = song.mbid || recording || recordingIds[song.id];
+  if (mbid) return { ...song, album, mbid, musicbrainzUrl: 'https://musicbrainz.org/recording/' + mbid };
   return { ...song, album };
 }
 
@@ -429,5 +432,6 @@ export const kingDeck = {
   tracks: [
     ...albums.flatMap(([album, artist, rows]) => rows.map(row => track(row, album, artist))),
     ...influences.map(row => track(row)),
+    ...universeRows.map(row => track(row)),
   ],
 };

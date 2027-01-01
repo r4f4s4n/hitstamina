@@ -97,7 +97,7 @@ test('global reset is explicit, clears every deck and the current match, and per
   const current = createV3Session(()=>storage).getState();
   assert.equal(current.match,null);
   assert.deepEqual(current.globalHistory,[]);
-  assert.deepEqual(current.decks.map(d=>pending(current,d).length),[999,300,368,347]);
+  assert.deepEqual(current.decks.map(d=>pending(current,d).length),[999,300,368,1185]);
 });
 
 test('corrections retain original and updated identity aliases; unsafe history backups are rejected', () => {

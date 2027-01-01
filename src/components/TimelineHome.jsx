@@ -4,7 +4,7 @@ import { festivalStage } from '../festival.js';
 const descriptions = {
   legacy: 'Todas las décadas.',
   hits: 'Himnos para todos.',
-  'king-gizzard': 'Estudio e influencias.',
+  'king-gizzard': 'Universo musical.',
   generacion1966: 'Clásicos de una generación.',
 };
 
