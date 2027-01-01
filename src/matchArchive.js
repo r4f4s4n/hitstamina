@@ -31,7 +31,7 @@ export function validRecord(r) {
 export function recordFrom(m, deck, now = Date.now()) {
   const sharedIds = m.sharedIds || [];
   const played = new Set(sharedIds);
-  const songs = ['legacy','hits','generacion1966'].includes(deck.id) ? undefined :
+  const songs = ['legacy','hits','generacion1966','king-gizzard'].includes(deck.id) ? undefined :
     deck.tracks.filter(t => played.has(t.id)).map(({id,title,artist,year,youtubeUrl}) => ({id,title,artist,year,youtubeUrl}));
   return {
     id:m.archiveId, title:m.title || '', date:localDay(new Date(m.started || now)),

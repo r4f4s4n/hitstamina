@@ -4,7 +4,7 @@ import { readFileSync } from 'node:fs';
 import { freshV3 } from '../src/v3state.js';
 import { youtubeTrackUrl } from '../src/youtube.js';
 
-const decks = freshV3().decks;
+const decks = freshV3().decks.slice(0, 3); // Original Legacy catalogue and its two subsets.
 const sources = JSON.parse(readFileSync(new URL('../src/data/youtube-link-sources.json', import.meta.url), 'utf8'));
 
 test('default decks agree on shared recordings and their direct sources', () => {
@@ -80,4 +80,23 @@ test('Hits and Generación 66 share 137 recordings and have no duplicates', () =
   assert.equal(hitIds.size, hits.tracks.length);
   assert.equal(generacionIds.size, generacion.tracks.length);
   assert.equal([...hitIds].filter(id => generacionIds.has(id)).length, 137);
+});
+
+test('King Gizzard covers 29 studio albums plus 67 references, with distinct recordings', async () => {
+  const { songAliases } = await import('../src/globalHistory.js');
+  const [legacy,,,king] = freshV3().decks;
+  const counts = new Map();
+  for (const t of king.tracks) {
+    counts.set(t.album, (counts.get(t.album) || 0) + 1);
+    assert.ok(t.artist && t.title && Number.isInteger(t.year));
+    assert.equal(youtubeTrackUrl(t.youtubeUrl), t.youtubeUrl);
+  }
+  assert.equal(counts.get(''), 67);
+  counts.delete('');
+  assert.deepEqual([...counts.values()], [8,8,10,10,14,8,7,2,7,16,2,10,9,10,9,9,11,10,13,21,9,9,12,4,10,12,8,10,12]);
+  const all = [...legacy.tracks,...king.tracks];
+  assert.equal(new Set(all.map(t=>t.youtubeUrl)).size, 1331);
+  assert.equal(new Set(all.map(t=>songAliases(t).find(a=>a.startsWith('song:')))).size, 1331);
+  for (const title of ['Nuclear Fusion','Rattlesnake'])
+    assert.equal(king.tracks.find(t=>t.title===title).year, 2016);
 });

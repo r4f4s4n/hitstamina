@@ -727,7 +727,7 @@ def run_mobile_fit(context,url):
 
 
 def run_stage_identity(context, url, axe_path=None):
-    """Check all three stage identities, including resume after selecting another deck."""
+    """Check all four stage identities, including resume after selecting another deck."""
     page=context.new_page()
     context.route("https://**/*",lambda route: route.abort())
     page.goto(url)
@@ -737,6 +737,7 @@ def run_stage_identity(context, url, axe_path=None):
         ('Legacy','legacy','#7ce4d3'),
         ('Hits','hits','#efaaff'),
         ('Generación 66','generation','#ffc398'),
+        ('King Gizzard','gizzard','#c2f577'),
     ]
     def assert_stage(stage,accent):
         expect(root).to_have_attribute('data-stage',stage)
@@ -764,7 +765,7 @@ def run_stage_identity(context, url, axe_path=None):
             issues=page.evaluate("""async()=>{const r=await axe.run({runOnly:{type:'tag',values:['wcag2a','wcag2aa','wcag21a','wcag21aa','best-practice']}});return r.violations.map(v=>({id:v.id,nodes:v.nodes.map(n=>({target:n.target,reason:n.failureSummary}))}))}""")
             assert not issues,(name,issues)
         # Library selection is contextual, not a change to the running game.
-        other_name,other_stage,other_accent=stage_specs[(index+1)%3]
+        other_name,other_stage,other_accent=stage_specs[(index+1)%len(stage_specs)]
         page.get_by_role('button',name='Mis mazos').click()
         page.locator('.stage-library-deck').filter(has_text=other_name).click()
         assert_stage(other_stage,other_accent)
@@ -814,7 +815,7 @@ def main():
                 try:
                     context=browser.new_context(viewport={'width':412,'height':846},is_mobile=True,has_touch=True,device_scale_factor=2.25)
                     run_stage_identity(context,url,args.axe_path)
-                    print('Stage identity: PASS — Legacy, Hits, Generación 66, library and resume')
+                    print('Stage identity: PASS — Legacy, Hits, Generación 66, King Gizzard, library and resume')
                 finally:browser.close()
         finally:server.shutdown();server.server_close()
 if __name__=='__main__':main()

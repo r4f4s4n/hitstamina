@@ -11,7 +11,10 @@ export function songAliases(track) {
   const aliases = [];
   if (typeof track.id === 'string' && track.id) aliases.push('id:' + track.id);
   const normalize = (s) => normalizeSearch(s ?? '').replace(/[^\p{L}\p{N}]+/gu, '');
-  const artist = normalize(track.artist), title = normalize(track.title);
+  const artist = normalize(track.artist);
+  // Change and Chang’e are distinct recordings by the same band.
+  const title = artist.startsWith('kinggizzard') && /^chang['’]e$/i.test(track.title)
+    ? "chang'e" : normalize(track.title);
   if (artist && title) aliases.push('song:' + JSON.stringify([artist, title]));
   if (/^[a-f0-9]{8}(?:-[a-f0-9]{4}){3}-[a-f0-9]{12}$/i.test(track.mbid || ''))
     aliases.push('mbid:' + track.mbid.toLowerCase());

@@ -11,7 +11,7 @@ shareIndex.forEach((id, i) => {
   if (track) for (const key of songAliases(track)) byAlias.set(key, i);
 });
 const labels = new Map([['h','Historial completo'], ['l','Legacy'], ['g','Generación 66'],
-  ['s','Hits'], ['p','Mazo personal']]);
+  ['k','King Gizzard'], ['s','Hits'], ['p','Mazo personal']]);
 const prefix = '#escuchadas=';
 const video = /^[A-Za-z0-9_-]{11}$/;
 const perLink = 32;
@@ -33,7 +33,7 @@ export function matchGroups(state) {
 
 export function shareLinks(state, full, href) {
   const groups = full ? historyForState(state) : matchGroups(state);
-  const kind = full ? 'h' : new Map([['legacy','l'],['hits','s'],['generacion1966','g']]).get(state.match?.deckId) || 'p';
+  const kind = full ? 'h' : new Map([['legacy','l'],['king-gizzard','k'],['hits','s'],['generacion1966','g']]).get(state.match?.deckId) || 'p';
   const bits = new Uint8Array(bytes), others = new Set();
   let omitted = 0, count = 0;
   for (const group of groups) {

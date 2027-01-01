@@ -20,6 +20,7 @@ export function festivalStage(deckId) {
   switch (deckId) {
     case 'legacy': return 'legacy';
     case 'hits': return 'hits';
+    case 'king-gizzard': return 'gizzard';
     case 'generacion1966': return 'generation';
     default: return 'custom';
   }

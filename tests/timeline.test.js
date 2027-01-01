@@ -332,13 +332,13 @@ test('personal import, direct-only draw, history reset and stored link survive',
 
 test('all official catalogue cards have a safe direct YouTube Music association and stable IDs', () => {
   const s = freshV3();
-  assert.deepEqual(s.decks.map((d) => [d.id, d.name]), [['legacy', 'Legacy'], ['hits', 'Hits'], ['generacion1966', 'Generación 66']]);
+  assert.deepEqual(s.decks.map((d) => [d.id, d.name]), [['legacy', 'Legacy'], ['hits', 'Hits'], ['generacion1966', 'Generación 66'], ['king-gizzard', 'King Gizzard']]);
   assert.deepEqual(
     s.decks.map((d) => d.tracks.length),
-    [999, 300, 368],
+    [999, 300, 368, 347],
   );
   const ids = new Map(s.decks.flatMap((d) => d.tracks.map((t) => [t.id, t])));
-  assert.equal(ids.size, 999);
+  assert.equal(ids.size, 1331);
   for (const t of ids.values()) assert.ok(playbackLink(t).direct, t.title);
 });
 test('MusicBrainz JSON import recognises credits, original year and explicit streaming links', () => {

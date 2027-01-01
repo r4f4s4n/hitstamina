@@ -576,3 +576,43 @@
   outline: 3px solid var(--ink);
   outline-offset: -5px;
 }
+
+.timeline-app[data-stage="gizzard"],.timeline-app [data-deck-stage="gizzard"] {
+  --stage-a: #c2f577;
+  --stage-b: #eb99ff;
+}
+
+.timeline-app[data-stage] .poster-gizzard i {
+  border-radius: 80% 0;
+  transform: rotate(45deg);
+  background: radial-gradient(circle,#091820 17%,#c2f577 19% 34%,#13262c 36% 45%,#eb99ff 47%);
+  box-shadow: 0 0 0 3px #162733,0 0 0 4px #c2f577;
+}
+
+.timeline-app[data-stage] .poster-gizzard i::after {
+  display: none;
+}
+
+.timeline-app[data-stage="gizzard"] .opening-card-back {
+  --era-print: repeating-radial-gradient(ellipse at 30% 65%,#202744 0 3px,transparent 4px 10px);
+}
+
+@media (max-height: 760px) {
+  .timeline-app[data-stage] .wizard-deck .deck-description {
+    display: none;
+  }
+  .timeline-app[data-stage] .wizard-deck[data-deck-stage] {
+    padding-block: 6px;
+    min-height: 64px;
+  }
+}
+
+@media (min-height: 761px) and (max-height: 920px) {
+  .timeline-app[data-stage] .wizard-deck[data-deck-stage] {
+    padding-block: 8px;
+  }
+  .timeline-app[data-stage] .wizard-deck .deck-description {
+    line-height: 1.15;
+    text-wrap: balance;
+  }
+}

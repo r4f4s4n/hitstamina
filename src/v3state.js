@@ -11,7 +11,8 @@ import { record, text } from './stateShape.js';
 import { normalizedTrack } from './trackImport.js';
 import { recoverMatch } from './matchRecovery.js';
 import { parseBackup as parseV2Backup } from './backup.js';
-import { youtubeLinks } from './data/youtube-links.js';
+import { kingDeck, kingLinks } from './data/king-gizzard.js';
+import { youtubeLinks as baseLinks } from './data/youtube-links.js';
 import { globalKeys, historyForState, songIsUsed, rememberSong, normalizeGlobalHistory, validGlobalHistory, mergeDeckHistory } from './globalHistory.js';
 
 export { validateImport } from './trackImport.js';
@@ -28,7 +29,8 @@ const corrections = {
     musicbrainzUrl: 'https://musicbrainz.org/release/3b0bdf81-20e7-4998-ab41-dfb4ebbf2a7d/disc/1',
   },
 };
-const official = [legacyDeck, hitsDeck, generacionDeck].map((d) => ({
+const youtubeLinks = { ...baseLinks, ...kingLinks };
+const official = [legacyDeck, hitsDeck, generacionDeck, kingDeck].map((d) => ({
   ...d,
   tracks: d.tracks.map((t) => ({
     ...t,

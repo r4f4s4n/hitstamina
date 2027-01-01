@@ -146,7 +146,7 @@ export function mergeRecords(state, incoming, replace, includeSongs) {
   let added=0;
   if (includeSongs) {
     const tracks=new Map();
-    const official=new Map(state.decks.find(d=>d.id==='legacy').tracks.map(t=>[t.id,t]));
+    const official=new Map(state.decks.filter(d=>d.id==='legacy'||d.id==='king-gizzard').flatMap(d=>d.tracks).map(t=>[t.id,t]));
     for (const r of [...fresh,...updates.values(),...same]) {
       const songs=r.songs ? new Map(r.songs.map(t=>[t.id,t])) : official;
       for (const id of r.sharedIds) {
