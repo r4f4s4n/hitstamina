@@ -1,3 +1,4 @@
+import { MemberField } from './Members.jsx';
 import { useRef, useState } from 'react';
 import { pending, MODES } from '../timeline.js';
 import { PLAYER_COLORS, playerColor, playerTheme, assignPlayerColors } from '../playerColors.js';
@@ -110,12 +111,12 @@ export default function TimelineSetup({ state, onStart, onBack, blocked, draft, 
   function start() {
     try {
       setError('');
-      onStart(deck, { coop, coopName, coopColor, players, tokens, goal });
+      onStart(deck, { coopMembers:draft.coopMembers, coop, coopName, coopColor, players, tokens, goal });
     } catch (e) {
       setError(e.message);
     }
   }
-  const visiblePlayers = coop ? [{ name: coopName, color: coopColor, mode: 'coop' }] : players;
+  const visiblePlayers = coop ? [{ name: coopName, color: coopColor, members:draft.coopMembers, mode: 'coop' }] : players;
   const edited = editing === null ? null : visiblePlayers[editing];
   function edit(i) {
     setEditing(i);
@@ -146,7 +147,7 @@ export default function TimelineSetup({ state, onStart, onBack, blocked, draft, 
             <button type="button" className="team-edit" onClick={() => edit(i)}>
               <span className="team-tile-number" aria-hidden="true">{i + 1}</span>
               <span className="team-tile-copy"><strong className="team-setup-title">{teamLabel(p.name)}</strong>
-                <small>{MODES[p.mode]} · {playerColor(p.color).label}</small></span>
+                <small>{MODES[p.mode]} · {playerColor(p.color).label}{p.members?.length ? ' · '+p.members.length+' pers.' : ''}</small></span>
               <span className="team-edit-label">Editar ›</span>
             </button>
             {!coop && players.length > 2 && <button className="team-remove secondary" aria-label={'Quitar equipo ' + (i + 1)}
@@ -181,6 +182,8 @@ export default function TimelineSetup({ state, onStart, onBack, blocked, draft, 
           </label>}
           <ColorPicker value={edited.color} onChange={(color) => editPlayer({ color })}
             unavailable={coop ? [] : players.filter((_, j) => editing !== j).map((p) => p.color)} label={'Color del equipo ' + (editing + 1)} />
+          <MemberField key={editing} player={edited} archive={state.archive}
+            change={members=>coop ? change({coopMembers:members}) : player(editing,{members})} />
           <button className="primary wide" onClick={() => editDialog.current?.close()}>Listo</button>
         </div>}
       </GameDialog>

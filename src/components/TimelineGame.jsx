@@ -1,3 +1,5 @@
+import { FinishMembers } from './Members.jsx';
+import { namesOf } from '../matchArchive.js';
 import { ShareHistory } from './ShareHistory.jsx';
 import Quesito from './game/Quesito.jsx';
 import Corrections from './game/Corrections.jsx';
@@ -17,7 +19,7 @@ import Knowledge from './game/Knowledge.jsx';
 import GameToolbar from './game/GameToolbar.jsx';
 import WarmupRound from './game/WarmupRound.jsx';
 
-export default function TimelineGame({ state, update, blocked, onLibrary, onSetup }) {
+export default function TimelineGame({ state, update, blocked, onLibrary, onSetup, onArchive }) {
   const match = state.match,
     deck = deckFor(state),
     player = activePlayer(match),
@@ -65,11 +67,14 @@ export default function TimelineGame({ state, update, blocked, onLibrary, onSetu
               : 'Las canciones utilizadas quedan guardadas.'}
           </p>
           <PlayerStrip match={match} />
+          {match.players.map(p=>namesOf(p).length ? <p className="roster-note" key={p.id}>{p.name} · {namesOf(p).join(', ')}</p> : null)}
+          {match.archiveId && <FinishMembers {...{state,update,blocked}} />}
           <ShareHistory state={state} blocked={blocked} />
           <Corrections {...{ match, deck, update, blocked }} />
           <button className="primary large wide" disabled={blocked} onClick={onSetup}>
             Nueva partida
           </button>
+          <button className="secondary wide" onClick={onArchive}>Histórico</button>
           <button className="secondary large wide" onClick={onLibrary}>
             Mis mazos
           </button>

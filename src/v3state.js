@@ -1,3 +1,4 @@
+import { validRecord } from './matchArchive.js';
 import {
   legacyDeck,
   hitsDeck,
@@ -37,7 +38,7 @@ const official = [legacyDeck, hitsDeck, generacionDeck].map((d) => ({
 }));
 export const isOfficial = (id) => official.some((d) => d.id === id);
 export function freshV3() {
-  return { version: 3, decks: official, selectedId: 'hits', history: {}, globalHistory: [], match: null, links: {} };
+  return { version: 3, decks: official, selectedId: 'hits', history: {}, globalHistory: [], archive: [], match: null, links: {} };
 }
 const uuid = () =>
   globalThis.crypto?.randomUUID?.() ||
@@ -161,6 +162,7 @@ export function normalizeV3(raw) {
       if (used.length) state.history[d.id] = used;
     }
   }
+  if (Array.isArray(raw.archive)) state.archive = raw.archive.filter(validRecord);
   const recovered = recoverMatch(raw.match, state.decks, state.history);
   if (recovered) {
     state.match = recovered.match;
@@ -186,6 +188,7 @@ export function snapshot(state) {
     decks: state.decks.filter((d) => !isOfficial(d.id)),
     selectedId: state.selectedId,
     history: state.history,
+    archive: state.archive || [],
     globalHistory: historyForState(state),
     links: state.links,
     match: state.match,
@@ -213,6 +216,7 @@ export function importV3(raw) {
     obj.state?.version !== 3 ||
     !Array.isArray(obj.state.decks) ||
     !record(obj.state.history) ||
+    (obj.state.archive !== undefined && (!Array.isArray(obj.state.archive) || !obj.state.archive.every(validRecord))) ||
     (obj.state.globalHistory !== undefined && !validGlobalHistory(obj.state.globalHistory)) ||
     !record(obj.state.links) ||
     !('match' in obj.state)

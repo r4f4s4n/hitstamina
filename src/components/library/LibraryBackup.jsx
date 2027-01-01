@@ -25,7 +25,7 @@ export default function LibraryBackup({ state, update, blocked, onError, onResto
       <span className="eyebrow">TUS DATOS</span>
       <h2>Copia de seguridad</h2>
       <p>
-        Guarda mazos propios, enlaces, historial y partida. También puede importar una copia de la
+        Guarda mazos propios, enlaces, historial, partidas e integrantes. También puede importar una copia de la
         versión 2.0 y conservar los mazos e historial.
       </p>
       <div className="row wrap">

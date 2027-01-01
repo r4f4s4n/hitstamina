@@ -7,12 +7,13 @@ const descriptions = {
   generacion1966: 'La banda sonora de una generación.',
 };
 
-export default function TimelineHome({ state, onSelect, onNext, onResume, blocked }) {
+export default function TimelineHome({ state, onSelect, onNext, onResume, onArchive, blocked }) {
   const selected = state.decks.find((d) => d.id === state.selectedId) || state.decks[0];
   const canResume = Boolean(state.match && state.match.phase !== 'finished');
   return (
     <main className="shell wizard-shell home-step" id="main-content" tabIndex={-1}>
       <div className="wizard-heading">
+        <button className="secondary archive-access" onClick={onArchive}>Histórico</button>
         <span className="eyebrow">01 / 02 · CARTEL DEL FESTIVAL</span>
         <h1 id="screen-heading" tabIndex={-1}>¿Qué escuchamos<span className="accent">?</span></h1>
         <p>Un festival de todas las épocas. Elige vuestro mazo.</p>

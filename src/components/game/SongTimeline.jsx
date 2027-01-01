@@ -1,3 +1,4 @@
+import { namesOf } from '../../matchArchive.js';
 import { activePlayer, byId } from '../../timeline.js';
 import { playerTheme } from '../../playerColors.js';
 import { teamLabel } from '../../teamNames.js';
@@ -66,6 +67,7 @@ export function OtherTimelines({ match, deck }) {
             <summary>
               {teamLabel(p.name)} · {p.cards.length} cartas
             </summary>
+            {namesOf(p).length > 0 && <p className="roster-note">{namesOf(p).join(', ')}</p>}
             <div className="known-row">
               {p.cards.map((id) => (
                 <KnownCard key={id} track={byId(deck, id)} />

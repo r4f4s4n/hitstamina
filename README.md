@@ -21,6 +21,16 @@ Juego musical cronológico por equipos, diseñado para smartphone, de uso person
 
 Desde Opciones, antes de colocar o tras resolver, y desde el resultado final, se pueden reasignar cartas resueltas o canjeadas y ajustar quesitos por separado. La carta inicial queda fija. El registro empieza al instalar esta versión y se guarda con la partida. Deshacer devuelve la última canción resuelta al equipo original para repetir la colocación y los retos. Restaura los saldos previos, mantiene el historial de escucha y deja la siguiente carta en el mazo. Un salto o canje posterior cierra esa posibilidad.
 
+## Histórico de partidas
+
+En Inicio → Histórico se conservan resultados locales, con edición de integrantes y nombre de la partida, estadísticas de equipo y revancha. Se puede registrar una partida anterior manualmente. El resultado se actualiza al corregir una victoria y se retira si se reabre el juego. Reiniciar canciones no elimina partidas. La copia de datos incluye nombres y resultados, el enlace para compartir canciones no.
+
+Los nombres son opcionales. Se pueden introducir separados por comas al editar un equipo, al finalizar o en el histórico. El ranking usa el nombre normalizado y solo cuenta partidas competitivas con ganador. Usa nombres distintos para dos personas que se llamen igual. Los tiempos incluyen descansos. Las estadísticas de turnos miden decisiones registradas, sin deducir autoría individual.
+
+### Recuperación local de Nochevieja
+
+Abre la aplicación con el fragmento `#recuperar` en el mismo perfil que utilizaste para jugar. La vista no modifica datos hasta que se confirma. Compara el historial antiguo de Generación 66 con el reparto y el montón. El límite entre partidas es una estimación que exige confirmar que se jugaron exactamente dos partidas sin cambios de cartas iniciales. Sin evidencia suficiente, permite guardar solo el último marcador y las cartas conservadas. La recuperación añade la sección de histórico sin sustituir el resto del almacenamiento. El parche no puede acceder a perfiles distintos ni recuperar datos borrados.
+
 ## Compartir canciones
 
 Al finalizar una partida nueva, pulsa **Compartir partida** antes de iniciar la siguiente. Enseña el QR para que lo lean con la cámara o envía el enlace por WhatsApp. En **Mis mazos → Compartir canciones** se puede compartir el historial completo, que también incluye partidas antiguas. Si el enlace se abre en un navegador distinto, pégalo en la instalación que usas para jugar y pulsa **Revisar enlace**.

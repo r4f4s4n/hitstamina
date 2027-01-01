@@ -1,3 +1,4 @@
+import { captureFinish } from './matchArchive.js';
 import { V3_KEY, OLD_KEY, normalizeV3, migrateV2, freshV3, snapshot } from './v3state.js';
 export function createV3Session(provider) {
   let raw = null,
@@ -24,13 +25,15 @@ export function createV3Session(provider) {
       return false;
     }
   }
-  function update(action, { requireSaved = false } = {}) {
+  function update(action, { requireSaved = false, recovery = false } = {}) {
     if (conflict()) return { status: 'conflict', state, dirty };
-    const next = typeof action === 'function' ? action(state) : action;
+    const next = typeof action === 'function' ? captureFinish(state, action(state)) : action;
     if (next === state && !dirty) return { status: 'saved', state, dirty };
     try {
       const storage = provider(),
-        encoded = JSON.stringify(snapshot(next));
+        encoded = JSON.stringify(recovery
+          ? { ...JSON.parse(raw), archive:next.archive }
+          : snapshot(next));
       if (storage.getItem(V3_KEY) !== raw) return { status: 'conflict', state, dirty };
       storage.setItem(V3_KEY, encoded);
       raw = encoded;
