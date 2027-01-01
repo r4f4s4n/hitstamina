@@ -606,3 +606,13 @@
     min-height: 64px;
   }
 }
+
+@media (min-height: 761px) and (max-height: 920px) {
+  .timeline-app[data-stage] .wizard-deck[data-deck-stage] {
+    padding-block: 8px;
+  }
+  .timeline-app[data-stage] .wizard-deck .deck-description {
+    line-height: 1.15;
+    text-wrap: balance;
+  }
+}

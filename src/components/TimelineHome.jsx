@@ -2,10 +2,10 @@ import { pending } from '../timeline.js';
 import { festivalStage } from '../festival.js';
 
 const descriptions = {
-  legacy: 'Un viaje musical por todas las décadas.',
-  hits: 'Los grandes himnos que todos conocen.',
-  'king-gizzard': 'Discografía de estudio e influencias.',
-  generacion1966: 'La banda sonora de una generación.',
+  legacy: 'Todas las décadas.',
+  hits: 'Himnos para todos.',
+  'king-gizzard': 'Estudio e influencias.',
+  generacion1966: 'Clásicos de una generación.',
 };
 
 export default function TimelineHome({ state, onSelect, onNext, onResume, onArchive, blocked }) {
