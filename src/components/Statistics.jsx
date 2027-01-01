@@ -1,12 +1,12 @@
+import { archiveStats, elapsed } from '../archiveStats.js';
+export { elapsed };
 import GameDialog from './GameDialog.jsx';
 import { normalizeSearch } from '../searchText.js';
 import { useRef, useState } from 'react';
-import { rankPeople, filteredRanking, performance } from '../matchArchive.js';
+import { rankPeople, filteredRanking } from '../matchArchive.js';
 
 const top = map => [...map.values()].sort((a,b)=>b.count-a.count)[0];
 const pct = (a,b) => b ? Math.round(100*a/b)+' %' : '—';
-const sum = list => list.reduce((n,x)=>n+x,0);
-export const elapsed = r => r.started && r.ended ? Math.max(0, r.ended-r.started) : 0;
 export const duration = ms => ms < 60000 ? '< 1 min' : Math.floor(ms/60000)+' min';
 
 function PlayerPicker({names,selected,apply}) {
@@ -90,39 +90,80 @@ export function Ranking({records,filter,setFilter}) {
   </section>;
 }
 
-export function Stats({records}) {
-  const events = records.flatMap(r=>r.events || []);
-  const s = performance(events);
-  const decks = new Map(), decades = new Map();
-  for (const r of records) decks.set(r.deckName,{name:r.deckName,count:(decks.get(r.deckName)?.count||0)+1});
-  for (const e of events.filter(e=>e.type==='turn' && Number.isInteger(e.year))) {
-    const decade = Math.floor(e.year/10)*10;
-    const d = decades.get(decade)||{n:0,hits:0};
-    d.n++; if(e.correct)d.hits++;
-    decades.set(decade,d);
-  }
-  const timed = records.filter(r=>r.started && r.ended).sort((a,b)=>elapsed(b)-elapsed(a));
-  const margin = r => {
-    const scores = r.players.map(t=>t.score).sort((a,b)=>b-a);
-    return scores[0]-scores[1];
-  };
-  const closest = records.filter(r=>r.winner && r.players.length>1).sort((a,b)=>margin(a)-margin(b))[0];
-  return <section className="panel">
-    <h2>Estadísticas</h2>
-    <div className="stat-trio">
-      <div><strong>{records.length}</strong>Partidas</div>
-      <div><strong>{sum(records.map(r=>r.sharedIds.length))}</strong>Canciones</div>
-      <div><strong>{decks.size}</strong>Mazos</div>
-    </div>
-    {top(decks) && <p>Mazo más jugado · {top(decks).name} ({top(decks).count})</p>}
-    {!!timed.length && <><p>Tiempo acumulado · {duration(sum(timed.map(elapsed)))} en {timed.length} partidas con reloj</p>
-      <p>Más larga · {timed[0].title || timed[0].deckName} · {duration(elapsed(timed[0]))}</p></>}
-    {closest && <p>Victoria más ajustada · {closest.title || closest.deckName} · diferencia de {margin(closest)} cartas</p>}
-    <h3>Turnos registrados</h3>
-    <p>Cronología · {s.correct}/{s.turns} · {pct(s.correct,s.turns)}</p>
-    <p>Retos ganados · {s.stolen}/{s.challenges} · {pct(s.stolen,s.challenges)}</p>
-    {[...decades].sort((a,b)=>b[1].hits/b[1].n-a[1].hits/a[1].n).map(([year,d])=>
-      <p key={year}>Década de {year} · {d.hits}/{d.n} · {pct(d.hits,d.n)}</p>)}
-    <p className="hint">El tiempo incluye pausas. Los resultados manuales y recuperados no aportan datos de turnos.</p>
-  </section>;
+function Metric({label,value}) {
+  return <div><strong>{value}</strong>{label}</div>;
+}
+
+function Bar({label,n,total,color}) {
+  return <div className="stat-bar" style={{'--tone':color}}>
+    <div><strong>{label}</strong><span>{n}/{total} · {pct(n,total)}</span></div>
+    <div aria-hidden="true"><span style={{width:total?n/total*100+'%':'0%'}}/></div>
+  </div>;
+}
+
+export function Stats({records,decks}) {
+  const [id,select]=useState('');
+  const [accuracy,toggle]=useState(false);
+  const all=archiveStats(records,decks);
+  if (!all.total) return <section className="panel"><h2>Estadísticas</h2><p>Termina una partida o registra una anterior para ver tus estadísticas.</p></section>;
+  const a=id?archiveStats(records.filter(r=>r.deckId===id),decks):all;
+  const s=a.play;
+  const title=r=>(r.title || r.deckName)+' · '+r.date.split('-').reverse().join('/');
+  return <div className="stats-view">
+    <section className="panel">
+      <h2>Estadísticas</h2>
+      <select aria-label="Filtrar por mazo" value={id} onChange={e=>{select(e.target.value);toggle(false);}}>
+        <option value="">Todos los mazos</option>
+        {all.usage.map(d=><option key={d.id} value={d.id}>{d.name}</option>)}
+      </select>
+      <div className="stat-trio">
+        <Metric label="Partidas" value={a.total}/><Metric label="Canciones" value={a.songs}/><Metric label="Cartas" value={a.cards}/>
+        <Metric label="Con ganador" value={a.wins}/><Metric label="Jugadores" value={a.people || '—'}/><Metric label="Mazos" value={a.usage.length}/>
+      </div>
+      <p className="hint">Se cuentan las cartas finales y los jugadores con nombre. Hay listas en {a.withList} de {a.total} partidas. Si una canción se repite en otra partida, vuelve a contar.</p>
+    </section>
+    {!!a.decades.length && <section className="panel">
+      <h2>Décadas</h2>
+      {!!a.dated && a.decades.some(d=>d.turns) && <div className="music-sort">
+        <button className="secondary" aria-pressed={!accuracy} onClick={()=>toggle(false)}>Canciones</button>
+        <button className="secondary" aria-pressed={accuracy} onClick={()=>toggle(true)}>Aciertos</button>
+      </div>}
+      {a.decades.map(d=>accuracy || !a.dated ?
+        d.turns>0 && <Bar key={d.year} label={d.year} n={d.hits} total={d.turns} color="#7cdebe"/> :
+        d.songs>0 && <Bar key={d.year} label={d.year} n={d.songs} total={a.dated} color="#ceb0ff"/>)}
+      <p className="hint">{accuracy || !a.dated?'Aciertos de cronología sobre turnos registrados en cada década.':
+        'Distribución de las '+a.dated+' canciones con año disponible.'}</p>
+    </section>}
+    <section className="panel">
+      <h2>Cómo jugáis</h2>
+      {a.logged ? <>
+        {s.turns>0 && <div className="hit-summary">
+          <div className="hit-ring" style={{'--hits':100*s.correct/s.turns+'%'}}><strong>{pct(s.correct,s.turns)}</strong></div>
+          <div><strong>Cronología</strong><p>{s.correct} aciertos · {s.turns-s.correct} fallos</p><p>{s.turns} turnos</p></div>
+        </div>}
+        {s.answers>0 && <Bar label="Artista y título" n={s.known} total={s.answers} color="#f4cf77"/>}
+        {s.challenges>0 && <Bar label="Retos ganados" n={s.stolen} total={s.challenges} color="#80bcff"/>}
+        <div className="stat-trio">
+          <Metric label="Retos" value={s.challenges}/><Metric label="Saltos" value={a.skips}/><Metric label="Canjes" value={s.purchased}/>
+        </div>
+        <p>🧀 Quesitos · {s.earned} ganados · {s.spent} gastados o perdidos</p>
+        <p className="hint">Datos de juego en {a.logged} de {a.total} partidas. Los ajustes manuales de quesitos se excluyen.</p>
+      </> : <p className="hint">Sin turnos registrados. Las partidas recuperadas o anotadas a mano solo aportan sus datos disponibles.</p>}
+    </section>
+    {!id && <section className="panel">
+      <h2>Partidas por mazo</h2>
+      {a.usage.map(d=><Bar key={d.id} label={d.name} n={d.count} total={a.total} color="#7ad9ca"/>)}
+    </section>}
+    {!!(a.longest || a.closest) && <section className="panel">
+      <h2>Tiempo y resultados</h2>
+      {a.longest && <>
+        <p><strong>{duration(a.time)}</strong> en total · {duration(a.time/a.timed)} de media</p>
+        <p className="hint">Partidas con reloj · {a.timed}. El tiempo incluye pausas.</p>
+        <h3>Partida más larga · {duration(elapsed(a.longest))}</h3>
+        <p>{title(a.longest)}</p>
+      </>}
+      {a.closest && <><h3>Victoria más ajustada</h3><p>{title(a.closest)}</p>
+        <p>{a.margin} {a.margin===1?'carta':'cartas'} de diferencia</p></>}
+    </section>}
+  </div>;
 }

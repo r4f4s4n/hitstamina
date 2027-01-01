@@ -33,6 +33,10 @@ En **Ranking → Filtrar jugadores**, selecciona los nombres para comparar solo 
 
 Abre la aplicación con el fragmento `#recuperar` en el mismo perfil que utilizaste para jugar. La vista no modifica datos hasta que se confirma. Compara el historial antiguo de Generación 66 con el reparto y el montón. El límite entre partidas es una estimación que exige confirmar que se jugaron exactamente dos partidas sin cambios de cartas iniciales. Sin evidencia suficiente, permite guardar solo el último marcador y las cartas conservadas. La recuperación añade la sección de histórico sin sustituir el resto del almacenamiento. El parche no puede acceder a perfiles distintos ni recuperar datos borrados.
 
+En **Detalles y opciones → Canciones** puedes buscar por artista, título o año, ordenar por fecha de publicación y abrir el enlace disponible en YouTube Music. La posición corresponde a la lista guardada, que puede ser parcial o estimada en partidas recuperadas.
+
+En **Estadísticas** puedes filtrar por mazo. La distribución musical incluye las cartas utilizadas con año conocido. Los aciertos por década solo consideran los turnos con año registrado. Las medias de duración usan las partidas con reloj.
+
 ## Compartir partidas
 
 En **Histórico → Partidas**, elige **Compartir histórico completo**, **Seleccionar partidas** o **Compartir partida completa** en el resultado concreto. Esta última opción también aparece al terminar. El envío contiene nombres, resultados, estadísticas y canciones de las partidas seleccionadas. Cualquiera que tenga el enlace, QR o archivo puede leerlos. No incluye el resto del mazo ni permite continuar la partida.
