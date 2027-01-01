@@ -18,3 +18,4 @@ import './festival.css';
 import './stages.css';
 import './actions.css';
 import './night.css';
+import './karaoke.css';

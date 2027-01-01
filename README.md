@@ -21,6 +21,12 @@ Juego musical cronológico por equipos, diseñado para smartphone, de uso person
 
 Desde Opciones, antes de colocar o tras resolver, y desde el resultado final, se pueden reasignar cartas resueltas o canjeadas y ajustar quesitos por separado. La carta inicial queda fija. El registro empieza al instalar esta versión y se guarda con la partida. Deshacer devuelve la última canción resuelta al equipo original para repetir la colocación y los retos. Restaura los saldos previos, mantiene el historial de escucha y deja la siguiente carta en el mazo. Un salto o canje posterior cierra esa posibilidad.
 
+## Karaoke a ciegas
+
+El micrófono del panel de reproducción abre la letra. El QR con nota musical abre una vista independiente en otro navegador. Cada móvil controla la letra con las flechas. Si hay tiempos, ▶ inicia un reloj local que se puede pausar o ajustar por frases. No hay acceso al micrófono, sincronización entre móviles ni control de YouTube Music.
+
+Solo al solicitar karaoke, el navegador consulta [LRCLIB](https://lrclib.net/docs) por título y artista. Se requiere conexión. Se exige coincidencia normalizada de ambos y se ocultan sus palabras y cifras de cuatro dígitos en la letra. Puede haber pistas indirectas o diferencias de versión. El QR contiene el identificador público de la letra, sin datos de la partida. Ocultar la respuesta en pantalla no impide averiguarla inspeccionando las peticiones. La letra no se guarda en el histórico ni se incluye en exportaciones.
+
 ## Histórico de partidas
 
 En Inicio → Histórico se conservan resultados locales, con edición de integrantes y nombre de la partida, estadísticas de equipo y revancha. Se puede registrar una partida anterior manualmente. El resultado se actualiza al corregir una victoria y se retira si se reabre el juego. Reiniciar canciones no elimina partidas. La copia de datos incluye nombres y resultados, el enlace para compartir canciones no.

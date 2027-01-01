@@ -1,0 +1,35 @@
+.timeline-app.in-game .music-heading { gap:6px; }
+.sing-icons { display:flex; gap:6px; margin-left:auto; }
+.timeline-app.in-game .music-heading .sing-icons button {
+  padding:0; width:39px; min-height:32px; height:32px; display:grid; place-items:center;
+  border-radius:10px; color:#ffde94; background:#0a232e; border:1px solid #53707c;
+  box-shadow:none;
+}
+.sing-icons svg { width:21px; height:21px; fill:none; stroke:currentColor; stroke-width:1.9; stroke-linecap:round; stroke-linejoin:round; }
+@media (max-width:380px) {
+  .timeline-app.in-game .music-heading .mini-record { display:none; }
+  .timeline-app.in-game .timeline-shell .music-heading h2 { font-size:15px; }
+}
+.sing-guest,.timeline-app .game-dialog:has(.sing-stage) {
+  background:radial-gradient(ellipse at top right,#38234a,transparent 58%),linear-gradient(150deg,#12383c,#08151f 76%);
+  color:#f4fafb;
+}
+.sing-guest { display:grid; align-content:center; text-align:center; min-height:100dvh; padding:16px; }
+.sing-guest h1 { margin:0 0 24px; font-size:clamp(20px,4vw,36px); }
+.sing-stage { width:min(100%,760px); margin:auto; text-align:center; padding-top:10px; overflow-wrap:anywhere; }
+.sing-body,.sing-invite { display:grid; grid-template-columns:minmax(0,1fr); justify-items:center; gap:15px; margin-bottom:15px; }
+.sing-invite img { width:min(100%,310px,48dvh); border-radius:14px; }
+.sing-invite p { margin:0; line-height:1.5; }
+.sing-stage small { color:#bcd3dc; font-size:13px; }
+.sing-meter { width:100%; height:4px; background:#ffffff23; border-radius:10px; }
+.sing-meter span { display:block; height:100%; border-radius:inherit; background:linear-gradient(90deg,#ff80d1,#ffdb77); }
+.sing-lines { display:grid; gap:18px; width:100%; line-height:1.27; font-size:clamp(16px,4vw,26px); }
+.sing-stage .sing-lines p { margin:0; min-height:2.5em; color:#acbfd0; display:grid; align-items:center; }
+.sing-lines strong { font-size:clamp(23px,6vw,46px); color:#ffde86; text-wrap:balance; letter-spacing:-.02em; }
+.sing-controls { display:flex; gap:8px; }
+.sing-stage .sing-controls button,.timeline-app .sing-stage .sing-controls button {
+  width:clamp(44px,13vw,60px); min-height:46px; padding:0; border-radius:14px; font-size:22px;
+  color:#fff; background:#1b3946; border:1px solid #577987; box-shadow:none;
+}
+.sing-stage .sing-controls button.primary,.timeline-app .sing-stage .sing-controls button.primary { background:#ffde86; color:#101e28; }
+.sing-guest .sing-invite button { padding:12px; border-radius:14px; }
