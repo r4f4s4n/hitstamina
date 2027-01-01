@@ -1,6 +1,6 @@
 import { ShareHistory, PasteShare } from './ShareHistory.jsx';
 import { useRef, useState } from 'react';
-import { pending, clearHistory, matchReferencesTrack } from '../timeline.js';
+import { pending, resetDeck, clearHistory, matchReferencesTrack } from '../timeline.js';
 import { usedForDeck, historyForState } from '../globalHistory.js';
 import {
   isOfficial,
@@ -197,6 +197,19 @@ export default function TimelineLibrary({ state, update, blocked, onBack }) {
             onClick={() => setExpanded(!expanded)}
           >
             {expanded ? 'Ocultar canciones' : 'Ver canciones'}
+          </button>
+          <button
+            className="secondary"
+            disabled={blocked || !used.size}
+            onClick={() => {
+              const warning = state.match?.deckId === deck.id
+                ? ' Se cerrará la partida guardada de este mazo.' : '';
+              if (window.confirm(
+                `¿Reiniciar «${deck.name}»? Todas sus canciones volverán a estar disponibles solo en este mazo. Se conservarán el histórico y las estadísticas.${warning}`,
+              )) apply(s => resetDeck(s, deck.id), `Mazo reiniciado · ${deck.name}`);
+            }}
+          >
+            Reiniciar este mazo
           </button>
           <button
             className="secondary"

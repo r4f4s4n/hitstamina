@@ -26,6 +26,7 @@ export function deleteCustomDeck(state, deckId) {
   customDeck(state, deckId);
   return {
     ...state,
+    replays: Object.fromEntries(Object.entries(state.replays || {}).filter(([id]) => id !== deckId)),
     history: Object.fromEntries(Object.entries(state.history).filter(([id]) => id !== deckId)),
     match: state.match?.deckId === deckId ? null : state.match,
     decks: state.decks.filter((deck) => deck.id !== deckId),
@@ -48,11 +49,17 @@ export function removeCustomTrack(state, deckId, trackId, { allowClose = false }
   const closesMatch = matchReferencesTrack(state.match, deckId, trackId);
   if (closesMatch && !allowClose)
     throw Error('Este cambio requiere cerrar la partida guardada');
+  const replays = { ...state.replays };
+  if (replays[deckId]) {
+    replays[deckId] = replays[deckId].filter(id => id !== trackId);
+    if (!replays[deckId].length) delete replays[deckId];
+  }
   return {
     ...replaceDeck(state, deckId, (d) => ({
       ...d,
       tracks: d.tracks.filter((track) => track.id !== trackId),
     })),
+    replays,
     match: closesMatch ? null : state.match,
     history: {
       ...state.history,

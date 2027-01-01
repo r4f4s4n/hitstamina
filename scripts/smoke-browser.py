@@ -471,6 +471,17 @@ def run_game(context,url,tracks,server,axe_path=None,qr_path=None):
     assert downloaded.value.suggested_filename=='hitstamina-3-copia.json'
     payload=json.loads(downloaded.value.path().read_text())
     assert payload['state']['match']['current']==next_state['match']['current']
+    local_reset=page.get_by_role('button',name='Reiniciar este mazo',exact=True)
+    page.once('dialog',lambda d:d.dismiss())
+    local_reset.click()
+    assert saved(page)==payload['state']
+    page.once('dialog',lambda d:d.accept())
+    local_reset.click()
+    expect(local_reset).to_be_disabled()
+    expect(page.locator('.stage-library-deck').filter(has_text='Hits')).to_contain_text('300 pendientes')
+    expect(page.locator('.stage-library-deck').filter(has_text='Legacy')).to_contain_text(f'{999-used_count} pendientes')
+    assert saved(page)['globalHistory']==payload['state']['globalHistory']
+    assert saved(page)['match'] is None
     page.once('dialog',lambda d:d.accept())
     page.get_by_role('button',name='Reiniciar historial global',exact=True).click()
     assert saved(page)['match'] is None

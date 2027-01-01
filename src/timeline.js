@@ -3,13 +3,13 @@ import { shuffle } from './game.js';
 import { playbackLink } from './youtube.js';
 import { assignPlayerColors } from './playerColors.js';
 import { resolveTeamNames } from './teamNames.js';
-import { globalKeys, historyForState, rememberSong, uniqueUnplayed, songAliases, songIsUsed } from './globalHistory.js';
+import { deckKeys, consumeReplay, usedForDeck, historyForState, rememberSong, uniqueUnplayed, songAliases, songIsUsed } from './globalHistory.js';
 
 const log = (m, event) => m.events ? [...m.events,event] : undefined;
 export const MODES = { original: 'Original', pro: 'Pro', expert: 'Experto', coop: 'Cooperativo' };
 export const playable = (track) => Number.isInteger(track.year) && track.year >= 1000;
 export const pending = (state, deck) => {
-  return uniqueUnplayed(deck.tracks.filter((t) => playable(t) && playbackLink(t).direct), globalKeys(state));
+  return uniqueUnplayed(deck.tracks.filter((t) => playable(t) && playbackLink(t).direct), deckKeys(state, deck));
 };
 export const deckFor = (state) => state.decks.find((d) => d.id === state.match?.deckId);
 export const byId = (deck, id) => deck?.tracks.find((t) => t.id === id);
@@ -18,7 +18,7 @@ export function pruneMatchPile(state) {
   const match = state.match, deck = deckFor(state);
   if (!match || !deck) return state;
   const indexed = new Map(deck.tracks.map((t) => [t.id, t]));
-  const keys = globalKeys(state);
+  const keys = deckKeys(state, deck);
   const current = indexed.get(match.current);
   if (current) for (const key of songAliases(current)) keys.add(key);
   const pile = uniqueUnplayed(match.pile.map((id) => indexed.get(id))
@@ -37,7 +37,7 @@ export function reconcileMatchHistory(state) {
     return state;
   const current = byId(deck, match.current);
   if (!current || match.keepCurrent === match.current || (state.history[deck.id] || []).includes(current.id) ||
-      !songIsUsed(globalKeys(state), current)) return state;
+      !songIsUsed(deckKeys(state, deck), current)) return state;
   const [replacement, ...pile] = match.pile;
   const players = match.phase === 'challenge'
     ? match.players.map((player) => match.challenges.some((c) => c.playerId === player.id)
@@ -96,10 +96,11 @@ export function markUsed(state, id = activeSongId(state.match), share = true) {
   const globalHistory = rememberSong(historyForState(state), track);
   const usedHere = state.history[deck.id] || [];
   const match = share ? recordPlayed(state.match, id) : state.match;
-  if (match === state.match && usedHere.includes(id) && globalHistory === state.globalHistory) return state;
+  const replays = consumeReplay(state.replays, state.decks, globalHistory, track);
+  if (replays === state.replays && match === state.match && usedHere.includes(id) && globalHistory === state.globalHistory) return state;
   return {
     ...state,
-    globalHistory, match,
+    globalHistory, match, replays,
     // Preserve provenance for legacy backup/recovery. The global list governs draws.
     history: usedHere.includes(id) ? state.history : { ...state.history, [deck.id]: [...usedHere, id] },
   };
@@ -356,8 +357,22 @@ export function endMatch(state) {
   const m = state.match;
   return !m || m.phase === 'finished' ? state : { ...state, match: finish(m, null, 'ended') };
 }
+export function resetDeck(state, deckId) {
+  const deck = state.decks.find(d => d.id === deckId);
+  if (!deck || !usedForDeck(state, deck).size) return state;
+  const globalHistory = historyForState(state);
+  const history = { ...state.history };
+  delete history[deckId];
+  const ids = [...usedForDeck({ ...state, replays: {} }, deck)];
+  return {
+    ...state, history, globalHistory,
+    replays: { ...state.replays, [deckId]: ids },
+    match: state.match?.deckId === deckId ? null : state.match,
+  };
+}
+
 export function clearHistory(state) {
-  return { ...state, history: {}, globalHistory: [], match: null };
+  return { ...state, history: {}, globalHistory: [], replays: {}, match: null };
 }
 
 export function canCorrect(m) {
