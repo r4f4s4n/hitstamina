@@ -40,7 +40,7 @@ export default function RulesDialog({ dialogRef }) {
         </section>
         <section>
           <h3>7 · Entre partidas</h3>
-          <p>Las canciones utilizadas no vuelven a salir en ese mazo hasta que reiniciéis su historial desde Mis mazos. La partida se guarda automáticamente en este dispositivo.</p>
+          <p>Las canciones utilizadas no vuelven a salir en ningún mazo del dispositivo hasta que reiniciéis el historial global desde Mis mazos. La partida se guarda automáticamente en este dispositivo.</p>
         </section>
       </div>
     </GameDialog>

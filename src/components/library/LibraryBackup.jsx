@@ -1,6 +1,7 @@
 import { useRef, useState } from 'react';
 import { exportV3, importV3 } from '../../v3state.js';
 import { downloadFile } from '../../browser.js';
+import { historyForState } from '../../globalHistory.js';
 
 export default function LibraryBackup({ state, update, blocked, onError, onRestored }) {
   const backupFile = useRef(null);
@@ -52,8 +53,8 @@ export default function LibraryBackup({ state, update, blocked, onError, onResto
       {restoring && (
         <div className="preview">
           <p>
-            {restoring.decks.length} mazos · {Object.values(restoring.history).flat().length}{' '}
-            cartas utilizadas.
+            {restoring.decks.length} mazos · {historyForState(restoring).length}{' '}
+            canciones utilizadas en total.
           </p>
           <button
             className="primary"
