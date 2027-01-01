@@ -10,7 +10,7 @@ test('Generación 66 has unique tracks, mostly 1970–1999, and valid DJ targets
  for(const t of tracks)assert.equal(hostTrack(t.id)?.title,t.title);
  assert.ok(tracks.some(t=>t.title==='Yo soy aquel'&&t.artist==='Raphael'));
 });
-test('new deck survives updates and its used history remains separate',()=>{
+test('Legacy v2 migration source preserves Generación per-deck history',()=>{
  let s=startGame(freshState(),generacionDeck,()=>0);s=finishCurrentRound(s,'skipped');
  assert.equal(deckProgress(s,generacionDeck).remaining,generacionDeck.tracks.length-1);
  assert.equal(deckProgress(s,hitsDeck).remaining,hitsDeck.tracks.length);

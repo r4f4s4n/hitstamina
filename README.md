@@ -21,12 +21,20 @@ Juego musical cronológico por equipos, diseñado para smartphone, de uso person
 
 Desde Opciones, antes de colocar o tras resolver, y desde el resultado final, se pueden reasignar cartas resueltas o canjeadas y ajustar quesitos por separado. La carta inicial queda fija. El registro empieza al instalar esta versión y se guarda con la partida. Deshacer devuelve la última canción resuelta al equipo original para repetir la colocación y los retos. Restaura los saldos previos, mantiene el historial de escucha y deja la siguiente carta en el mazo. Un salto o canje posterior cierra esa posibilidad.
 
+## Compartir canciones
+
+Al finalizar una partida nueva, pulsa **Compartir partida** antes de iniciar la siguiente. Enseña el QR para que lo lean con la cámara o envía el enlace por WhatsApp. En **Mis mazos → Compartir canciones** se puede compartir el historial completo, que también incluye partidas antiguas. Si el enlace se abre en un navegador distinto, pégalo en la instalación que usas para jugar y pulsa **Revisar enlace**.
+
+Se muestran los totales antes de confirmar. Solo se incorporan las canciones nuevas. Se conserva el turno actual y se evitan repeticiones en los siguientes sorteos. No se copian mazos, equipos, resultados ni la partida guardada. No hay cuentas ni sincronización en segundo plano. La aplicación registra aperturas, QR y cartas utilizadas, sin comprobar si el audio llegó a sonar.
+
+El fragmento del enlace contiene un mapa de bits del índice fijo de grabaciones oficiales de la versión 1 y, para otras grabaciones, identificadores de vídeo en grupos de hasta 32. Comparte todas las partes cuando aparezca el selector. No se envían títulos ni artistas, pero quien tenga el enlace puede identificar canciones. El control de integridad detecta errores de copia. Solo acepta enlaces de confianza.
+
 ## Catálogo
 
 - Legacy: 999 cartas. Reúne las 378 originales, 362 incorporaciones y las 259 canciones que antes solo estaban en Hits o Generación 66.
 - Hits: 300 cartas.
 - Generación 66: 368 cartas, pensadas para público español nacido alrededor de 1966.
-- Total: 999 identificadores distintos, 1.667 entradas entre mazos. Hits y Generación 66 comparten 137 canciones. Los tres se conservan; historiales independientes.
+- Total: 999 identificadores distintos, 1.667 entradas entre mazos. Hits y Generación 66 comparten 137 canciones. Los tres se conservan y comparten un historial global: una canción utilizada no vuelve a salir en ningún mazo del mismo dispositivo.
 - Todos los identificadores tienen un enlace asociado a YouTube Music obtenido de metadatos de resultados públicos de artistas/discográficas. Los enlaces y sus fuentes se documentan en `src/data/youtube-links.js` y `src/data/youtube-link-sources.json`. La disponibilidad y el inicio automático en el dispositivo no se han certificado.
 - Se ha corregido una atribución anterior: «No te fallaré», Los Lunes Que Quedan, con referencia al álbum publicado en 2000 ([MusicBrainz](https://musicbrainz.org/release/3b0bdf81-20e7-4998-ab41-dfb4ebbf2a7d/disc/1), [edición del álbum](https://www.ultimahora.es/noticias/cultura/2000/06/13/908119/los-lunes-que-quedan-presento-el-sabado-en-palma-su-ultimo-disco.html)); se mantiene su ID anterior para no perder historial.
 - Las fechas de los mazos incorporados son referencias editoriales de las publicaciones originales, no una certificación exhaustiva de todas las ediciones.
@@ -45,7 +53,7 @@ La vista de turno está compactada para móvil: marcador, reproducción y línea
 
 ## Persistencia y actualización
 
-El juego guarda mazos, enlaces, historial y partida en localStorage (`hitsterbrainz.v3`). El nombre de esta clave y la etiqueta interna del formato de copia (`hitsterbrainz-backup`) se conservan para que los cambios de marca y ruta no eliminen partidas, historial ni copias anteriores en el mismo perfil de navegador. Si detecta datos 2.0, migra mazos personales e historial conservando los IDs; la partida de preguntas antigua no se continúa en el nuevo juego. El registro 2.0 queda intacto para recuperación y la rama `v2` permanece como referencia estable.
+El juego guarda mazos, enlaces, historial global y partida en localStorage (`hitsterbrainz.v3`). El nombre de esta clave y la etiqueta interna del formato de copia (`hitsterbrainz-backup`) se conservan para que los cambios de marca y ruta no eliminen partidas, historial ni copias anteriores en el mismo perfil de navegador. Si detecta datos 2.0, migra mazos personales e historial conservando los IDs; la partida de preguntas antigua no se continúa en el nuevo juego. El registro 2.0 queda intacto para recuperación y la rama `v2` permanece como referencia estable. Los historiales antiguos por mazo se unen al cargar una partida o copia; el nuevo historial reconoce IDs compartidos, MBID, enlace directo y título/artista normalizados. Eliminar un mazo o editar su enlace no borra el consumo global. Solo «Reiniciar historial global» en Mis mazos vuelve a habilitar las canciones con enlace válido en todos los mazos y cierra la partida guardada.
 
 Una carta se consume al repartirla, acceder a su enlace/QR, revelarla, saltarla o comprarla. Las restantes siguen disponibles. Solo el reinicio explícito de un mazo permite repetir. Las copias JSON no contienen audio ni credenciales. Una ventana obsoleta bloquea mutaciones hasta cargar los datos actuales.
 

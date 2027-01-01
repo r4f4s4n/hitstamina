@@ -1,13 +1,13 @@
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
-import { freshV3, makeTrack, editCustomTrack, yearChangeClosesMatch, snapshot } from '../src/v3state.js';
+import { freshV3, normalizeV3, makeTrack, editCustomTrack, yearChangeClosesMatch, snapshot } from '../src/v3state.js';
 import { matchReferencesTrack, startMatch } from '../src/timeline.js';
 import { appendCustomTrack, removeCustomTrack, renameCustomDeck, deleteCustomDeck } from '../src/libraryActions.js';
 import { createV3Session } from '../src/v3storage.js';
 
 function fixture() {
   const tracks = Array.from({ length: 10 }, (_, i) =>
-    makeTrack({ id: 'song-' + i, title: 'Canción ' + i, artist: 'José', year: 1970 + i, youtubeUrl: 'https://youtu.be/abcdefghijk' }),
+    makeTrack({ id: 'song-' + i, title: 'Canción ' + i, artist: 'José', year: 1970 + i, youtubeUrl: 'https://youtu.be/' + String(i).padStart(11, '0') }),
   );
   const deck = { id: 'custom-test', name: 'Mi mazo', tracks };
   const other = { id: 'other-test', name: 'Otro mazo', tracks };
@@ -15,7 +15,7 @@ function fixture() {
     ...freshV3(), decks: [...freshV3().decks, deck, other],
     history: { [deck.id]: ['song-9'], [other.id]: ['song-9'] },
   };
-  return startMatch(state, deck, {
+  return startMatch(normalizeV3(state), deck, {
     players: [{ name: 'A', mode: 'original' }, { name: 'B', mode: 'original' }],
     goal: 3, tokens: true,
   }, () => 0.99999);

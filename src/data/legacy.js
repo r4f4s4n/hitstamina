@@ -21,7 +21,7 @@ export function catalogTrack([year,title,artist], prefix='legacy'){
 }
 export const legacyTracks=legacyRows.map(row=>catalogTrack(row));
 // Keep the title lookup for the original selections independent of the shared additions.
-// Each recording keeps its existing ID and URL. History is scoped by deck.
+// Each recording keeps its existing ID and URL. History is shared across decks.
 export const hitsExtras = hitsRows.map(row => catalogTrack(row, 'hits'));
 export const generacionExtras = generacionRows.map(row => catalogTrack(row, 'gen1966'));
 export const legacyDeck = {

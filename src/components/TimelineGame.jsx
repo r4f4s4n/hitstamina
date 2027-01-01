@@ -1,3 +1,4 @@
+import { ShareHistory } from './ShareHistory.jsx';
 import Quesito from './game/Quesito.jsx';
 import Corrections from './game/Corrections.jsx';
 import { useEffect, useRef } from 'react';
@@ -64,6 +65,7 @@ export default function TimelineGame({ state, update, blocked, onLibrary, onSetu
               : 'Las canciones utilizadas quedan guardadas.'}
           </p>
           <PlayerStrip match={match} />
+          <ShareHistory state={state} blocked={blocked} />
           <Corrections {...{ match, deck, update, blocked }} />
           <button className="primary large wide" disabled={blocked} onClick={onSetup}>
             Nueva partida

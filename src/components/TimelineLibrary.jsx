@@ -1,5 +1,7 @@
+import { ShareHistory, PasteShare } from './ShareHistory.jsx';
 import { useRef, useState } from 'react';
 import { pending, clearHistory, matchReferencesTrack } from '../timeline.js';
+import { usedForDeck, historyForState } from '../globalHistory.js';
 import {
   isOfficial,
   createDeck,
@@ -29,7 +31,8 @@ export default function TimelineLibrary({ state, update, blocked, onBack }) {
     [form, setForm] = useState(blank),
     [editingMeta, setEditingMeta] = useState(null);
   const createDialog = useRef(null);
-  const used = new Set(state.history[deck.id] || []);
+  const used = usedForDeck(state, deck);
+  const globalCount = historyForState(state).length;
   const catalog = useCatalogFilters(deck.tracks, used);
   function apply(action, message) {
     try {
@@ -67,7 +70,7 @@ export default function TimelineLibrary({ state, update, blocked, onBack }) {
     if (apply((s) => setLink(s, deck.id, t.id, link), 'Enlace actualizado.')) setEditing(null);
   }
   function deleteDeck() {
-    if (!window.confirm(`¿Eliminar ${deck.name}, su historial y su partida guardada si existe?`))
+    if (!window.confirm(`¿Eliminar ${deck.name} y su partida guardada si existe? El historial global se conserva.`))
       return;
     apply(
       (s) => deleteCustomDeck(s, deck.id),
@@ -146,7 +149,7 @@ export default function TimelineLibrary({ state, update, blocked, onBack }) {
         </h1>
         <p>
           Elige el repertorio, gestiona enlaces de YouTube Music y conserva las cartas utilizadas
-          entre partidas.
+          entre partidas y mazos.
         </p>
       </div>
       <div role="status" className={error ? 'alert error' : notice ? 'alert' : ''}>
@@ -154,6 +157,7 @@ export default function TimelineLibrary({ state, update, blocked, onBack }) {
       </div>
       <nav className="library-jumps">
         <button className="primary" aria-haspopup="dialog" disabled={blocked} onClick={() => createDialog.current?.showModal()}>Crear mazo con IA</button>
+        <a href="#compartir">Compartir canciones</a>
         <a href="#backup">Copia de seguridad</a>
       </nav>
       <section className="panel">
@@ -196,17 +200,17 @@ export default function TimelineLibrary({ state, update, blocked, onBack }) {
           </button>
           <button
             className="secondary"
-            disabled={blocked || !used.size}
+            disabled={blocked || !globalCount}
             onClick={() => {
               if (
                 window.confirm(
-                  `¿Reiniciar las canciones utilizadas de ${deck.name}? Esto cierra su partida guardada.`,
+                  '¿Reiniciar el historial de todos los mazos? Todas las canciones volverán a estar disponibles y se cerrará la partida guardada.',
                 )
               )
-                apply((s) => clearHistory(s, deck.id), 'Historial reiniciado.');
+                apply((s) => clearHistory(s), 'Historial global reiniciado.');
             }}
           >
-            Reiniciar historial
+            Reiniciar historial global
           </button>
           <button
             className="text-button"
@@ -315,6 +319,15 @@ export default function TimelineLibrary({ state, update, blocked, onBack }) {
           </form>
         </section>
       )}
+      <section className="panel" id="compartir">
+        <h2>Compartir canciones</h2>
+        <p>Comparte tu historial global. Al terminar una partida también puedes compartirla por separado antes de empezar otra.</p>
+        <div className="row wrap">
+          <ShareHistory state={state} blocked={blocked} full />
+          {state.match?.phase === 'finished' && <ShareHistory state={state} blocked={blocked} />}
+        </div>
+        <PasteShare />
+      </section>
       <LibraryBackup state={state} update={update} blocked={blocked} onError={setError}
         onRestored={() => {
           setNotice('Copia restaurada.');
