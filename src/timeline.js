@@ -1,9 +1,11 @@
+import { newId, namesOf, validatePeople } from './matchArchive.js';
 import { shuffle } from './game.js';
 import { playbackLink } from './youtube.js';
 import { assignPlayerColors } from './playerColors.js';
 import { resolveTeamNames } from './teamNames.js';
 import { globalKeys, historyForState, rememberSong, uniqueUnplayed, songAliases, songIsUsed } from './globalHistory.js';
 
+const log = (m, event) => m.events ? [...m.events,event] : undefined;
 export const MODES = { original: 'Original', pro: 'Pro', expert: 'Experto', coop: 'Cooperativo' };
 export const playable = (track) => Number.isInteger(track.year) && track.year >= 1000;
 export const pending = (state, deck) => {
@@ -106,9 +108,10 @@ const tokensFor = (mode, enabled) =>
   mode === 'coop' ? 5 : mode === 'expert' ? 3 : mode === 'pro' ? 5 : enabled ? 1 : 0;
 export function startMatch(state, deck, config, random = Math.random) {
   const coop = config.coop === true;
-  const input = coop ? [{ name: config.coopName, mode: 'coop', color: config.coopColor }] : config.players;
+  const input = coop ? [{ name: config.coopName, mode: 'coop', color: config.coopColor, members:config.coopMembers }] : config.players;
   if (!Array.isArray(input) || input.length < (coop ? 1 : 2) || input.length > 10)
     throw Error('Elige entre 2 y 10 equipos.');
+  validatePeople(input);
   const goal = Number(config.goal || 10);
   if (!Number.isInteger(goal) || goal < 3 || goal > 15) throw Error('Objetivo no válido.');
   const ids = shuffle(
@@ -128,6 +131,7 @@ export function startMatch(state, deck, config, random = Math.random) {
     return {
       id: 'p' + i,
       name: names[i],
+      members:namesOf(p),
       mode,
       color: p.color,
       tokens: tokensFor(mode, config.tokens !== false),
@@ -139,6 +143,7 @@ export function startMatch(state, deck, config, random = Math.random) {
     : -1;
   const turn = firstWarmup >= 0 ? firstWarmup : oldestTurn(players, deck);
   const match = {
+    archiveId:newId(), started:Date.now(), events:[],
     deckId: deck.id,
     players,
     turn,
@@ -177,7 +182,8 @@ export function resolveWarmup(state, correct) {
     ? { ...p, tokens: Math.min(5, p.tokens + 1) } : p);
   const next = players.findIndex((p, i) => i > m.turn && warmupEligible(m, p));
   const ready = next >= 0 ? m : players.reduce((acc,p) => recordPlayed(acc, p.cards[0]), m);
-  return { ...state, match: { ...ready, players, turn: next >= 0 ? next : oldestTurn(players, deck),
+  return { ...state, match: { ...ready, players,
+    events:log(m,{type:'opening',team:activePlayer(m).id,identity:correct,earned:correct}), turn: next >= 0 ? next : oldestTurn(players, deck),
     phase: next >= 0 ? 'warmup' : 'place' } };
 }
 export function replaceWarmupCard(state) {
@@ -272,6 +278,10 @@ export function resolveCard(state, knowledge = {}) {
     ...m,
     players,
     phase: 'result',
+    events:log(m, {type:'turn', team:player.id, song:track.id, year:track.year, correct:correctSlot, won:wonBy,
+      rivals:m.challenges.map(c=>c.playerId), earned:players[m.turn].tokens > player.tokens,
+      lost:m.coop && !wonBy, identity:!m.coop && (player.mode !== 'original' || m.tokens)
+        ? knowledge[player.id]?.identity === true : null}),
     resolved: [...(m.resolved || []), track.id],
     // Challenges already cost one token. Rebuild the balances before placement.
     undo: {
@@ -324,7 +334,7 @@ export function skipCard(state, technical = false) {
         players: m.players.map((x) => (x.id === p.id ? { ...x, tokens: x.tokens - 1 } : x)),
       },
     };
-  return drawNext({ ...next, match: { ...next.match, undo: null } }, m.turn);
+  return drawNext({ ...next, match: { ...next.match, events:technical ? m.events : log(m,{type:'skip',team:p.id}), undo: null } }, m.turn);
 }
 export function buyCard(state, playerId) {
   state = pruneMatchPile(state);
@@ -337,7 +347,7 @@ export function buyCard(state, playerId) {
   const players = m.players.map((x) =>
     x.id === p.id ? { ...x, tokens: x.tokens - 3, cards: ordered(x.cards, track, deck) } : x,
   );
-  const updated = { ...next.match, players, pile: m.pile.slice(1),
+  const updated = { ...next.match, players, events:log(m,{type:'buy',team:p.id}), pile: m.pile.slice(1),
     resolved: [...(m.resolved || []), track.id], undo: null };
   const winner = winnerOf(updated);
   return { ...next, match: winner ? finish(updated, winner.id, 'goal') : updated };
@@ -362,7 +372,7 @@ function corrected(state, players, result = state.match.result) {
   const reason = winner ? 'goal' : m.coop && !players[0].tokens ? 'tokens' :
     m.reason === 'exhausted' || m.wasExhausted ? 'exhausted' : null;
   return { ...state, match: {
-    ...m, players, result, reason, winner: winner?.id ?? null,
+    ...m, players, result, reason, events:log(m,{type:'correction'}), winner: winner?.id ?? null,
     phase: reason ? 'finished' : result ? 'result' : 'place',
     wasExhausted: Boolean(m.wasExhausted || m.reason === 'exhausted'),
     // Previously chosen slots may no longer exist after a transfer.
@@ -387,7 +397,10 @@ export function correctCard(state, id, owner) {
   const result = m.result?.trackId === id
     ? { ...m.result, wonBy: owner, playerWon: owner === activePlayer(m).id }
     : m.result;
-  return corrected(state, players, result);
+  const next = corrected(state, players, result);
+  if (next.match.events) next.match.events = next.match.events.map(e =>
+    e.type === 'turn' && e.song === id ? {...e,won:owner} : e);
+  return next;
 }
 
 export const hasTokens = (m, p) => m.tokens || p.mode !== 'original';
@@ -416,7 +429,8 @@ export function undoTurn(state) {
   if (!canCorrect(m) || !validUndo(m)) return state;
   const u = m.undo;
   return { ...state, match: {
-    ...m, turn: u.turn, round: u.round, current: u.id,
+    ...m, events:m.events?.filter(e=>e.type !== 'turn' || e.song !== u.id),
+    turn: u.turn, round: u.round, current: u.id,
     pile: m.result ? m.pile : [m.current, ...m.pile],
     players: m.players.map((p, i) => ({
       ...p, tokens: u.tokens[i], cards: p.cards.filter((id) => id !== u.id),

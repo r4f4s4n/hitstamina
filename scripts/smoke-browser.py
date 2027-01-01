@@ -475,6 +475,13 @@ def run_game(context,url,tracks,server,axe_path=None,qr_path=None):
     page.get_by_role('dialog',name='Opciones de partida').get_by_role('button',name='Finalizar partida',exact=True).click()
     modal.get_by_role('button',name='Finalizar partida').click()
     expect(page.get_by_role('heading',name='Partida finalizada')).to_be_visible()
+    page.get_by_role('button',name='Añadir integrantes',exact=True).click()
+    members=page.get_by_role('dialog',name='Integrantes de la partida')
+    field=members.get_by_label('Integrantes (opcional)',exact=True).first
+    field.fill('Ana, Laura')
+    field.press('Enter')
+    members.get_by_role('button',name='Guardar integrantes').click()
+    assert saved(page)['archive'][0]['players'][0]['members']==['Ana','Laura']
     page.get_by_role('button',name='Compartir partida',exact=True).click()
     share=page.get_by_role('dialog',name='Compartir partida')
     qr=share.get_by_role('img')
@@ -510,13 +517,19 @@ def run_game(context,url,tracks,server,axe_path=None,qr_path=None):
         expect(other.get_by_role('status').filter(has_text='Añadidas')).to_be_visible()
         imported=saved(other)
         assert len(imported['globalHistory'])==len(saved(page)['match']['sharedIds'])
-        assert imported['match'] is None
+        assert imported['match'] is None and not imported['archive']
         other.reload()
         expect(other.get_by_text('Ya tienes todas estas canciones en tu historial.')).to_be_visible()
         assert saved(other)==imported
         guest.close()
     share.get_by_role('button',name='Cerrar').click()
     page.get_by_role('button',name='Nueva partida').click()
+    page.get_by_role('button',name='Histórico',exact=True).click()
+    expect(page.get_by_text('Ana · Laura',exact=True)).to_be_visible()
+    check_layout(page);axe()
+    page.get_by_role('button',name='Ranking',exact=True).click()
+    expect(page.get_by_role('heading',name='Ranking individual')).to_be_visible()
+    page.get_by_role('button',name='← Volver',exact=True).click()
     wizard_fits('Configurar equipos')
     page.get_by_role('button',name='Configurar equipos').click()
     assert names.count()==2 and len(set(names.all_text_contents()))==2

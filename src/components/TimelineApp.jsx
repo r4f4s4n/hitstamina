@@ -1,5 +1,9 @@
+import Archive from './Archive.jsx';
+import Recovery from './Recovery.jsx';
+import { rematch } from '../matchArchive.js';
+import '../styles/archive.css';
 import { ReceiveHistory } from './ShareHistory.jsx';
-import { useRef, useState } from 'react';
+import { useEffect, useRef, useState } from 'react';
 import { useV3State } from '../useV3State.js';
 import { startMatch } from '../timeline.js';
 import { downloadFile } from '../browser.js';
@@ -15,7 +19,7 @@ import { useVisibleViewportHeight, useInstallPrompt, useScreenFocus } from '../h
 
 export default function TimelineApp() {
   const { state, update, storageError, conflict, syncRevision, reloadLatest } = useV3State();
-  const [view, setView] = useState(() => (state.match ? 'game' : 'decks'));
+  const [view, setView] = useState(() => location.hash === '#recuperar' ? 'recovery' : (state.match ? 'game' : 'decks'));
   const [draft, setDraft] = useState(initialTeamDraft);
   const [libraryBack, setLibraryBack] = useState('decks');
   const rulesDialog = useRef(null);
@@ -24,7 +28,24 @@ export default function TimelineApp() {
   const { canInstall, promptInstall } = useInstallPrompt();
   useScreenFocus(view);
 
+  useEffect(() => {
+    const route = () => { if (location.hash === '#recuperar') setView('recovery'); };
+    window.addEventListener('hashchange',route);
+    return () => window.removeEventListener('hashchange',route);
+  }, []);
+  function archive() {
+    if (location.hash === '#recuperar') history.replaceState(history.state,'',location.pathname+location.search);
+    setView('archive');
+  }
+  function replay(r) {
+    if (!update(s=>({...s,selectedId:r.deckId}))) return;
+    const defaults = initialTeamDraft();
+    const config = rematch(r);
+    setDraft({...defaults,...config, players:r.coop ? defaults.players : config.players});
+    setView('setup');
+  }
   function home() {
+    if (location.hash === '#recuperar') history.replaceState(history.state,'',location.pathname+location.search);
     setView('decks');
   }
   function openLibrary() {
@@ -103,7 +124,11 @@ export default function TimelineApp() {
           No se puede guardar. Descarga una copia antes de cerrar.
         </p>
       )}
-      {view === 'library' ? (
+      {view === 'recovery' ? (
+        <Recovery state={state} update={update} blocked={conflict} done={archive} />
+      ) : view === 'archive' ? (
+        <Archive state={state} update={update} blocked={conflict} back={home} replay={replay} />
+      ) : view === 'library' ? (
         <TimelineLibrary
           key={syncRevision}
           state={state}
@@ -117,6 +142,7 @@ export default function TimelineApp() {
           state={state}
           update={update}
           blocked={conflict}
+          onArchive={archive}
           onLibrary={openLibrary}
           onSetup={() => setView('decks')}
         />
@@ -130,7 +156,7 @@ export default function TimelineApp() {
           blocked={conflict}
         />
       ) : (
-        <TimelineHome state={state} blocked={conflict} onSelect={(id) => update((s) => ({ ...s, selectedId: id }))}
+        <TimelineHome onArchive={archive} state={state} blocked={conflict} onSelect={(id) => update((s) => ({ ...s, selectedId: id }))}
           onNext={() => setView('setup')} onResume={() => setView('game')} />
       )}
       <ReceiveHistory state={state} blocked={conflict} update={update} />

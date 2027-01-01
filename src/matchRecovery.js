@@ -109,6 +109,9 @@ export function recoverMatch(m, decks, history) {
     ? [...new Set(m.resolved.filter((id) => ids.has(id) && used.has(id) && !hidden.has(id)))]
     : m.result ? [m.result.trackId] : [];
   const match = { ...m, resolved, players: assignPlayerColors(m.players) };
+  if (!Array.isArray(m.events) || !m.events.every(e => typeof e?.type === 'string' && (!e.rivals || Array.isArray(e.rivals))))
+    delete match.events;
+  if (typeof m.archiveId !== 'string' || !Number.isFinite(m.started)) delete match.archiveId;
   if (Array.isArray(m.sharedIds))
     match.sharedIds = [...new Set(m.sharedIds.filter((id) => ids.has(id) && used.has(id) && !m.pile.includes(id)))];
   else delete match.sharedIds;
