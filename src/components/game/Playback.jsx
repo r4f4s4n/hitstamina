@@ -1,3 +1,4 @@
+import { Karaoke } from './Karaoke.jsx';
 import { useEffect, useRef, useState } from 'react';
 import QRCode from 'qrcode';
 import { playbackLink } from '../../youtube.js';
@@ -40,6 +41,7 @@ export default function Playback({ track, onUse, blocked, warmup = false }) {
       <div className="music-heading">
         <div className="mini-record" aria-hidden="true">?</div>
         <h2>{warmup ? '¿Qué canción es?' : 'Canción secreta'}</h2>
+        <Karaoke track={track} blocked={blocked} onUse={onUse}/>
       </div>
       <div className="music-controls">
         <a

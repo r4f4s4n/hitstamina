@@ -234,6 +234,24 @@ def run_game(context,url,tracks,server,axe_path=None,qr_path=None):
         assert shadow(page.locator('.music-panel'))=='none'
         assert shadow(page.locator('.warmup-timeline'))=='none'
         if index==0:
+            # Synthetic lyrics only. No outgoing requests and no answer in the popup.
+            lookup='https://lrclib.net/api/search?*'
+            def lyrics(route):
+                route.fulfill(json=[dict(id=12345,trackName=deck[seed]['title'],
+                    artistName=deck[seed]['artist'],plainLyrics='1997\n♪♪')],headers={'Access-Control-Allow-Origin':'*'})
+            page.route(lookup,lyrics)
+            page.get_by_role('button',name='Karaoke a ciegas').click()
+            singer=page.get_by_role('dialog',name='Karaoke a ciegas')
+            expect(singer.locator('.sing-lines strong')).to_have_text('••••')
+            singer.get_by_role('button',name='Frase siguiente').click()
+            expect(singer.locator('.sing-lines strong')).to_have_text('♪♪')
+            singer.get_by_role('button',name='Cerrar').click()
+            page.unroute(lookup,lyrics)
+            page.get_by_role('button',name='QR de karaoke').click()
+            invite=page.get_by_role('dialog',name='QR de karaoke')
+            expect(invite.get_by_role('img')).to_be_visible()
+            invite.get_by_role('button',name='Cerrar').click()
+            assert saved(page)['match']['phase']=='warmup'
             page.get_by_role('button',name='Código QR').click()
             qr0=page.get_by_alt_text('Código QR de YouTube Music')
             expect(qr0).to_be_visible()

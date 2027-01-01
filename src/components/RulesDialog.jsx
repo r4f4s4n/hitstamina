@@ -11,6 +11,7 @@ export default function RulesDialog({ dialogRef }) {
         </section>
         <section>
           <h3>2 · Escuchar y colocar</h3>
+          <p>El micrófono abre el karaoke a ciegas. El QR pequeño con nota musical permite cantar desde otro móvil. Usa las flechas para cambiar de frase o pulsa ▶ al iniciar el audio si hay letra con tiempos. La canción se consulta en LRCLIB usando título y artista. Algunas letras pueden faltar o dar pistas.</p>
           <p>En cada turno, abrid la canción en YouTube Music o escanead el QR con otro dispositivo. Que el equipo que adivina no vea los datos de reproducción. Tocad el hueco correspondiente en vuestra línea: antes, entre o después de las cartas conocidas. No hace falta saber el año exacto en Original. Las canciones del mismo año pueden ir en cualquiera de los huecos válidos.</p>
         </section>
         <section>
