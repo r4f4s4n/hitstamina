@@ -1,3 +1,4 @@
+import ArchiveMusic from './ArchiveMusic.jsx';
 import { ArchiveActions, SendRecords } from './ArchiveTransfer.jsx';
 import { useState } from 'react';
 import { localDay, namesOf, newId, performance, saveEntry } from '../matchArchive.js';
@@ -65,7 +66,6 @@ function Editor({record, state, update, close, blocked}) {
 function Result({r,state,blocked,edit,replay}) {
   const deck = state.decks.find(d=>d.id===r.deckId);
   const tracks = r.songs || deck?.tracks || [];
-  const songs = new Map(tracks.map(t=>[t.id,t]));
   const players = [...r.players].sort((a,b)=>b.score-a.score);
   const winner = players.find(p=>p.id===r.winner);
   const share = {...state,match:{phase:'finished',deckId:r.deckId,sharedIds:r.sharedIds},
@@ -103,13 +103,7 @@ function Result({r,state,blocked,edit,replay}) {
       })}
       <p className="hint">Correcciones · {r.events.filter(e=>e.type==='correction').length}. Los ajustes manuales de saldo no son premios ni gastos.</p>
     </details>}
-    {!!r.sharedIds.length && <details><summary>Mostrar canciones · contiene spoilers</summary>
-      <ol>{r.sharedIds.map(id=>{
-        const song=songs.get(id);
-        const owner=players.find(p=>p.cards.includes(id));
-        return <li key={id}>{song?song.year+' · '+song.title+' · '+song.artist:'No disponible'}{owner?' · '+owner.name:''}</li>;
-      })}</ol>
-    </details>}
+    {!!r.sharedIds.length && <ArchiveMusic record={r} tracks={tracks}/>}
     <div className="row wrap">
       <button className="secondary" disabled={blocked} onClick={edit}>Editar partida</button>
       {deck && players.length>0 && <button className="primary" disabled={blocked} onClick={()=>replay(r)}>Revancha</button>}
@@ -146,7 +140,7 @@ export default function Archive({state,update,blocked,back,replay}) {
         <button className="secondary wide" disabled={blocked} onClick={()=>setEdit(true)}>Registrar partida anterior</button>
       </>}
       {view==='Ranking' && <Ranking records={list} filter={filter} setFilter={setFilter}/>}
-      {view==='Estadísticas' && <Stats records={list}/>}
+      {view==='Estadísticas' && <Stats records={list} decks={state.decks}/>}
     </>}
   </main>;
 }
