@@ -117,3 +117,16 @@ export function performance(events, id) {
     earned:own.filter(e=>e.earned).length,
     spent:challenges+3*purchased+own.filter(e=>e.type === 'skip' || e.lost).length };
 }
+
+// An empty selection means the whole ranking. The shared-game
+// restriction applies before counting wins, streaks and deck breakdowns.
+export function filteredRanking(records, selected, sort) {
+  const keys = new Set(selected.map(personKey));
+  const games = keys.size>0 ? records.filter(r=>{
+    const present = new Set(r.players.flatMap(namesOf).map(personKey));
+    return [...keys].every(k=>present.has(k));
+  }) : records;
+  return rankPeople(games)
+    .filter(p=>!keys.size || keys.has(personKey(p.name)))
+    .sort((a,b)=>b[sort]-a[sort] || b.wins-a.wins || b.rate-a.rate || a.name.localeCompare(b.name,'es'));
+}
