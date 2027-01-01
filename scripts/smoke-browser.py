@@ -236,20 +236,39 @@ def run_game(context,url,tracks,server,axe_path=None,qr_path=None):
         if index==0:
             # Synthetic lyrics only. No outgoing requests and no answer in the popup.
             lookup='https://lrclib.net/api/search?*'
+            sample=dict(id=12345,trackName=deck[seed]['title'],artistName=deck[seed]['artist'],
+                plainLyrics='1997\nBrújulas fulgores vagabundos planetarios faroles valientes\n'
+                            'Caminantes nocturnos tejados luminosos luciérnagas viajeras doradas')
             def lyrics(route):
-                route.fulfill(json=[dict(id=12345,trackName=deck[seed]['title'],
-                    artistName=deck[seed]['artist'],plainLyrics='1997\n♪♪')],headers={'Access-Control-Allow-Origin':'*'})
+                route.fulfill(json=[sample],headers={'Access-Control-Allow-Origin':'*'})
             page.route(lookup,lyrics)
             page.get_by_role('button',name='Karaoke a ciegas').click()
             singer=page.get_by_role('dialog',name='Karaoke a ciegas')
             expect(singer.locator('.sing-lines strong')).to_have_text('••••')
             singer.get_by_role('button',name='Frase siguiente').click()
-            expect(singer.locator('.sing-lines strong')).to_have_text('♪♪')
+            masked=[singer.locator('.sing-lines strong').inner_text()]
+            singer.get_by_role('button',name='Frase siguiente').click()
+            masked.append(singer.locator('.sing-lines strong').inner_text())
+            assert ' '.join(masked).count('••••')==1,masked
             singer.get_by_role('button',name='Cerrar').click()
             page.unroute(lookup,lyrics)
             page.get_by_role('button',name='QR de karaoke').click()
             invite=page.get_by_role('dialog',name='QR de karaoke')
             expect(invite.get_by_role('img')).to_be_visible()
+            if qr_path and context.browser:
+                page.add_script_tag(path=qr_path)
+                decoded=invite.get_by_role('img').evaluate("img=>{const c=document.createElement('canvas');c.width=img.naturalWidth;c.height=img.naturalHeight;const ctx=c.getContext('2d');ctx.drawImage(img,0,0);const im=ctx.getImageData(0,0,c.width,c.height);return jsQR(im.data,c.width,c.height)?.data}")
+                assert decoded==url+'#karaoke=9ix'
+                guest=context.browser.new_page()
+                guest.route('https://**/*',lambda route:route.abort())
+                guest.route('https://lrclib.net/api/get/12345',lambda route:
+                    route.fulfill(json=sample,headers={'Access-Control-Allow-Origin':'*'}))
+                guest.goto(decoded)
+                expect(guest.locator('.sing-lines strong')).to_have_text('••••')
+                for line in masked:
+                    guest.get_by_role('button',name='Frase siguiente').click()
+                    expect(guest.locator('.sing-lines strong')).to_have_text(line)
+                guest.close()
             invite.get_by_role('button',name='Cerrar').click()
             assert saved(page)['match']['phase']=='warmup'
             page.get_by_role('button',name='Código QR').click()
