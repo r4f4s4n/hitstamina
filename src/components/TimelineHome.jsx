@@ -4,6 +4,7 @@ import { festivalStage } from '../festival.js';
 const descriptions = {
   legacy: 'Un viaje musical por todas las décadas.',
   hits: 'Los grandes himnos que todos conocen.',
+  'king-gizzard': 'Discografía de estudio e influencias.',
   generacion1966: 'La banda sonora de una generación.',
 };
 

@@ -65,3 +65,10 @@ test('invalid input cannot inject duplicates, impossible winners or unrelated fi
   assert.throws(()=>transfer([{...game,events:[{type:'other'}]}]));
   assert.throws(()=>readRecords(JSON.stringify(s)));
 });
+
+test('King Gizzard archives resolve new recordings without embedding the deck',()=>{
+  const deck=s.decks[3];
+  const record={...recovered,deckId:deck.id,deckName:deck.name,sharedIds:[deck.tracks[0].id]};
+  const result=mergeRecords(s,transfer([record]),new Set(),true);
+  assert.equal(result.added,1);
+});

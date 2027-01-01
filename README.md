@@ -62,8 +62,9 @@ El fragmento del enlace contiene un mapa de bits del índice fijo de grabaciones
 - Legacy: 999 cartas. Reúne las 378 originales, 362 incorporaciones y las 259 canciones que antes solo estaban en Hits o Generación 66.
 - Hits: 300 cartas.
 - Generación 66: 368 cartas, pensadas para público español nacido alrededor de 1966.
-- Total: 999 identificadores distintos, 1.667 entradas entre mazos. Hits y Generación 66 comparten 137 canciones. Los tres se conservan y comparten un historial global: una canción utilizada no vuelve a salir en ningún mazo del mismo dispositivo.
-- Todos los identificadores tienen un enlace asociado a YouTube Music obtenido de metadatos de resultados públicos de artistas/discográficas. Los enlaces y sus fuentes se documentan en `src/data/youtube-links.js` y `src/data/youtube-link-sources.json`. La disponibilidad y el inicio automático en el dispositivo no se han certificado.
+- King Gizzard reúne 280 pistas de estudio y 67 referencias musicales. La [guía de fuentes](docs/king-gizzard.md) contiene spoilers.
+- Los cuatro mazos suman 2.014 entradas y 1.331 grabaciones distintas. Hits y Generación 66 comparten 137 canciones. King Gizzard comparte 15 con Legacy. El historial global evita repetirlas entre mazos.
+- Los enlaces de YouTube Music se guardan en `src/data/youtube-links.js` y `src/data/king-gizzard.js`. La disponibilidad y el inicio automático dependen del dispositivo y la cuenta.
 - Se ha corregido una atribución anterior: «No te fallaré», Los Lunes Que Quedan, con referencia al álbum publicado en 2000 ([MusicBrainz](https://musicbrainz.org/release/3b0bdf81-20e7-4998-ab41-dfb4ebbf2a7d/disc/1), [edición del álbum](https://www.ultimahora.es/noticias/cultura/2000/06/13/908119/los-lunes-que-quedan-presento-el-sabado-en-palma-su-ultimo-disco.html)); se mantiene su ID anterior para no perder historial.
 - Las fechas de los mazos incorporados son referencias editoriales de las publicaciones originales, no una certificación exhaustiva de todas las ediciones.
 - En Mis mazos → Crear mazo con IA, copia el prompt universal a tu modelo favorito. Pídele una selección y un archivo JSON con `name` y `tracks`. Elige el archivo, revisa el nombre, las canciones jugables y los enlaces directos, y confirma la importación. La opción manual permite pegar JSON/CSV (incluidos bloques de código) o crear un mazo vacío. No hay integración de pago ni dependencia de un proveedor de IA.
@@ -130,7 +131,7 @@ la actualización PWA; si no cambia, indica que no hay una actualización que
 simular.
 
 La comparación usa datos aleatorios reproducibles, cuatro tamaños de pantalla,
-los tres mazos e inspecciona el recorrido real del juego sin solicitar música.
+los cuatro mazos e inspecciona el recorrido real del juego sin solicitar música.
 Se espera igualdad visual; se tolera únicamente el redondeo de antialiasing de
 un nivel RGB en un máximo del 0,01% de píxeles. Las diferencias reales se guardan
 en `visual-diffs/` para revisarlas. Complementa, no sustituye, las pruebas de
