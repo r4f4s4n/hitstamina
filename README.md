@@ -21,6 +21,14 @@ Juego musical cronológico por equipos, diseñado para smartphone, de uso person
 
 Desde Opciones, antes de colocar o tras resolver, y desde el resultado final, se pueden reasignar cartas resueltas o canjeadas y ajustar quesitos por separado. La carta inicial queda fija. El registro empieza al instalar esta versión y se guarda con la partida. Deshacer devuelve la última canción resuelta al equipo original para repetir la colocación y los retos. Restaura los saldos previos, mantiene el historial de escucha y deja la siguiente carta en el mazo. Un salto o canje posterior cierra esa posibilidad.
 
+## Compartir canciones
+
+Al finalizar una partida nueva, pulsa **Compartir partida** antes de iniciar la siguiente. Enseña el QR para que lo lean con la cámara o envía el enlace por WhatsApp. En **Mis mazos → Compartir canciones** se puede compartir el historial completo, que también incluye partidas antiguas. Si el enlace se abre en un navegador distinto, pégalo en la instalación que usas para jugar y pulsa **Revisar enlace**.
+
+Se muestran los totales antes de confirmar. Solo se incorporan las canciones nuevas. Se conserva el turno actual y se evitan repeticiones en los siguientes sorteos. No se copian mazos, equipos, resultados ni la partida guardada. No hay cuentas ni sincronización en segundo plano. La aplicación registra aperturas, QR y cartas utilizadas, sin comprobar si el audio llegó a sonar.
+
+El fragmento del enlace contiene un mapa de bits del índice fijo de grabaciones oficiales de la versión 1 y, para otras grabaciones, identificadores de vídeo en grupos de hasta 32. Comparte todas las partes cuando aparezca el selector. No se envían títulos ni artistas, pero quien tenga el enlace puede identificar canciones. El control de integridad detecta errores de copia. Solo acepta enlaces de confianza.
+
 ## Catálogo
 
 - Legacy: 999 cartas. Reúne las 378 originales, 362 incorporaciones y las 259 canciones que antes solo estaban en Hits o Generación 66.

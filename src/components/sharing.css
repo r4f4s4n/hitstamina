@@ -1,0 +1,30 @@
+.history-share {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  gap: .65rem;
+  text-align: center;
+  overflow-wrap: anywhere;
+}
+.history-share p { margin: 0; }
+.history-share a.secondary {
+  display: grid;
+  place-items: center;
+  min-height: 44px;
+  color: inherit;
+  font-weight: 700;
+}
+.share-qr {
+  display: block;
+  width: min(100%, 344px);
+  height: auto;
+  border-radius: 10px;
+  margin: auto;
+}
+.share-parts { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: .3rem; }
+.paste-share {
+  display: grid;
+  gap: .6rem;
+  grid-template-columns: minmax(0, 1fr);
+  margin-top: 1rem;
+}
+.paste-share input { width: 100%; }

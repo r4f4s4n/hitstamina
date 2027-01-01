@@ -1,3 +1,4 @@
+import { ShareHistory, PasteShare } from './ShareHistory.jsx';
 import { useRef, useState } from 'react';
 import { pending, clearHistory, matchReferencesTrack } from '../timeline.js';
 import { usedForDeck, historyForState } from '../globalHistory.js';
@@ -156,6 +157,7 @@ export default function TimelineLibrary({ state, update, blocked, onBack }) {
       </div>
       <nav className="library-jumps">
         <button className="primary" aria-haspopup="dialog" disabled={blocked} onClick={() => createDialog.current?.showModal()}>Crear mazo con IA</button>
+        <a href="#compartir">Compartir canciones</a>
         <a href="#backup">Copia de seguridad</a>
       </nav>
       <section className="panel">
@@ -317,6 +319,15 @@ export default function TimelineLibrary({ state, update, blocked, onBack }) {
           </form>
         </section>
       )}
+      <section className="panel" id="compartir">
+        <h2>Compartir canciones</h2>
+        <p>Comparte tu historial global. Al terminar una partida también puedes compartirla por separado antes de empezar otra.</p>
+        <div className="row wrap">
+          <ShareHistory state={state} blocked={blocked} full />
+          {state.match?.phase === 'finished' && <ShareHistory state={state} blocked={blocked} />}
+        </div>
+        <PasteShare />
+      </section>
       <LibraryBackup state={state} update={update} blocked={blocked} onError={setError}
         onRestored={() => {
           setNotice('Copia restaurada.');

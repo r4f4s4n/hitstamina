@@ -34,7 +34,7 @@ export function reconcileMatchHistory(state) {
   if (!match || !deck || !['warmup', 'warmupReveal', 'place', 'challenge'].includes(match.phase))
     return state;
   const current = byId(deck, match.current);
-  if (!current || (state.history[deck.id] || []).includes(current.id) ||
+  if (!current || match.keepCurrent === match.current || (state.history[deck.id] || []).includes(current.id) ||
       !songIsUsed(globalKeys(state), current)) return state;
   const [replacement, ...pile] = match.pile;
   const players = match.phase === 'challenge'
@@ -56,6 +56,7 @@ export function matchReferencesTrack(match, deckId, trackId) {
       (match.current === trackId ||
         match.pile.includes(trackId) ||
         match.resolved?.includes(trackId) ||
+        match.sharedIds?.includes(trackId) ||
         match.players.some((player) => player.cards.includes(trackId))),
   );
 }
@@ -80,16 +81,23 @@ const ordered = (cards, track, deck) => {
   const i = cards.findIndex((id) => byId(deck, id).year > track.year);
   return i < 0 ? [...cards, track.id] : [...cards.slice(0, i), track.id, ...cards.slice(i)];
 };
-export function markUsed(state, id = activeSongId(state.match)) {
+// Shared match history is distinct from deck consumption. Hidden reserves and
+// technical skips must never be exported merely because they are unavailable.
+function recordPlayed(m, id) {
+  if (!m.sharedIds || m.sharedIds.includes(id)) return m;
+  return { ...m, sharedIds: [...m.sharedIds, id] };
+}
+export function markUsed(state, id = activeSongId(state.match), share = true) {
   const deck = deckFor(state);
   const track = byId(deck, id);
   if (!track) return state;
   const globalHistory = rememberSong(historyForState(state), track);
   const usedHere = state.history[deck.id] || [];
-  if (usedHere.includes(id) && globalHistory === state.globalHistory) return state;
+  const match = share ? recordPlayed(state.match, id) : state.match;
+  if (match === state.match && usedHere.includes(id) && globalHistory === state.globalHistory) return state;
   return {
     ...state,
-    globalHistory,
+    globalHistory, match,
     // Preserve provenance for legacy backup/recovery. The global list governs draws.
     history: usedHere.includes(id) ? state.history : { ...state.history, [deck.id]: [...usedHere, id] },
   };
@@ -146,11 +154,12 @@ export function startMatch(state, deck, config, random = Math.random) {
     winner: null,
     reason: null,
     round: 1,
+    sharedIds: firstWarmup >= 0 ? [] : players.map(p => p.cards[0]),
     resolved: [],
     undo: null,
   };
   let next = { ...state, selectedId: deck.id, match };
-  for (const p of players) next = markUsed(next, p.cards[0]);
+  for (const p of players) next = markUsed(next, p.cards[0], false);
   return next;
 }
 // Card zero is played only for Original teams using tokens. No timeline
@@ -158,7 +167,8 @@ export function startMatch(state, deck, config, random = Math.random) {
 export function revealWarmup(state) {
   const m = state.match;
   if (m?.phase !== 'warmup') return state;
-  return { ...markUsed(state), match: { ...m, phase: 'warmupReveal' } };
+  const used = markUsed(state);
+  return { ...used, match: { ...used.match, phase: 'warmupReveal' } };
 }
 export function resolveWarmup(state, correct) {
   const m = state.match, deck = deckFor(state);
@@ -166,7 +176,8 @@ export function resolveWarmup(state, correct) {
   const players = m.players.map((p, i) => i === m.turn && correct
     ? { ...p, tokens: Math.min(5, p.tokens + 1) } : p);
   const next = players.findIndex((p, i) => i > m.turn && warmupEligible(m, p));
-  return { ...state, match: { ...m, players, turn: next >= 0 ? next : oldestTurn(players, deck),
+  const ready = next >= 0 ? m : players.reduce((acc,p) => recordPlayed(acc, p.cards[0]), m);
+  return { ...state, match: { ...ready, players, turn: next >= 0 ? next : oldestTurn(players, deck),
     phase: next >= 0 ? 'warmup' : 'place' } };
 }
 export function replaceWarmupCard(state) {
@@ -176,7 +187,7 @@ export function replaceWarmupCard(state) {
   const id = m.pile[0];
   const players = m.players.map((p, i) => i === m.turn ? { ...p, cards: [id] } : p);
   // A failed recording counts as used, just like technical skips in normal rounds.
-  return markUsed({ ...markUsed(state), match: { ...m, players, pile: m.pile.slice(1) } }, id);
+  return markUsed({ ...state, match: { ...m, players, pile: m.pile.slice(1) } }, id, false);
 }
 export function lockSlot(state, slot) {
   const m = state.match;
@@ -222,7 +233,7 @@ export function revealCard(state) {
   const m = state.match;
   if (m?.phase !== 'challenge') return state;
   const used = markUsed(state);
-  return { ...used, match: { ...m, phase: 'reveal' } };
+  return { ...used, match: { ...used.match, phase: 'reveal' } };
 }
 const knowledgeOk = (mode, k) =>
   mode === 'original' ||
@@ -304,12 +315,12 @@ export function skipCard(state, technical = false) {
   const m = state.match,
     p = m && activePlayer(m);
   if (m?.phase !== 'place' || (!technical && (m.coop || p.tokens < 1))) return state;
-  let next = markUsed(state);
+  let next = markUsed(state, m.current, !technical);
   if (!technical)
     next = {
       ...next,
       match: {
-        ...m,
+        ...next.match,
         players: m.players.map((x) => (x.id === p.id ? { ...x, tokens: x.tokens - 1 } : x)),
       },
     };
@@ -326,7 +337,7 @@ export function buyCard(state, playerId) {
   const players = m.players.map((x) =>
     x.id === p.id ? { ...x, tokens: x.tokens - 3, cards: ordered(x.cards, track, deck) } : x,
   );
-  const updated = { ...m, players, pile: m.pile.slice(1),
+  const updated = { ...next.match, players, pile: m.pile.slice(1),
     resolved: [...(m.resolved || []), track.id], undo: null };
   const winner = winnerOf(updated);
   return { ...next, match: winner ? finish(updated, winner.id, 'goal') : updated };

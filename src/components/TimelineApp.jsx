@@ -1,3 +1,4 @@
+import { ReceiveHistory } from './ShareHistory.jsx';
 import { useRef, useState } from 'react';
 import { useV3State } from '../useV3State.js';
 import { startMatch } from '../timeline.js';
@@ -132,6 +133,7 @@ export default function TimelineApp() {
         <TimelineHome state={state} blocked={conflict} onSelect={(id) => update((s) => ({ ...s, selectedId: id }))}
           onNext={() => setView('setup')} onResume={() => setView('game')} />
       )}
+      <ReceiveHistory state={state} blocked={conflict} update={update} />
       <RulesDialog dialogRef={rulesDialog} />
       {canInstall && view === 'decks' && (
         <button className="secondary install-pwa" onClick={promptInstall}>

@@ -475,6 +475,47 @@ def run_game(context,url,tracks,server,axe_path=None,qr_path=None):
     page.get_by_role('dialog',name='Opciones de partida').get_by_role('button',name='Finalizar partida',exact=True).click()
     modal.get_by_role('button',name='Finalizar partida').click()
     expect(page.get_by_role('heading',name='Partida finalizada')).to_be_visible()
+    page.get_by_role('button',name='Compartir partida',exact=True).click()
+    share=page.get_by_role('dialog',name='Compartir partida')
+    qr=share.get_by_role('img')
+    expect(qr).to_be_visible()
+    check_layout(page);axe()
+    if qr_path and context.browser:
+        page.add_script_tag(path=qr_path)
+        link=qr.evaluate("""async img=>{
+            await img.decode();
+            const c=document.createElement('canvas');
+            c.width=c.height=img.naturalWidth;
+            const ctx=c.getContext('2d');
+            ctx.drawImage(img,0,0);
+            const im=ctx.getImageData(0,0,c.width,c.height);
+            return jsQR(im.data,c.width,c.height)?.data;
+        }""")
+        assert link and link.startswith(url+'#escuchadas=')
+        assert link==share.get_by_role('link',name='Enviar por WhatsApp').evaluate(
+            "a=>new URL(a.href).searchParams.get('text').split('\\n').pop()")
+        guest=context.browser.new_context(viewport=page.viewport_size)
+        other=guest.new_page()
+        other.goto(link)
+        accept=other.get_by_role('button',name='Incorporar al historial')
+        expect(accept).to_be_visible()
+        assert other.evaluate("localStorage.getItem('hitsterbrainz.v3')") is None
+        other.get_by_role('button',name='Cancelar').click()
+        other.wait_for_function('!location.hash')
+        assert other.evaluate("localStorage.getItem('hitsterbrainz.v3')") is None
+        other.get_by_role('button',name='Mis mazos',exact=True).click()
+        other.get_by_label('Enlace de otra partida').fill(link)
+        other.get_by_role('button',name='Revisar enlace').click()
+        accept.click()
+        expect(other.get_by_role('status').filter(has_text='Añadidas')).to_be_visible()
+        imported=saved(other)
+        assert len(imported['globalHistory'])==len(saved(page)['match']['sharedIds'])
+        assert imported['match'] is None
+        other.reload()
+        expect(other.get_by_text('Ya tienes todas estas canciones en tu historial.')).to_be_visible()
+        assert saved(other)==imported
+        guest.close()
+    share.get_by_role('button',name='Cerrar').click()
     page.get_by_role('button',name='Nueva partida').click()
     wizard_fits('Configurar equipos')
     page.get_by_role('button',name='Configurar equipos').click()
