@@ -539,6 +539,7 @@ def run_game(context,url,tracks,server,axe_path=None,qr_path=None):
         assert other.evaluate("localStorage.getItem('hitsterbrainz.v3')") is None
         accept.click()
         other.get_by_role('button',name='Ver histórico').click()
+        assert not other.evaluate('location.hash')
         assert saved(other)['archive']==saved(page)['archive']
         other.goto(full)
         expect(other.get_by_text('No hay cambios que guardar.')).to_be_visible()

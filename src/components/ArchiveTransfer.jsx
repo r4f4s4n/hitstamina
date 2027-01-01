@@ -102,6 +102,10 @@ function Review({state,update,blocked,records,finish}) {
   </>;
 }
 
+function clearFragment() {
+  if (/^#partidas(=|$)/.test(location.hash)) history.replaceState(history.state,'',location.pathname+location.search);
+}
+
 export function ReceiveRecords({state,update,blocked,onArchive}) {
   const dialog=useRef(null);
   const version=useRef(0);
@@ -129,15 +133,16 @@ export function ReceiveRecords({state,update,blocked,onArchive}) {
     return ()=>window.removeEventListener('hashchange',open);
   },[]);
   return <GameDialog dialogRef={dialog} title="Importar partidas" onClose={()=>{
+    if (dialog.current?.open) return;
     version.current++;
     set({});
-    if (/^#partidas(=|$)/.test(location.hash)) history.replaceState(history.state,'',location.pathname+location.search);
+    clearFragment();
   }}>
     <div className="history-share">
       {data.busy ? <p role="status">Leyendo partidas…</p> : data.status ? <>
         <p role="status">{data.status}</p>
         <button className="primary" onClick={()=>{dialog.current.close();onArchive();}}>Ver histórico</button>
-      </> : data.records ? <Review {...{state,update,blocked}} records={data.records} finish={status=>set({status})}/> : <>
+      </> : data.records ? <Review {...{state,update,blocked}} records={data.records} finish={status=>{clearFragment();set({status});}}/> : <>
         {data.error && <p role="alert">{data.error}</p>}
         <form className="paste-share" onSubmit={e=>{
           e.preventDefault();
@@ -154,7 +159,7 @@ export function ReceiveRecords({state,update,blocked,onArchive}) {
           }}/>
         </label>
       </>}
-      <button className="secondary" onClick={()=>dialog.current.close()}>{data.status?'Cerrar ventana':'Cancelar'}</button>
+      <button className="secondary" onClick={()=>{clearFragment();dialog.current.close();}}>{data.status?'Cerrar ventana':'Cancelar'}</button>
     </div>
   </GameDialog>;
 }
