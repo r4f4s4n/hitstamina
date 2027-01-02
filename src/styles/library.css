@@ -123,3 +123,16 @@
 }
 .library-fold > form { padding: 8px 0 16px; }
 .library-fold > form .primary { margin-top: 12px; }
+@media (max-width: 360px) {
+  .timeline-app .timeline-library .stage-library-deck { gap: 8px; padding-inline: 9px; }
+  .timeline-library .stage-library-copy small { font-size: 12px; }
+  .timeline-app .timeline-library .deck-tools button { font-size: 12px; }
+  .timeline-app .library-title button.secondary { font-size: 13px; padding-inline: 8px; }
+}
+@media (max-height: 680px) {
+  .timeline-app .timeline-library .stage-library-deck { padding-block: 4px; }
+  .timeline-library .library-title { margin-bottom: 8px; }
+  .timeline-library .library-fold { margin-block: 6px; }
+  .timeline-library .deck-tools { margin-block: 9px; }
+  .timeline-library .stage-library-copy strong { line-height: 1.15; }
+}

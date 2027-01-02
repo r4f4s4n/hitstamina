@@ -452,7 +452,8 @@ def run_game(context,url,tracks,server,axe_path=None,qr_path=None):
     # Backup restore and old history protection.
     page.get_by_role('button',name='Mis mazos').click()
     expect(page.get_by_role('heading',name='Mis mazos.')).to_be_visible()
-    assert page.locator('.timeline-library').evaluate('e=>e.scrollHeight<=e.clientHeight+1 && e.scrollWidth<=e.clientWidth+1')
+    bounds=page.locator('.timeline-library').evaluate('e=>[e.scrollHeight,e.clientHeight,e.scrollWidth,e.clientWidth]')
+    assert bounds[0]<=bounds[1]+1 and bounds[2]<=bounds[3]+1,bounds
     expect(page.locator('.library-jumps')).to_have_count(0)
     expect(page.locator('#backup button').first).not_to_be_visible()
     assert page.evaluate('document.documentElement.scrollHeight <= innerHeight+1')
