@@ -6,7 +6,7 @@ export default function CatalogBrowser({ deck, used, blocked, catalog, linkEdito
     setQuery, setFilter, setDecade, setPage } = catalog;
   return (
     <section className="catalog-browser">
-      <h3>Canciones de {deck.name}</h3>
+      <h2>Canciones de {deck.name}</h2>
       <div className="catalog-filters">
         <label className="catalog-query">
           Buscar canción

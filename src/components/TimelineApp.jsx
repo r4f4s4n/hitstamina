@@ -135,7 +135,6 @@ export default function TimelineApp() {
           state={state}
           update={update}
           blocked={conflict}
-          onBack={backFromLibrary}
         />
       ) : view === 'game' && state.match ? (
         <TimelineGame

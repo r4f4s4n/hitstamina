@@ -99,7 +99,7 @@ def capture(browser, url, width, height, deck):
         expect(page.locator(".slot-button").first).to_be_visible()
         shot("next-turn")
         page.get_by_role("button", name="Mis mazos").click()
-        expect(page.get_by_role("heading", name="Tus mazos.")).to_be_visible()
+        expect(page.get_by_role("heading", name="Mis mazos.")).to_be_visible()
         shot("library")
         page.get_by_role("button", name="Ver canciones").click()
         catalog = page.locator(".catalog-browser")

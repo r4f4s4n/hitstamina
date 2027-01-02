@@ -21,13 +21,8 @@ export default function LibraryBackup({ state, update, blocked, onError, onResto
     }
   }
   return (
-    <section className="panel" id="backup">
-      <span className="eyebrow">TUS DATOS</span>
-      <h2>Copia de seguridad</h2>
-      <p>
-        Guarda mazos propios, enlaces, historial, partidas e integrantes. También puede importar una copia de la
-        versión 2.0 y conservar los mazos e historial.
-      </p>
+    <div className="library-content">
+      <p>Incluye mazos, enlaces, historial y partidas.</p>
       <div className="row wrap">
         <button
           className="primary"
@@ -76,6 +71,6 @@ export default function LibraryBackup({ state, update, blocked, onError, onResto
           </button>
         </div>
       )}
-    </section>
+    </div>
   );
 }
