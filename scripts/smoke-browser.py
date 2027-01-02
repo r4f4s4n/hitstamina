@@ -451,7 +451,10 @@ def run_game(context,url,tracks,server,axe_path=None,qr_path=None):
     expect(page.get_by_text('Sin conexión',exact=True)).not_to_be_visible()
     # Backup restore and old history protection.
     page.get_by_role('button',name='Mis mazos').click()
-    expect(page.get_by_role('heading',name='Tus mazos.')).to_be_visible()
+    expect(page.get_by_role('heading',name='Mis mazos.')).to_be_visible()
+    assert page.locator('.timeline-library').evaluate('e=>e.scrollHeight<=e.clientHeight+1 && e.scrollWidth<=e.clientWidth+1')
+    expect(page.locator('.library-jumps')).to_have_count(0)
+    expect(page.locator('#backup button').first).not_to_be_visible()
     assert page.evaluate('document.documentElement.scrollHeight <= innerHeight+1')
     check_layout(page);axe()
     # Catalog is paginated, searchable, and retains filters when collapsed.
@@ -486,6 +489,7 @@ def run_game(context,url,tracks,server,axe_path=None,qr_path=None):
     check_layout(page);axe()
     page.get_by_role('button',name='Ocultar canciones').click()
     backup=page.locator('#backup')
+    backup.locator('summary').click()
     with page.expect_download() as downloaded:backup.get_by_role('button',name='Descargar copia').click()
     assert downloaded.value.suggested_filename=='hitstamina-3-copia.json'
     payload=json.loads(downloaded.value.path().read_text())
@@ -502,6 +506,7 @@ def run_game(context,url,tracks,server,axe_path=None,qr_path=None):
     assert saved(page)['globalHistory']==payload['state']['globalHistory']
     assert saved(page)['match'] is None
     page.once('dialog',lambda d:d.accept())
+    page.locator('#compartir summary').click()
     page.get_by_role('button',name='Reiniciar historial global',exact=True).click()
     assert saved(page)['match'] is None
     assert saved(page)['globalHistory']==[] and saved(page)['history']=={}
@@ -559,6 +564,7 @@ def run_game(context,url,tracks,server,axe_path=None,qr_path=None):
         other.wait_for_function('!location.hash')
         assert other.evaluate("localStorage.getItem('hitsterbrainz.v3')") is None
         other.get_by_role('button',name='Mis mazos',exact=True).click()
+        other.locator('#compartir summary').click()
         other.get_by_label('Enlace de otra partida').fill(link)
         other.get_by_role('button',name='Revisar enlace').click()
         accept.click()
@@ -661,10 +667,12 @@ def run_game(context,url,tracks,server,axe_path=None,qr_path=None):
     custom_id=after['selectedId']
     def own_deck():
         return next(d for d in saved(page)['decks'] if d['id']==custom_id)
+    page.get_by_text('Editar mazo',exact=True).click()
     page.get_by_label('Renombrar mazo').fill('Mazo IA de prueba renombrado')
     page.get_by_role('button',name='Guardar nombre').click()
     assert own_deck()['name']=='Mazo IA de prueba renombrado'
     manual=page.locator('#manual-v3')
+    manual.locator('summary').click()
     manual.get_by_label('Título').fill('Pista nueva')
     manual.get_by_label('Artista').fill('Grupo nuevo')
     manual.get_by_label('Año').fill('2004')

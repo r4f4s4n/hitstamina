@@ -10,7 +10,6 @@ import {
   editCustomTrack,
   yearChangeClosesMatch,
 } from '../v3state.js';
-import { playbackLink } from '../youtube.js';
 import { downloadFile } from '../browser.js';
 import DeckCreation from './DeckCreation.jsx';
 import { festivalStage } from '../festival.js';
@@ -19,8 +18,22 @@ import { useCatalogFilters } from './library/useCatalogFilters.js';
 import CatalogBrowser from './library/CatalogBrowser.jsx';
 import LibraryBackup from './library/LibraryBackup.jsx';
 
+const symbols = {
+  songs: 'M9 18V5l12-3v13M9 18a3 3 0 1 1-3-3h3m12 0a3 3 0 1 1-3-3h3',
+  export: 'M12 3v12m-5-5 5 5 5-5M4 15v5h16v-5',
+  reset: 'M3 4v6h6M3 10a9 9 0 1 1 1 7',
+  share: 'M8 11l8-5M8 13l8 5M8 12a3 3 0 1 1-6 0 3 3 0 1 1 6 0M22 5a3 3 0 1 1-6 0 3 3 0 1 1 6 0M22 19a3 3 0 1 1-6 0 3 3 0 1 1 6 0',
+  backup: 'M3 4h18v5H3zM5 9v11h14V9M10 13h4',
+};
+function Icon({name}) {
+  return <svg aria-hidden="true" width="20" height="20" viewBox="0 0 24 24" fill="none"
+    stroke="currentColor" strokeWidth="1.8" strokeLinecap="round" strokeLinejoin="round">
+    <path d={symbols[name]} />
+  </svg>;
+}
+
 const blank = { title: '', artist: '', year: '', youtubeUrl: '' };
-export default function TimelineLibrary({ state, update, blocked, onBack }) {
+export default function TimelineLibrary({ state, update, blocked }) {
   const deck = state.decks.find((d) => d.id === state.selectedId) || state.decks[0];
   const [expanded, setExpanded] = useState(false);
   const [notice, setNotice] = useState(''),
@@ -121,7 +134,13 @@ export default function TimelineLibrary({ state, update, blocked, onBack }) {
       year: track.year || '',
       youtubeUrl: track.youtubeUrl || '',
     });
-    requestAnimationFrame(() => document.getElementById('manual-v3')?.scrollIntoView());
+    requestAnimationFrame(() => {
+      const manual = document.getElementById('manual-v3');
+      if (manual) {
+        manual.open = true;
+        manual.scrollIntoView();
+      }
+    });
   }
 
   function removeSong(t) {
@@ -139,67 +158,63 @@ export default function TimelineLibrary({ state, update, blocked, onBack }) {
   }
   return (
     <main className="shell timeline-library" id="main-content" tabIndex={-1}>
-      <button className="text-button" onClick={onBack}>
-        ← Volver al juego
-      </button>
-      <div className="intro">
-        <span className="eyebrow">BIBLIOTECA</span>
-        <h1 id="screen-heading" tabIndex={-1}>
-          Tus mazos<span className="accent">.</span>
-        </h1>
-        <p>
-          Elige el repertorio, gestiona enlaces de YouTube Music y conserva las cartas utilizadas
-          entre partidas y mazos.
-        </p>
+      <div className="library-title">
+        <h1 id="screen-heading" tabIndex={-1}>Mis mazos<span className="accent">.</span></h1>
+        <button className="secondary" aria-label="Crear mazo con IA" aria-haspopup="dialog"
+          disabled={blocked} onClick={() => createDialog.current?.showModal()}>
+          <span aria-hidden="true">＋</span> Crear mazo
+        </button>
       </div>
       <div role="status" className={error ? 'alert error' : notice ? 'alert' : ''}>
         {error || notice}
       </div>
-      <nav className="library-jumps">
-        <button className="primary" aria-haspopup="dialog" disabled={blocked} onClick={() => createDialog.current?.showModal()}>Crear mazo con IA</button>
-        <a href="#compartir">Compartir canciones</a>
-        <a href="#backup">Copia de seguridad</a>
-      </nav>
-      <section className="panel">
-        <h2>Seleccionar mazo</h2>
-        <div className="decks">
-          {state.decks.map((d) => (
-            <button
-              key={d.id}
-              type="button"
-              className={'deck stage-library-deck ' + (d.id === deck.id ? 'selected' : '')}
-              data-deck-stage={festivalStage(d.id)}
-              disabled={blocked}
-              aria-pressed={d.id === deck.id}
-              onClick={() => select(d.id)}
-            >
-              <span className={'deck-poster poster-' + festivalStage(d.id)} aria-hidden="true"><i /></span>
-              <span className="stage-library-copy">
-                <strong>{d.name}</strong>
-                <small>
-                  {pending(state, d).length} pendientes · {d.tracks.length} cartas
-                </small>
-                <small>
-                  {d.tracks.filter((t) => playbackLink(t).direct).length} enlaces asociados
-                </small>
-              </span>
-              <span className="radio-dot" />
-            </button>
-          ))}
+      <section aria-label="Mazos">
+        <div className="decks" role="group" aria-label="Seleccionar mazo">
+          {state.decks.map((d) => {
+            const left = pending(state, d).length;
+            const percent = d.tracks.length ? left * 100 / d.tracks.length : 0;
+            return (
+              <button
+                key={d.id}
+                type="button"
+                className={'deck stage-library-deck ' + (d.id === deck.id ? 'selected' : '')}
+                data-deck-stage={festivalStage(d.id)}
+                disabled={blocked}
+                aria-pressed={d.id === deck.id}
+                onClick={() => select(d.id)}
+              >
+                <span className={'deck-poster poster-' + festivalStage(d.id)} aria-hidden="true"><i /></span>
+                <span className="stage-library-copy">
+                  <strong>{d.name}</strong>
+                  <small>{left} pendientes · {d.tracks.length} cartas</small>
+                  <span className="library-meter" aria-hidden="true"><i style={{width:percent+'%'}} /></span>
+                </span>
+                <span className="radio-dot" />
+              </button>
+            );
+          })}
         </div>
-        <div className="row wrap">
-          <button className="primary" onClick={onBack}>
-            Volver al juego
+        <div className="deck-tools" role="group" aria-label={'Acciones de ' + deck.name}>
+          <button className="primary" aria-expanded={expanded} onClick={() => {
+            setExpanded(!expanded);
+            if (!expanded) requestAnimationFrame(() =>
+              document.querySelector('.deck-tools')?.scrollIntoView({block: 'start'}));
+          }}>
+            <Icon name="songs" /> {expanded ? 'Ocultar canciones' : 'Ver canciones'}
           </button>
           <button
-            className="secondary"
-            aria-expanded={expanded}
-            onClick={() => setExpanded(!expanded)}
+            className="secondary" aria-label="Exportar mazo"
+            onClick={() =>
+              downloadFile(
+                deck.name.replace(/[^\p{L}\p{N}-]/gu, '-') + '.json',
+                JSON.stringify({ name: deck.name, tracks: deck.tracks }, null, 2),
+              )
+            }
           >
-            {expanded ? 'Ocultar canciones' : 'Ver canciones'}
+            <Icon name="export" /> Exportar
           </button>
           <button
-            className="secondary"
+            className="secondary" aria-label="Reiniciar este mazo"
             disabled={blocked || !used.size}
             onClick={() => {
               const warning = state.match?.deckId === deck.id
@@ -209,66 +224,42 @@ export default function TimelineLibrary({ state, update, blocked, onBack }) {
               )) apply(s => resetDeck(s, deck.id), `Mazo reiniciado · ${deck.name}`);
             }}
           >
-            Reiniciar este mazo
+            <Icon name="reset" /> Reiniciar
           </button>
-          <button
-            className="secondary"
-            disabled={blocked || !globalCount}
-            onClick={() => {
-              if (
-                window.confirm(
-                  '¿Reiniciar el historial de todos los mazos? Todas las canciones volverán a estar disponibles y se cerrará la partida guardada.',
-                )
-              )
-                apply((s) => clearHistory(s), 'Historial global reiniciado.');
-            }}
-          >
-            Reiniciar historial global
-          </button>
-          <button
-            className="text-button"
-            onClick={() =>
-              downloadFile(
-                deck.name.replace(/[^\p{L}\p{N}-]/gu, '-') + '.json',
-                JSON.stringify({ name: deck.name, tracks: deck.tracks }, null, 2),
-              )
-            }
-          >
-            Exportar mazo
-          </button>
-          {!isOfficial(deck.id) && (
+        </div>
+        {!isOfficial(deck.id) && (
+          <details className="library-fold" key={deck.id}>
+            <summary>Editar mazo</summary>
+            <div className="deck-management">
+              <label>
+                Renombrar mazo
+                <input
+                  maxLength={70}
+                  value={rename}
+                  placeholder={deck.name}
+                  onChange={(e) => setRename(e.target.value)}
+                />
+              </label>
+              <button
+                className="secondary"
+                disabled={blocked || !rename.trim()}
+                onClick={() => {
+                  if (
+                    apply(
+                      (s) => renameCustomDeck(s, deck.id, rename),
+                      'Mazo renombrado.',
+                    )
+                  )
+                    setRename('');
+                }}
+              >
+                Guardar nombre
+              </button>
+            </div>
             <button className="text-button danger" disabled={blocked} onClick={deleteDeck}>
               Eliminar mazo
             </button>
-          )}
-        </div>
-        {!isOfficial(deck.id) && (
-          <div className="deck-management">
-            <label>
-              Renombrar mazo
-              <input
-                maxLength={70}
-                value={rename}
-                placeholder={deck.name}
-                onChange={(e) => setRename(e.target.value)}
-              />
-            </label>
-            <button
-              className="secondary"
-              disabled={blocked || !rename.trim()}
-              onClick={() => {
-                if (
-                  apply(
-                    (s) => renameCustomDeck(s, deck.id, rename),
-                    'Mazo renombrado.',
-                  )
-                )
-                  setRename('');
-              }}
-            >
-              Guardar nombre
-            </button>
-          </div>
+          </details>
         )}
         {expanded && (
           <CatalogBrowser
@@ -294,8 +285,8 @@ export default function TimelineLibrary({ state, update, blocked, onBack }) {
       </section>
       <DeckCreation dialogRef={createDialog} blocked={blocked} onSave={saveDeck} />
       {!isOfficial(deck.id) && (
-        <section className="panel" id="manual-v3">
-          <h2>{editingMeta ? 'Editar canción' : 'Añadir canción a ' + deck.name}</h2>
+        <details className="library-fold" key={deck.id} id="manual-v3">
+          <summary>{editingMeta ? 'Editar canción' : 'Añadir canción'}</summary>
           <form onSubmit={addSong}>
             <div className="form-grid">
               {[
@@ -330,31 +321,46 @@ export default function TimelineLibrary({ state, update, blocked, onBack }) {
               </button>
             )}
           </form>
-        </section>
+        </details>
       )}
-      <section className="panel" id="compartir">
-        <h2>Compartir canciones</h2>
-        <p>Comparte tu historial global. Al terminar una partida también puedes compartirla por separado antes de empezar otra.</p>
-        <div className="row wrap">
-          <ShareHistory state={state} blocked={blocked} full />
-          {state.match?.phase === 'finished' && <ShareHistory state={state} blocked={blocked} />}
-        </div>
-        <PasteShare />
-      </section>
-      <LibraryBackup state={state} update={update} blocked={blocked} onError={setError}
-        onRestored={() => {
-          setNotice('Copia restaurada.');
-          setExpanded(false);
-          setEditing(null);
-          setEditingMeta(null);
-          setForm(blank);
-        }}
-      />
-      {error && (
-        <p className="alert error" role="alert">
-          {error}
-        </p>
-      )}
+      <div className="library-data">
+        <details className="library-fold" id="compartir">
+          <summary><Icon name="share" /> Historial de escucha <span>{globalCount}</span></summary>
+          <div className="library-content">
+            <div className="row wrap">
+              <ShareHistory state={state} blocked={blocked} full />
+              {state.match?.phase === 'finished' && <ShareHistory state={state} blocked={blocked} />}
+            </div>
+            <PasteShare />
+            <button
+              className="text-button danger"
+              disabled={blocked || !globalCount}
+              onClick={() => {
+                if (
+                  window.confirm(
+                    '¿Reiniciar el historial de todos los mazos? Todas las canciones volverán a estar disponibles y se cerrará la partida guardada.',
+                  )
+                )
+                  apply((s) => clearHistory(s), 'Historial global reiniciado.');
+              }}
+            >
+              Reiniciar historial global
+            </button>
+          </div>
+        </details>
+        <details className="library-fold" id="backup">
+          <summary><Icon name="backup" /> Copia de seguridad</summary>
+          <LibraryBackup state={state} update={update} blocked={blocked} onError={setError}
+            onRestored={() => {
+              setNotice('Copia restaurada.');
+              setExpanded(false);
+              setEditing(null);
+              setEditingMeta(null);
+              setForm(blank);
+            }}
+          />
+        </details>
+      </div>
     </main>
   );
 }
